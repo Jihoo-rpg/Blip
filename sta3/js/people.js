@@ -56,9 +56,9 @@ function bubble(c, text, sec) { const k = text; let tex = BUB.get(k); if (!tex) 
 function tickBubble(c, dt) { if (c.bub) { c.bubT -= dt; if (c.bubT <= 0) { c.g.remove(c.bub); c.bub = null; } } }
 
 /* ===================== 행인 (인도를 걸어 다니는 사람들) ===================== */
-const PEDS = [];
-const PED_MAX = MOBILE ? 26 : 40;
-const PED_LINES = { bump: ['아 뭐야!', '조심 좀 해요!', '어딜 봐요?', '아이씨…', '죄송…'], fear: ['살려줘!!', '꺄아악!', '경찰! 경찰!', '저 사람 미쳤어!', '도망쳐!'], hello: ['안녕하세요~', '날씨 좋네', '배고프다…', '오늘 야구 하나?', '롯데월드 가자!', '집값 또 올랐대', '선거 누구 찍어?'], fight: ['한판 붙자 이거지?', '너 오늘 끝났어', '덤벼!'] };
+const PEDS = []; let SPOTT = 0;
+const PED_MAX = MOBILE ? 34 : 72, SPOT_MAX = MOBILE ? 30 : 90; let PFRAME = 0;
+const PED_LINES = { bump: ['아 뭐야!', '조심 좀 해요!', '어딜 봐요?', '아이씨…', '죄송…'], fear: ['살려줘!!', '꺄아악!', '경찰! 경찰!', '저 사람 미쳤어!', '도망쳐!'], eat: ['건배~!', '사장님 여기 소주 한 병이요!', '와 이거 진짜 맛있다', '오늘 내가 쏜다!', '떡볶이 하나 더요~', '야 2차 가자', '내일 출근 어떡하냐…', '아 배불러'], wait: ['버스 언제 와…', '362번 아직이야?', '아 늦겠다', '여보세요? 응 지금 가는 중'], hello: ['안녕하세요~', '날씨 좋네', '배고프다…', '오늘 야구 하나?', '롯데월드 가자!', '집값 또 올랐대', '선거 누구 찍어?'], fight: ['한판 붙자 이거지?', '너 오늘 끝났어', '덤벼!'] };
 // 얼굴 · 체형: 사람마다 다르게
 function randomFace(F, old) { const r = (a, b) => rnd(a, b); return { w: r(.9, 1.1), d: r(.94, 1.06), jaw: F ? r(.82, 1.02) : r(.88, 1.22), crown: r(.92, 1.06), chin: r(.5, 1.5), nose: r(.6, 1.5), noseW: r(.8, 1.3), noseLen: r(.8, 1.25), noseY: r(-.02, .02), brow: F ? r(.3, .9) : r(.6, 1.6), cheek: r(0, 1.3), hollow: old ? r(.5, 1.2) : r(0, .4), ear: r(.75, 1.35),
   eyeGap: r(.88, 1.12), eyeS: r(.82, 1.15), eyeH: F ? r(.95, 1.35) : r(.7, 1.15), eyeY: r(-.025, .02), eyeTilt: r(-.12, .14), lid: r(.8, 1.5), dbl: Math.random() < (F ? .6 : .3), browT: F ? r(.7, 1.1) : r(.75, 1.4), browA: r(-.6, .9), browArch: r(.4, 1.5), browY: r(-.015, .02),
@@ -77,7 +77,7 @@ function walkPos(e, s, side) { const r = e.r, off = r.w / 2 + 2.2; const nx = -e
 function spawnPed(px, pz, near) {
   // 플레이어 근처(보이지 않을 만큼 떨어진) 인도 위에
   for (let tries = 0; tries < 12; tries++) { const e = MAP.edges[Math.floor(Math.random() * MAP.edges.length)]; if (e.r.name === '올림픽대교' || e.r.name === '송파대로' && e.a.z < -560) continue; const s = rnd(0, e.L), side = Math.random() < .5 ? 1 : -1; const [x, z] = walkPos(e, s, side);
-    const d = Math.hypot(x - px, z - pz); if (d < (near ? 25 : 55) || d > 150) continue; if (isWater(x, z) || roadAt(x, z)) continue;
+    const d = Math.hypot(x - px, z - pz); if (d < (near ? 18 : 55) || d > (near ? 110 : 150)) continue; if (isWater(x, z) || roadAt(x, z)) continue;
     const c = makeChar(pedSpec()); Object.assign(c, { x, z, ped: true, e, s, side, dir: Math.random() < .5 ? 1 : -1, sp0: rnd(1.1, 1.6), st: 'walk', fear: 0, aggro: Math.random() < .25 && !c.spec.female && !c.spec.kid, fidget: true, money: rint(1, 40) * 1000 });
     c.yaw = 0; PEDS.push(c); return c; }
   return null;
@@ -92,13 +92,14 @@ function pedAI(c, dt, P) {
       if (ne === c.e) { c.dir *= -1; c.s = clamp(c.s, 0, c.e.L); } else { c.e = ne; c.dir = ne.a === n ? 1 : -1; c.s = c.dir > 0 ? 0 : ne.L; } }
     [tx, tz] = walkPos(c.e, c.s + c.dir * 1.5, c.side); if (Math.random() < dt * .02) { c.st = 'idle'; c.idleT = rnd(2, 6); } }
   else if (c.st === 'idle') { c.idleT -= dt; spd = 0; A.mode = c.phoneIdle ? 'phone' : 'idle'; if (c.idleT <= 0) c.st = 'walk'; }
-  else if (c.st === 'flee') { spd = 6.2; c.fear -= dt; const ax = c.x - c.threatX, az = c.z - c.threatZ, d = Math.hypot(ax, az) || 1; tx = c.x + ax / d * 5; tz = c.z + az / d * 5; if (c.fear <= 0) c.st = 'walk'; }
+  else if (c.st === 'spot') { spd = 0; if (Math.random() < dt * .03 && !c.bub && Math.hypot(P.x - c.x, P.z - c.z) < 30) { bubble(c, pick(c.spotMode === 'sit' ? PED_LINES.eat : c.spotMode === 'phone' ? PED_LINES.wait : PED_LINES.hello)); sfx('babble', c.x, c.z, .3, c.spec.female ? 1.5 : 1); } if (c.spotMode === 'talk' && c.spot.yaw != null) c.yaw = c.spot.yaw; }
+  else if (c.st === 'flee') { spd = 6.2; c.fear -= dt; const ax = c.x - c.threatX, az = c.z - c.threatZ, d = Math.hypot(ax, az) || 1; tx = c.x + ax / d * 5; tz = c.z + az / d * 5; if (c.fear <= 0) { if (c.e) c.st = 'walk'; else c.fear = 8; } }
   else if (c.st === 'cower') { spd = 0; A.mode = 'cower'; c.fear -= dt; if (c.fear <= 0) c.st = 'flee', c.fear = 6; }
   else if (c.st === 'fight') { const d = Math.hypot(P.x - c.x, P.z - c.z); if (P.dead || P.inCar || d > 25) { c.st = 'walk'; } else if (d > 1.3) { tx = P.x; tz = P.z; spd = 4.5; } else { spd = 0; c.yaw = Math.atan2(P.x - c.x, P.z - c.z); c.atkT = (c.atkT || 0) - dt; if (c.atkT <= 0) { c.atkT = rnd(.7, 1.2); A.mode = 'punch'; A.t = 0; A.side = (A.side + 1) % 2; A.kick = false; setTimeout(() => { if (!c.dead && Math.hypot(P.x - c.x, P.z - c.z) < 1.6) hurtPlayer(rint(4, 8), c, 'fist'); }, 120); } } }
   if (tx != null) { const dx = tx - c.x, dz = tz - c.z, d = Math.hypot(dx, dz); if (d > .05) { const ty = Math.atan2(dx, dz); c.yaw += wrapA(ty - c.yaw) * Math.min(1, dt * 8); c.x += Math.sin(c.yaw) * spd * dt; c.z += Math.cos(c.yaw) * spd * dt; } }
-  A.sp = tx != null ? spd : 0; if (A.mode !== 'punch' || A.t > .35) A.mode = c.st === 'cower' ? 'cower' : (c.st === 'idle' && c.phoneIdle) ? 'phone' : 'idle';
+  A.sp = tx != null ? spd : 0; if (A.mode !== 'punch' || A.t > .35) A.mode = c.st === 'cower' ? 'cower' : c.st === 'spot' ? c.spotMode : (c.st === 'idle' && c.phoneIdle) ? 'phone' : 'idle';
   // 충돌 (건물 · 나무 · 플레이어)
-  pushOut(c, c.r, 0); if (!P.inCar && !P.dead) { const dx = c.x - P.x, dz = c.z - P.z, d = Math.hypot(dx, dz); if (d < .75 && d > 1e-4) { c.x += dx / d * (.75 - d) * .6; c.z += dz / d * (.75 - d) * .6; if (P.sp > 3 && !c.bumpT) { c.bumpT = 2; bubble(c, pick(PED_LINES.bump)); sfx('grunt', c.x, c.z, .5, c.spec.female ? 1.8 : 1); } } }
+  if (c.st !== 'spot') pushOut(c, c.r, 0); if (!P.inCar && !P.dead) { const dx = c.x - P.x, dz = c.z - P.z, d = Math.hypot(dx, dz); if (d < .75 && d > 1e-4) { c.x += dx / d * (.75 - d) * .6; c.z += dz / d * (.75 - d) * .6; if (P.sp > 3 && !c.bumpT) { c.bumpT = 2; bubble(c, pick(PED_LINES.bump)); sfx('grunt', c.x, c.z, .5, c.spec.female ? 1.8 : 1); } } }
   if (c.bumpT) c.bumpT = Math.max(0, c.bumpT - dt);
   if (isWater(c.x, c.z)) { c.y = WATER_Y - .9; A.mode = 'swim'; } else c.y = 0;
   animChar(c, dt); placeChar(c);
@@ -106,8 +107,12 @@ function pedAI(c, dt, P) {
 // 겁주기: 총소리 · 폭발 · 사고 근처 행인들이 도망가요
 function scare(x, z, r, cause) { for (const c of PEDS) { if (c.dead || c.mission) continue; const d = Math.hypot(c.x - x, c.z - z); if (d > r) continue; if (c.st === 'fight' && cause !== 'gun') continue; c.threatX = x; c.threatZ = z;
   if (c.st !== 'flee' && c.st !== 'cower') { if (Math.random() < .2 && d < 12) { c.st = 'cower'; c.fear = rnd(2, 4); } else { c.st = 'flee'; c.fear = rnd(6, 12); } if (Math.random() < .5) { bubble(c, pick(PED_LINES.fear)); sfx('scream', c.x, c.z, .6, c.spec.female ? 1.6 : 1); } } } }
-function updatePeds(dt, P) {
+function updatePeds(dt, P) { PFRAME++;
   for (let i = PEDS.length - 1; i >= 0; i--) { const c = PEDS[i]; const d = Math.hypot(c.x - P.x, c.z - P.z); if (c.gone || (!c.mission && (d > 190 || (c.dead && (c.deadT > 40 || d > 90))))) { removeChar(c); PEDS.splice(i, 1); continue; }
-    if (d > 110 && !c.mission) { c.g.visible = false; continue; } c.g.visible = true; if (c.mission && c.ai) c.ai(c, dt, P); else pedAI(c, dt, P); }
-  const want = GAME.cut ? 0 : PED_MAX; if (PEDS.filter(c => !c.mission).length < want && Math.random() < .4) spawnPed(P.x, P.z, false);
+    if (d > 110 && !c.mission) { c.g.visible = false; continue; } c.g.visible = true; if (c.spot && c.st === 'spot' && d > 35 && (PFRAME + i) % 4) continue; if (c.mission && c.ai) c.ai(c, dt, P); else pedAI(c, dt, P); }
+  const want = GAME.cut ? 0 : PED_MAX; let walkers = 0, spots = 0; for (const c of PEDS) { if (c.mission) continue; if (c.spot) spots++; else walkers++; }
+  if (walkers < want) { const n = walkers < want * .5 ? 4 : 1; for (let i = 0; i < n; i++) spawnPed(P.x, P.z, walkers < want * .5); }
+  // 자리에 머무는 사람들 (정류장 · 테이블 · 포장마차 · 가게 앞)
+  SPOTT = (SPOTT || 0) - 1; if (SPOTT <= 0 && MAP.spots) { SPOTT = 10; for (const s of MAP.spots) { const d = Math.abs(s.x - P.x) + Math.abs(s.z - P.z); if (s.c && s.c !== 1 && s.c.gone) s.c = 1; if (d > 170) { s.c = null; continue; } if (s.c || d > 120 || GAME.cut || spots >= SPOT_MAX) continue; if (Math.random() > s.p) { s.c = 1; continue; } if (d < 40 && Math.abs(s.x - P.x) + Math.abs(s.z - P.z) < 25) continue;
+    const c = makeChar(pedSpec()); Object.assign(c, { x: s.x, z: s.z, yaw: s.yaw, ped: true, st: 'spot', spot: s, spotMode: s.mode, fidget: s.mode !== 'sit', aggro: false, money: rint(1, 30) * 1000, sp0: 1.3 }); c.an.mode = s.mode; c.an.t = Math.random() * 5; placeChar(c); PEDS.push(c); s.c = c; spots++; } }
 }

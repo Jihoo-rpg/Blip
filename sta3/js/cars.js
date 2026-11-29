@@ -163,13 +163,13 @@ const lightAmber = n => (GAME.t + n.id * 7) % 16 > 13.5;
 function updateLightColors() { if (!lightHeads) return; const c = new T.Color(); let i = 0; for (const n of LIGHTS) { const ph = lightPhase(n), am = lightAmber(n); for (const hz of [1, 1, 0, 0]) { const green = hz ? ph : !ph; lightHeads.setColorAt(i++, c.setHex(green ? (am ? 0xffb000 : 0x22ff44) : 0xff2222)); } } lightHeads.instanceColor.needsUpdate = true; }
 
 /* ---------- 교통 (차선 따라 달리는 AI) ---------- */
-const TRAFFIC_MAX = MOBILE ? 18 : 30;
+const TRAFFIC_MAX = MOBILE ? 26 : 48;
 const laneRight = (e, d) => [-(e.dz * d), e.dx * d];
 function nodeMargin(n, e) { let m = 0; for (const o of n.e) if (o.r.h !== e.r.h) m = Math.max(m, o.r.w / 2); return m + 1.5; }
 function lanePoint(e, d, s, lane) { const [rx, rz] = laneRight(e, d); const lo = LANES(e.r)[Math.min(lane, LANES(e.r).length - 1)]; const bx = d > 0 ? e.a.x + e.dx * s : e.b.x - e.dx * s, bz = d > 0 ? e.a.z + e.dz * s : e.b.z - e.dz * s; return [bx + rx * lo, bz + rz * lo]; }
 function spawnTraffic(px, pz) {
   for (let t = 0; t < 10; t++) { const e = MAP.edges[Math.floor(Math.random() * MAP.edges.length)]; if (e.r.w < 10) continue; const d = Math.random() < .5 ? 1 : -1, lane = rint(0, LANES(e.r).length - 1); const m0 = nodeMargin(d > 0 ? e.a : e.b, e), m1 = nodeMargin(d > 0 ? e.b : e.a, e); if (e.L - m0 - m1 < 10) continue; const s = rnd(m0, e.L - m1);
-    const [x, z] = lanePoint(e, d, s, lane); const dd = Math.hypot(x - px, z - pz); if (dd < 90 || dd > 230) continue; if (CARS.some(c => Math.hypot(c.x - x, c.z - z) < 12)) continue;
+    const [x, z] = lanePoint(e, d, s, lane); const dd = Math.hypot(x - px, z - pz); if (dd < 70 || dd > 230) continue; if (CARS.some(c => Math.hypot(c.x - x, c.z - z) < 12)) continue;
     const r = Math.random(); const type = e.r.name === '송파대로' && r < .12 ? 'bus' : r < .2 ? 'taxi' : r < .45 ? 'sedan' : r < .58 ? 'compact' : r < .7 ? 'suv' : r < .78 ? 'van' : r < .85 ? 'truck' : r < .9 ? 'sports' : e.r.w < 20 && r < .97 ? 'scooter' : 'sedan';
     const yaw = Math.atan2(e.dx * d, e.dz * d); const c = spawnCar(type, x, z, yaw, { ai: 'traffic', e, d, s, lane, tv: (e.r.w >= 26 ? 15 : e.r.w >= 16 ? 12 : 8) * rnd(.85, 1.1) });
     const drv = makeChar(pedSpec()); drv.inCar = c; c.drv = drv; drv.an.mode = type === 'scooter' ? 'drive' : 'drive'; return c; }
@@ -234,7 +234,7 @@ function updateCars(dt, P) {
   for (let i = 0; i < CARS.length; i++) for (let j = i + 1; j < CARS.length; j++) { const a = CARS[i], b = CARS[j]; if (Math.abs(a.x - b.x) > 14 || Math.abs(a.z - b.z) > 14) continue; collideCars(a, b); }
   // 차가 사람을 치어요
   for (const c of CARS) { const sp = Math.abs(c.v); if (sp < 3) continue; for (const ch of [...PEDS, ...ENEMIES, PLAYER]) { if (ch.dead || ch.inCar || ch === c.drv) continue; for (const [x, z] of carCircles(c)) { if (dist2(x, z, ch.x, ch.z) < (c.r + .4) ** 2) { hitByCar(ch, c); break; } } } }
-  const want = GAME.cut ? 0 : TRAFFIC_MAX; if (CARS.filter(c => c.ai === 'traffic').length < want && Math.random() < .3) spawnTraffic(P.x, P.z);
+  const want = GAME.cut ? 0 : TRAFFIC_MAX; { const nt = CARS.filter(c => c.ai === 'traffic').length; if (nt < want) for (let i = 0; i < (nt < want * .5 ? 3 : 1); i++) spawnTraffic(P.x, P.z); }
 }
 function collideCars(a, b) {
   for (const [ax, az] of carCircles(a)) for (const [bx, bz] of carCircles(b)) { const dx = bx - ax, dz = bz - az, d = Math.hypot(dx, dz), m = a.r + b.r; if (d >= m || d < 1e-4) continue; const nx = dx / d, nz = dz / d, pen = m - d;

@@ -2,7 +2,7 @@
 /* ===================== 잠실 지도 =====================
    x = 동쪽(+) · z = 남쪽(+) · 원점 = 잠실역 사거리 (송파대로 × 올림픽로). 1 = 1m, 실제 잠실을 약 1:2로 줄였어요.
    북쪽(z < -560)은 한강, 남쪽 끝은 석촌동·송파동 빌라촌. */
-const MAP = { X0: -1150, X1: 1150, Z0: -1500, Z1: 780, roads: [], nodes: [], edges: [], areas: [], water: [], boxes: [], spawn: {}, signs: [] };
+const MAP = { spots: [], X0: -1150, X1: 1150, Z0: -1500, Z1: 780, roads: [], nodes: [], edges: [], areas: [], water: [], boxes: [], spawn: {}, signs: [] };
 let _seed = 20261129; const srand = () => (_seed = (_seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 const sr = (a, b) => a + srand() * (b - a), spick = a => a[Math.floor(srand() * a.length)];
 
@@ -200,7 +200,7 @@ function sign(text, x, y, z, w, h, ry, bg, fg, font) {
 const SHOPS = [['GS25', '#0aa0d8'], ['CU', '#6c2c8f'], ['세븐일레븐', '#e8352f'], ['BBQ 치킨', '#d61f2b'], ['교촌치킨', '#c9a24a'], ['올리브영', '#9bc53d'], ['다이소', '#e3242b'], ['파리바게뜨', '#1c3f94'], ['스타벅스', '#00704a'], ['이디야커피', '#1d2f6b'], ['노래방', '#b02ec9'], ['PC방', '#1a1a1a'], ['약국', '#2c9c4a'], ['국밥', '#8a5a2b'], ['호프', '#d8891c'], ['삼겹살', '#c0392b'], ['떡볶이', '#e74c3c'], ['부동산', '#2e86de'], ['미용실', '#e056fd'], ['김밥천국', '#f39c12'], ['족발 보쌈', '#6d4c41'], ['곱창', '#a93226'], ['안경', '#34495e'], ['휴대폰', '#e67e22'], ['은행', '#16a085'], ['편의점', '#27ae60'], ['횟집', '#2980b9'], ['마라탕', '#c0392b'], ['코인빨래', '#5dade2'], ['병원', '#ecf0f1'], ['태권도', '#2c3e50'], ['당구장', '#117a65']];
 
 /* ===================== 만들기 ===================== */
-const G = { walk: [], brick: [], slab: [], base: [], road: [], line: [], yline: [], grass: [], lot: [], b: {}, roof: [], solid: [], white: [], glass: [], track: [], dark: [], water: [], trees: [], lamps: [], cars: [], props: { bench: [], bin: [], bollard: [], hydrant: [], bush: [] } };
+const G = { walk: [], brick: [], slab: [], base: [], road: [], line: [], yline: [], grass: [], lot: [], b: {}, roof: [], solid: [], white: [], glass: [], track: [], dark: [], water: [], trees: [], lamps: [], cars: [], props: { bench: [], bin: [], bollard: [], hydrant: [], bush: [], table: [], tent: [], xban: [], cone: [], signp: [], signr: [], bike: [], vend: [], shelter: [], cart: [], crate: [], kiosk: [] } };
 function quad(arr, x0, z0, x1, z1, y, u, color) { const w = x1 - x0, d = z1 - z0; const g = new T.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, y || 0, (z0 + z1) / 2); const a = g.attributes.uv; const s = u || 8; for (let i = 0; i < a.count; i++) { const px = g.attributes.position.getX(i), pz = g.attributes.position.getZ(i); a.setXY(i, px / s, -pz / s); } arr.push(tint(g, color == null ? 0xffffff : color)); }
 // 건물: 벽은 창문 텍스처(층마다 반복), 지붕은 단색
 // 건물은 도로에서 4.5m 떨어지게 잘라요 (그 사이가 인도)
@@ -265,6 +265,31 @@ function buildProps() { const P = G.props; const m4 = new T.Matrix4(), q = new T
   mk(P.bin, [boxGeo(.5, .9, .5, 0, .45, 0, 0x2e6b3f), boxGeo(.55, .08, .55, 0, .92, 0, 0x1d4a2b), boxGeo(.5, .9, .5, .6, .45, 0, 0x3b6fb0)], .5);
   mk(P.hydrant, [new T.CylinderGeometry(.14, .16, .7, 8).translate(0, .35, 0), new T.SphereGeometry(.15, 8, 6).translate(0, .72, 0), new T.CylinderGeometry(.06, .06, .38, 6).rotateZ(Math.PI / 2).translate(0, .45, 0)].map(g => tint(g, 0xc0392b)), .2);
   mk(P.bollard, [tint(new T.CylinderGeometry(.1, .12, .8, 8).translate(0, .4, 0), 0x777777), tint(new T.CylinderGeometry(.105, .105, .08, 8).translate(0, .7, 0), 0xf2c230)], .14);
+  // 색이 따로인 소품 (인스턴스마다 색)
+  const mkC = (list, parts, coll) => { if (!list.length) return; const im = new T.InstancedMesh(mergeGeos(parts), new T.MeshLambertMaterial({ vertexColors: true }), list.length); const c = new T.Color(); list.forEach(([x, z, ry, col], i) => { m4.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, ry || 0), s1); im.setMatrixAt(i, m4); im.setColorAt(i, c.setHex(col || 0xffffff)); }); im.castShadow = true; scene.add(im); };
+  const cyl = (rt, rb, h, x, y, z, c, seg) => tint(new T.CylinderGeometry(rt, rb, h, seg || 8).translate(x, y, z), c);
+  const W = 0xffffff;
+  // 플라스틱 테이블 + 의자 2 + 소주병 · 냄비
+  mkC(P.table, [boxGeo(1, .05, .72, 0, .72, 0, W), ...[[-.45, -.32], [.45, -.32], [-.45, .32], [.45, .32]].map(([x, z]) => boxGeo(.04, .7, .04, x, .36, z, W)), ...[-.72, .72].flatMap(x => [cyl(.2, .17, .05, x, .45, 0, W, 10), cyl(.15, .2, .43, x, .22, 0, W, 10)]),
+    cyl(.18, .16, .12, 0, .81, 0, 0x8a8a8a, 10), cyl(.035, .035, .22, .3, .86, .2, 0x2e8b3e, 6), cyl(.035, .035, .22, .36, .86, .12, 0x2e8b3e, 6), cyl(.03, .03, .08, -.3, .79, -.2, 0xe8e8e8, 6)]);
+  // 포장마차 (주황 천막)
+  mk(P.tent, [boxGeo(3.3, .08, 3.2, 0, 2.45, 0, 0xe8742a), ...[[-1.6, -1.55], [1.6, -1.55], [-1.6, 1.55], [1.6, 1.55]].map(([x, z]) => boxGeo(.06, 2.45, .06, x, 1.22, z, 0x777777)), boxGeo(3.3, 1.5, .04, 0, 1.7, -1.58, 0xf08a3a), boxGeo(.04, 1.4, 3.1, -1.62, 1.75, 0, 0xf08a3a), boxGeo(.04, 1.4, 3.1, 1.62, 1.75, 0, 0xf08a3a),
+    boxGeo(3, .9, .6, 0, .45, -.9, 0x8a6a4a), boxGeo(3, .06, .7, 0, .92, -.9, 0xd9c8a8), cyl(.22, .2, .2, -.8, 1.05, -.9, 0x9a9a9a, 10), cyl(.2, .2, .18, .6, 1.04, -.9, 0xc0392b, 10), ...[-.9, .2, 1].map(x => cyl(.17, .17, .45, x, .22, .25, 0x2e7dd1, 8)), boxGeo(2.6, .05, .5, 0, .72, -.35, 0xe8e8e8)], 0);
+  // 떡볶이 리어카
+  mk(P.cart, [boxGeo(1.6, .8, .9, 0, .75, 0, 0xd9d9d9), boxGeo(1.4, .08, .75, 0, 1.16, 0, 0x555555), boxGeo(1.1, .1, .6, 0, 1.24, 0, 0xd63a1f), ...[-.4, .1, .45].map(x => boxGeo(.25, .05, .1, x, 1.3, (x * 7 % 2) * .1, 0xf05a30)), cyl(.3, .3, .06, 0, .3, .5, 0x222222, 12).rotateX(0), cyl(.03, .03, 1.6, .7, 1.9, 0, 0x777777, 6), tint(new T.ConeGeometry(1.1, .5, 8).translate(.7, 2.7, 0), 0xe8352f)]);
+  // X배너
+  mkC(P.xban, [boxGeo(.62, 1.5, .03, 0, 1, 0, W), boxGeo(.66, .06, .05, 0, 1.76, 0, 0xdddddd), tint(new T.BoxGeometry(.03, 1.8, .03).rotateZ(.25).translate(-.2, .9, -.12), 0x888888), tint(new T.BoxGeometry(.03, 1.8, .03).rotateZ(-.25).translate(.2, .9, -.12), 0x888888)]);
+  mk(P.crate, [boxGeo(.5, .3, .35, 0, .15, 0, 0x2a8a3a), boxGeo(.5, .3, .35, .05, .45, 0, 0x2a8a3a), boxGeo(.5, .3, .35, -.55, .15, 0, 0xd8b020), ...[-.15, 0, .15].map(x => cyl(.03, .03, .2, x, .66, 0, 0x2e6b3e, 6))], .4);
+  mk(P.cone, [cyl(.02, .18, .7, 0, .38, 0, 0xff6a00, 8), cyl(.11, .13, .1, 0, .45, 0, W, 8), boxGeo(.4, .04, .4, 0, .02, 0, 0x222222)]);
+  mk(P.signp, [cyl(.04, .04, 2.6, 0, 1.3, 0, 0x8a8f96, 6), cyl(.36, .36, .04, 0, 2.55, 0, 0x1f5fa8, 16).rotateX(0), tint(new T.CylinderGeometry(.36, .36, .04, 16).rotateX(Math.PI / 2).translate(0, 2.5, .03), 0x1f5fa8), tint(new T.BoxGeometry(.06, .4, .02).translate(0, 2.5, .055), W)]);
+  mk(P.signr, [cyl(.04, .04, 2.6, 0, 1.3, 0, 0x8a8f96, 6), tint(new T.CylinderGeometry(.36, .36, .04, 16).rotateX(Math.PI / 2).translate(0, 2.5, .03), 0xd61f2b), tint(new T.CylinderGeometry(.27, .27, .045, 16).rotateX(Math.PI / 2).translate(0, 2.5, .035), W), tint(new T.BoxGeometry(.3, .08, .02).translate(0, 2.5, .06), 0x222222)]);
+  // 따릉이 거치대 + 자전거 5대
+  const bikeParts = []; for (let i = 0; i < 5; i++) { const x = -1.8 + i * .9; for (const z of [-.5, .5]) bikeParts.push(tint(new T.TorusGeometry(.3, .03, 4, 12).rotateY(Math.PI / 2).translate(x, .32, z), 0x222222)); bikeParts.push(boxGeo(.05, .05, .9, x, .55, 0, 0x2aa84a), boxGeo(.05, .45, .05, x, .6, -.15, 0x2aa84a), boxGeo(.2, .05, .25, x, .85, -.2, 0x111111), boxGeo(.4, .04, .04, x, .95, .45, 0x333333), boxGeo(.3, .2, .2, x, .8, .55, 0x2aa84a)); }
+  mk(P.bike, [boxGeo(4.6, .08, .08, 0, .6, -.1, 0x9a9a9a), ...bikeParts, boxGeo(.4, 1.3, .3, 2.3, .65, 0, 0x2aa84a)]);
+  mk(P.vend, [boxGeo(.95, 1.85, .75, -.5, .93, 0, 0xd61f2b), boxGeo(.8, 1.1, .02, -.5, 1.2, .38, 0xeeeeee), ...[0, 1, 2].flatMap(r2 => [0, 1, 2, 3].map(c2 => boxGeo(.12, .2, .03, -.8 + c2 * .2, .85 + r2 * .3, .39, [0xf4c542, 0x2e86de, 0x27ae60, 0xe74c3c][(r2 + c2) % 4]))), boxGeo(.95, 1.85, .75, .5, .93, 0, 0x1f5fa8), boxGeo(.8, 1.1, .02, .5, 1.2, .38, 0xdff1ff)]);
+  mk(P.kiosk, [boxGeo(1.8, 2.2, 1.3, 0, 1.1, 0, 0x2f6b4f), boxGeo(2.2, .1, 1.8, 0, 2.3, .2, 0x234f3a), boxGeo(1.5, .8, .02, 0, 1.4, .66, 0x9fc5e8), boxGeo(1.7, .5, .5, 0, .9, .9, 0xd8d0c0), ...[0, 1, 2, 3].map(i => boxGeo(.3, .4, .02, -.55 + i * .37, 1.45, .68, [0xf4c542, 0xe74c3c, 0xffffff, 0x2e86de][i]))]);
+  // 버스정류장 쉘터 (지붕 · 뒷유리 · 광고판 · 의자 · 노선도)
+  mk(P.shelter, [boxGeo(4.2, .12, 1.6, 0, 2.55, .25, 0xdddddd), ...[-2, 2].map(x => boxGeo(.1, 2.5, .1, x, 1.25, -.4, 0x666666)), boxGeo(3.9, 1.9, .05, 0, 1.3, -.45, 0xa9cbe0), boxGeo(.05, 2.2, 1.1, 2.05, 1.3, .1, 0x2e86de), boxGeo(.06, 1.6, .9, 2.08, 1.3, .1, 0xf4c542), boxGeo(3, .06, .4, 0, .48, -.2, 0x8a8a8a), ...[-1.2, 0, 1.2].map(x => boxGeo(.06, .46, .3, x, .23, -.2, 0x555555)), boxGeo(.9, 1.2, .04, -1.4, 1.5, -.42, 0xf2f2f2)]);
   mk(P.bush, [tint(new T.BoxGeometry(5.6, .7, .9).translate(0, .55, 0), 0x3f7a35), tint(new T.BoxGeometry(5.8, .3, 1).translate(0, .15, 0), 0x8f8a80)], 0);
 }
 function tree(x, z, s) { G.trees.push([x, z, s || sr(.8, 1.3)]); addCirc(x, z, .45, 4); }
@@ -448,6 +473,35 @@ function buildMap() {
   for (const r of R_) { if (r.w < 12) continue; const L = r.h ? Math.abs(r.x2 - r.x1) : Math.abs(r.z2 - r.z1), s0 = r.h ? Math.min(r.x1, r.x2) : Math.min(r.z1, r.z2);
     for (let s = s0 + 7; s < s0 + L; s += sr(22, 40)) for (const sg of [-1, 1]) { const off = r.w / 2 + 3.4; const x = r.h ? s : r.x1 + sg * off, z = r.h ? r.z1 + sg * off : s; if (roadAt(x, z, .5) || isWater(x, z) || nearNode(x, z, 14)) continue; const ry = r.h ? (sg > 0 ? Math.PI : 0) : (sg > 0 ? -Math.PI / 2 : Math.PI / 2); const k = srand();
       if (k < .3) G.props.bench.push([x, z, ry]); else if (k < .62) G.props.bin.push([x, z, ry]); else if (k < .74) G.props.hydrant.push([x, z, 0]); } }
+  // ----- 거리 채우기: 먹자골목 테이블 · 포장마차 · 리어카 · X배너 · 맥주상자 / 큰길 정류장 · 표지판 · 따릉이 · 자판기 · 가판대 -----
+  const P_ = G.props; const L2W = (x, z, ry, lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
+  const spot = (x, z, yaw, mode, p) => MAP.spots.push({ x, z, yaw, mode, p: p == null ? .75 : p });
+  for (const r of R_) { const L = r.h ? Math.abs(r.x2 - r.x1) : Math.abs(r.z2 - r.z1), s0 = r.h ? Math.min(r.x1, r.x2) : Math.min(r.z1, r.z2);
+    for (let s = s0 + 10; s < s0 + L - 10; s += sr(5, 9)) for (const sg of [-1, 1]) { const at = (o) => [r.h ? s : r.x1 + sg * o, r.h ? r.z1 + sg * o : s]; const ry = r.h ? (sg > 0 ? Math.PI : 0) : (sg > 0 ? -Math.PI / 2 : Math.PI / 2);
+      const [x, z] = at(r.w / 2 + 3.5); if (nearNode(x, z, 13) || isWater(x, z) || roadAt(x, z, .3)) continue; const a = areaAt(x, z), an = a && a.name || ''; const eat = an.indexOf('먹자') >= 0, town = eat || an === '잠실동' || an === '신천동' || an === '석촌동' || an === '송파동'; const k = srand();
+      if (r.w <= 14 && eat) { // 먹자골목
+        if (k < .42) { const tc = spick([0xe8742a, 0x2e7dd1, 0x2a9a4a, 0xd63a3a]); P_.table.push([x, z, ry, tc]); addCirc(x, z, .55, .8); for (const [lx, lz, ly] of [[-.72, 0, Math.PI / 2], [.72, 0, -Math.PI / 2]]) { const [sx, sz] = L2W(x, z, ry, lx, lz); spot(sx, sz, ry + ly, 'sit', .62); } }
+        else if (k < .47) { const [tx, tz] = at(r.w / 2 + 3.2); P_.tent.push([tx, tz, ry]); addBox(tx - 1.6, tz - 1.6, tx + 1.6, tz + 1.6, 2.4); for (const lx of [-.9, .2, 1]) { const [sx, sz] = L2W(tx, tz, ry, lx, .25); spot(sx, sz, ry + Math.PI, 'sit', .7); } }
+        else if (k < .52) { P_.cart.push([x, z, ry]); addCirc(x, z, .8, 1); const [vx, vz] = L2W(x, z, ry, 0, -.9); spot(vx, vz, ry, 'idle', .9); const [cx2, cz2] = L2W(x, z, ry, .4, 1.1); spot(cx2, cz2, ry + Math.PI, 'talk', .5); }
+        else if (k < .66) { P_.xban.push([x + (r.h ? 0 : sg * .4), z + (r.h ? sg * .4 : 0), ry, spick([0xd61f2b, 0xf39c12, 0x2e86de, 0x8e44ad, 0x27ae60, 0xe056fd])]); }
+        else if (k < .74) { P_.crate.push([x + (r.h ? 0 : sg * .3), z + (r.h ? sg * .3 : 0), ry + sr(-.3, .3)]); }
+        else spot(x, z, ry + sr(-1, 1), pick(['phone', 'talk', 'idle']), .7); }
+      else if (r.w <= 14 && town) { if (k < .08) P_.xban.push([x, z, ry, spick([0xd61f2b, 0xf39c12, 0x2e86de, 0x27ae60])]); else if (k < .2) spot(x, z, ry + sr(-1, 1), pick(['phone', 'idle', 'talk']), .5); else if (k < .14) P_.crate.push([x, z, ry]); }
+      else if (r.w >= 20 && r.name !== '올림픽대교' && !(r.name === '송파대로' && s < -560) && r.name !== '올림픽대로') { // 큰길
+        const [px, pz] = at(r.w / 2 + 1.2); const ii = Math.round(s / 7);
+        if (ii % 34 === (sg > 0 ? 3 : 20)) { const [bx, bz] = at(r.w / 2 + 3.6); if (!roadAt(bx, bz, .2)) { P_.shelter.push([bx, bz, ry]); addBox(bx - (r.h ? 2 : .4), bz - (r.h ? .4 : 2), bx + (r.h ? 2 : .4), bz + (r.h ? .4 : 2), 2.6); sign('버스정류장 · ' + (r.name || ''), bx, 2.75, bz, 3.4, .45, ry, '#1f5fa8');
+            for (const [lx, lz, m] of [[-1.1, 1.2, 'idle'], [.3, 1.4, 'phone'], [1.3, 1.1, 'idle'], [-.5, .1, 'sit'], [.8, .1, 'sit'], [-1.8, 1.6, 'talk']]) { const [sx, sz] = L2W(bx, bz, ry, lx, lz); spot(sx, sz, ry + (m === 'talk' ? sr(-2, 2) : 0), m, m === 'sit' ? .5 : .55); } } }
+        else if (ii % 9 === 4) { P_[srand() < .5 ? 'signp' : 'signr'].push([px, pz, ry]); addCirc(px, pz, .12, 3); }
+        else if (ii % 41 === 13 && town) { const [bx, bz] = at(r.w / 2 + 3.6); P_.bike.push([bx, bz, ry]); addBox(bx - (r.h ? 2.4 : .6), bz - (r.h ? .6 : 2.4), bx + (r.h ? 2.4 : .6), bz + (r.h ? .6 : 2.4), 1); }
+        else if (ii % 37 === 7 && town) { const [bx, bz] = at(r.w / 2 + 4); P_.vend.push([bx, bz, ry]); addCirc(bx, bz, .7, 2); spot(...L2W(bx, bz, ry, 0, 1.1), ry + Math.PI, 'idle', .3); }
+        else if (ii % 53 === 29 && town) { const [bx, bz] = at(r.w / 2 + 3.6); P_.kiosk.push([bx, bz, ry]); addCirc(bx, bz, 1.1, 2.5); spot(...L2W(bx, bz, ry, 0, 1.4), ry + Math.PI, 'talk', .5); }
+        else if (k < .12) spot(...at(r.w / 2 + 3.3), ry + sr(-1.5, 1.5), pick(['phone', 'idle', 'talk']), .5); } } }
+  // 광장 · 역 앞 · 호숫가 · 공원 입구: 무리 지어 서 있는 사람들
+  for (const [x0, z0, x1, z1, n] of [[22, 20, 60, 44, 14], [-60, 20, -22, 44, 12], [22, -44, 60, -20, 10], [-60, -44, -22, -20, 10], [40, 12, 220, 20, 22], [-230, 186, 310, 196, 40], [850, 25, 950, 95, 22], [-930, -16, -800, -12, 14], [-130, 662, -50, 698, 6], [-380, 5, -300, 15, 10]]) {
+    for (let i = 0; i < n; i++) { const x = sr(x0, x1), z = sr(z0, z1); if (roadAt(x, z, .5) || isWater(x, z)) continue; if (srand() < .45) { const a = sr(0, 6.28); for (let j = 0; j < 2 + (srand() < .4 ? 1 : 0); j++) { const b = a + j * 2.1; spot(x + Math.sin(b) * .7, z + Math.cos(b) * .7, b + Math.PI, 'talk', .8); } } else spot(x, z, sr(0, 6.28), pick(['idle', 'phone', 'idle']), .75); } }
+  // 공사 라바콘 (5단지 재건축 · 길가 공사)
+  for (let i = 0; i < 70; i++) { const x = sr(20, 415), z = srand() < .5 ? -13 : -545 + sr(0, 4); P_.cone.push([x, z, 0]); }
+  for (let i = 0; i < 40; i++) { const r = spick(R_); if (r.w < 14) continue; const L = r.h ? Math.abs(r.x2 - r.x1) : Math.abs(r.z2 - r.z1); const s0 = (r.h ? Math.min(r.x1, r.x2) : Math.min(r.z1, r.z2)) + sr(20, L - 20); const sg = srand() < .5 ? -1 : 1; for (let j = 0; j < 5; j++) { const x = r.h ? s0 + j * 1.6 : r.x1 + sg * (r.w / 2 - .6), z = r.h ? r.z1 + sg * (r.w / 2 - .6) : s0 + j * 1.6; if (!nearNode(x, z, 20) && !isWater(x, z)) P_.cone.push([x, z, 0]); } }
   for (const n of MAP.nodes) { if (n.e.length < 3) continue; for (const e of n.e) { const dx = e.a === n ? e.dx : -e.dx, dz = e.a === n ? e.dz : -e.dz; const m2 = nodeMarginMap(n, e) + 1; for (const sg of [-1, 1]) { const off = e.r.w / 2 + .7; G.props.bollard.push([n.x + dx * m2 - dz * off * sg, n.z + dz * m2 + dx * off * sg, 0]); } } }
   // ----- 큰길 위 이정표 (파란 표지판) -----
   for (const [x, z, ry, a, b] of [[0, -220, 0, '↑ 잠실대교 · 강북', '올림픽대로 →'], [0, 240, Math.PI, '↑ 가락시장 · 성남', '← 석촌호수'], [-260, 0, -Math.PI / 2, '↑ 종합운동장 · 삼성동', '잠실새내역'], [520, 0, Math.PI / 2, '↑ 올림픽공원 · 천호동', '방이동 ↓'], [-640, -540, -Math.PI / 2, '↑ 성수 · 강남', '탄천주차장'], [640, -540, Math.PI / 2, '↑ 강동 · 하남', '올림픽대교 ←']]) {
