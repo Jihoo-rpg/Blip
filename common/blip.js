@@ -34,6 +34,7 @@
     billiards: { name: '당구 마스터 3D', icon: '🎱', path: 'billiards/' },
     seoul: { name: 'STA 1', icon: '🏙️', path: 'seoul/' },
     seoul2: { name: 'STA 2', icon: '🌆', path: 'seoul2/' },
+    sta3: { name: 'STA 3', icon: '🌃', path: 'sta3/' },
     soccer: { name: '블립 풋볼 11', icon: '⚽', path: 'soccer/' },
     wavedash: { name: '웨이브 대시', icon: '〰️', path: 'wavedash/' },
   };
