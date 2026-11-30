@@ -236,7 +236,7 @@ function updateDayNight(P) {
   if (h >= 5 && h < 7) { pal = SKY.night; pal2 = SKY.dawn; t = (h - 5) / 2; } else if (h >= 7 && h < 9) { pal = SKY.dawn; pal2 = SKY.day; t = (h - 7) / 2; } else if (h >= 9 && h < 17) { pal = pal2 = SKY.day; t = 0; } else if (h >= 17 && h < 19) { pal = SKY.day; pal2 = SKY.dusk; t = (h - 17) / 2; } else if (h >= 19 && h < 20.5) { pal = SKY.dusk; pal2 = SKY.night; t = (h - 19) / 1.5; } else { pal = pal2 = SKY.night; t = 0; }
   skyMat.uniforms.top.value.setHex(mixPal(pal, pal2, t, 0)); skyMat.uniforms.mid.value.setHex(mixPal(pal, pal2, t, 1)); skyMat.uniforms.bot.value.setHex(mixPal(pal, pal2, t, 2));
   scene.fog.color.setHex(mixPal(pal, pal2, t, 1)); scene.fog.far = 650 + day * 300;
-  sun.intensity = .08 + day * 1.0; sun.color.setHex(day < .5 ? 0xffb27a : 0xfff1d8); hemi.intensity = .32 + day * .45; hemi.color.setHex(day > .2 ? 0xdfe9ff : 0x8090c0);
+  sun.intensity = .08 + day * 1.35; sun.color.setHex(day < .5 ? 0xffb27a : 0xfff1d8); hemi.intensity = .3 + day * .38; hemi.color.setHex(day > .2 ? 0xdfe9ff : 0x8090c0);
   const a = (h - 6) / 12 * Math.PI; const sx = Math.cos(a) * 160, sy = Math.max(40, Math.sin(Math.abs(a)) * 220); sun.position.set(P.x + sx, sy, P.z + 90); sun.target.position.set(P.x, 0, P.z);
   const night = 1 - clamp(day * 2.5, 0, 1); if (Math.abs(night - (UI.night || -1)) > .02) { UI.night = night; for (const k in MAP.wmats) MAP.wmats[k].emissiveIntensity = night * .95; if (D3.mats) D3.mats.lit.emissiveIntensity = night * .9; if (MAP.lampHead) MAP.lampHead.material.emissiveIntensity = night * 1.4; if (MAP.signMat) MAP.signMat.emissiveIntensity = .15 + night * .75; if (MAP.shopMats) for (const sm of MAP.shopMats) sm.emissiveIntensity = .1 + night * .85; }
 }
