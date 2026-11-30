@@ -3,7 +3,7 @@
    플레이어(걷기 · 달리기 · 점프 · 수영 · 주먹 · 총 · 차 뺏기 · 운전) · 카메라 · HUD · 낮밤 · 저장 · 화면들 */
 let PLAYER = { x: 0, z: 0, y: 0, dead: false, inCar: null, car: null, weps: ['fist'], ammo: {}, an: {}, isPlayer: true, sp: 0 }; // 시작 전 임시
 const HERO_SPEC = {
-  doyun: { cast: 1, face: { w: .98, jaw: 1.2, chin: 1.35, nose: 1.15, noseLen: 1.1, eyeS: .92, eyeH: .78, brow: 1.4, browT: 1.25, browA: .5, cheek: 1, hollow: .5, ear: 1.05 }, shW: 1.08, topStyle: 'jacket', top: 0x4b5320, inner: 0x1d1d1d, pants: 0x2b3a55, hairStyle: 'buzz', hair: 0x111111, skin: 0xc99872, beard: 'goatee', muscle: .6, h: 1.04, shoes: 0x3a2a1a },
+  doyun: { cast: 1, face: { w: .98, jaw: 1.2, chin: 1.35, nose: 1.15, noseLen: 1.1, eyeS: .92, eyeH: .78, brow: 1.4, browT: 1.25, browA: .5, cheek: 1, hollow: .5, ear: 1.05 }, shW: 1.08, topStyle: 'tank', top: 0xf4f4f0, tattoo: 'sleeve', chain: true, pants: 0x1c1c1f, jeans: false, hairStyle: 'buzz', hair: 0x111111, skin: 0xc99872, beard: 'goatee', muscle: .9, h: 1.04, shoes: 0xeeeeee, sneaker: true, sneakerC: '#111111' },
   yujin: { cast: 1, female: true, face: { w: .93, jaw: .86, chin: .8, nose: .95, noseW: .9, eyeS: 1.05, eyeH: 1.05, eyeTilt: .1, dbl: false, lid: 1.4, browArch: .7, browA: .3, cheek: .5, lipW: .95, lipT: 1.1, mole: -1 }, lip: '#9e3b4a', hipW: 1.05, topStyle: 'jacket', leather: true, top: 0x8d1f1f, inner: 0x222222, pants: 0x1f1f22, hairStyle: 'pony', hair: 0x2b211c, skin: 0xe8c3a0, shoes: 0x1c1c1c },
 };
 const HERO_NAME = { doyun: '한도윤', yujin: '차유진' };
@@ -21,7 +21,7 @@ function setPlayer(id) { HERO = id; PLAYER = HEROES[id]; for (const k in HEROES)
 function addMoney(v) { UI.money = Math.max(0, UI.money + v); if (v > 0) STATS.money += v; }
 function toastHelp(html, sec) { const h = $('help'); h.innerHTML = html; h.style.opacity = 1; UI.helpT = sec || 4.5; }
 let bigTO = null;
-function showBig(text, color, small, sec) { const b = $('bigT'); b.innerHTML = text + (small ? `<small>${small}</small>` : ''); b.style.color = color || '#f4c542'; b.classList.add('on'); clearTimeout(bigTO); bigTO = setTimeout(() => b.classList.remove('on'), (sec || 3) * 1000); }
+function showBig(text, color, small, sec) { const b = $('bigT'); b.className = /^mission /i.test(text) ? 'sa' + (/failed/i.test(text) ? ' fail' : '') : ''; b.innerHTML = text + (small ? `<small>${small}</small>` : ''); b.style.color = color || '#f4c542'; b.classList.add('on'); clearTimeout(bigTO); bigTO = setTimeout(() => b.classList.remove('on'), (sec || 3) * 1000); }
 function setObj(html) { $('obj').innerHTML = html || ''; }
 function setSub(html, sec) { $('sub').innerHTML = html || ''; UI.subT = sec || 0; }
 function fade(on) { $('fade').style.opacity = on ? 1 : 0; }
@@ -312,7 +312,8 @@ function resume() { $('pause').classList.remove('on'); GAME.state = 'play'; if (
 $('pRes').onclick = resume; $('pMap').onclick = () => { resume(); openMap(); };
 $('pVol').onclick = () => { $('pVol').textContent = Audio2.toggle() ? '소리 켬' : '소리 끔'; };
 $('pMis').onclick = () => { resume(); STORY.restart(); };
-$('pQuit').onclick = () => { saveGame(); location.reload(); };
+$('pQuit').onclick = () => { if (!confirmQuit()) return; SAVE.set(null); location.reload(); };
+function confirmQuit() { const b = $('pQuit'); if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = '정말? (저장 지움)'; setTimeout(() => { b.textContent = '처음부터'; delete b.dataset.sure; }, 3000); return false; }
 
 /* ---------- 저장 · 불러오기 ---------- */
 function saveGame() { if (!HEROES.doyun) return; const h = {}; for (const id in HEROES) { const c = HEROES[id]; h[id] = { x: c.x, z: c.z, yaw: c.yaw, hp: Math.max(30, c.hp), armor: c.armor, weps: c.weps, ammo: c.ammo }; }
@@ -357,23 +358,24 @@ const CONTROLS = MOBILE ? '왼쪽 조이스틱 이동 · 오른쪽 화면 드래
   : '<kbd>WASD</kbd> 이동 · <kbd>마우스</kbd> 시점 · <kbd>좌클릭</kbd> 주먹/총 · <kbd>우클릭</kbd> 조준 · <kbd>Shift</kbd> 전력질주 · <kbd>Space</kbd> 점프/핸드브레이크 · <kbd>F</kbd> 차 타기/뺏기 · <kbd>Q</kbd><kbd>E</kbd>/휠 무기 · <kbd>G</kbd> 재장전 · <kbd>H</kbd> 경적 · <kbd>R</kbd> 라디오 · <kbd>Tab</kbd> 도윤↔유진 교대 · <kbd>M</kbd> 지도 · <kbd>Esc</kbd> 일시정지 · <kbd>X</kbd> 컷신 건너뛰기';
 
 /* ---------- 시작 ---------- */
-function startPlay() { $('title').classList.remove('on'); $('hud').classList.remove('hide'); GAME.state = 'play'; Audio2.unlock(); if (!MOBILE && cvs.requestPointerLock) try { cvs.requestPointerLock(); } catch (e) { } }
+function startPlay() { $('title').classList.remove('on'); $('hud').classList.remove('hide'); GAME.state = 'play'; try { Audio2.unlock(); } catch (e) { } }
 let booted = false;
 function boot() {
   if (booted) return; booted = true;
   try { buildMap(); setupLights(); } catch (e) { $('load').textContent = '맵 오류: ' + e.message; throw e; }
   HEROES.doyun = makeHero('doyun'); HEROES.yujin = makeHero('yujin');
   initDoors(); setPlayer('doyun'); respawnAt(MAP.spawn.home); d3Mats(); HEROES.yujin.x = MAP.spawn.home[0] - 3; HEROES.yujin.z = MAP.spawn.home[1]; placeChar(HEROES.yujin); placePickups(); STORY.init();
-  $('ctl').innerHTML = CONTROLS; const sv = SAVE.get(); $('tCont').style.display = sv ? '' : 'none';
-  $('tNew').onclick = () => { Audio2.unlock(); SAVE.set(null); STORY.idx = 0; UI.money = UI.shownMoney = 0; GAME.clock = 9 * 60; startPlay(); STORY.start(0); };
-  $('tCont').onclick = () => { Audio2.unlock(); loadGame(SAVE.get()); startPlay(); toastHelp(`이어하기 — 다음 미션: <b>${STORY.nextTitle()}</b>. 지도의 노란 표시로 가세요.`, 6); };
-  $('load').classList.add('hide'); $('title').classList.add('on'); GAME.state = 'title';
+  $('ctl').innerHTML = CONTROLS; $('lfill').style.width = '100%';
+  // 타이틀 메뉴 없음: 로딩이 끝나면 바로 시작 (저장이 있으면 이어서, 없으면 프롤로그부터)
+  setTimeout(() => { const sv = SAVE.get(); $('load').classList.add('hide');
+    if (sv) { loadGame(sv); startPlay(); toastHelp(`이어서 — 다음 미션: <b>${STORY.nextTitle()}</b>. 지도의 노란 표시로 가세요.`, 6); }
+    else { STORY.idx = 0; UI.money = UI.shownMoney = 0; GAME.clock = 9 * 60; startPlay(); STORY.start(0); } }, 600);
   setInterval(() => { if (GAME.state === 'play' && !STORY.active && !PLAYER.dead) saveGame(); }, 30000);
   addEventListener('beforeunload', () => { if (GAME.state === 'play' && !STORY.active) saveGame(); });
 }
 $('skip').onclick = () => { setBtn('skip', true); setBtn('skip', false); };
 // 간판 글꼴을 모두 받은 뒤에 지도를 만들어요 (최대 5초 기다림)
-(function waitFonts() { const fams = ['Black Han Sans', 'Do Hyeon', 'Jua', 'Gaegu', 'Nanum Brush Script', 'Song Myung', 'Yeon Sung', 'Dokdo', 'Gamja Flower', 'Noto Sans KR'];
+(function waitFonts() { let lp = 5; const li = setInterval(() => { if (HEROES.doyun) return clearInterval(li); lp = Math.min(90, lp + (90 - lp) * .12); const f = document.getElementById('lfill'); if (f) f.style.width = lp + '%'; }, 200); const fams = ['Nanum Myeongjo', 'Black Han Sans', 'Do Hyeon', 'Jua', 'Gaegu', 'Nanum Brush Script', 'Song Myung', 'Yeon Sung', 'Dokdo', 'Gamja Flower', 'Noto Sans KR'];
   if (!document.fonts || !document.fonts.load) { setTimeout(boot, 300); return; }
   Promise.race([Promise.all(fams.map(f => document.fonts.load(`900 40px '${f}'`, '떡볶이 치킨 잠실').catch(() => 0))), new Promise(r => setTimeout(r, 5000))]).then(() => setTimeout(boot, 30)); })();
 setTimeout(() => { if (GAME.state === 'load' && !HEROES.doyun) boot(); }, 6000);

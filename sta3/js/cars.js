@@ -9,6 +9,7 @@ const CT = {
   taxi: { n: '택시', len: 4.7, wid: 1.85, h1: .62, h2: .55, cab: [2.3, -.2], max: 44, acc: 9, grip: 7, hp: 100, cols: [0xf08a24], taxi: 1 },
   suv: { n: 'SUV', len: 4.9, wid: 1.95, h1: .85, h2: .7, cab: [2.9, -.35], max: 44, acc: 9.5, grip: 6.5, hp: 140, cols: [0x111111, 0x1c1c1c, 0x3b3b3b, 0xe9e9e9] },
   police: { n: '경찰차', len: 4.8, wid: 1.88, h1: .64, h2: .56, cab: [2.3, -.2], max: 50, acc: 11, grip: 7.5, hp: 130, cols: [0x1b2a4a], police: 1 },
+  pbus: { n: '법무부 호송버스', len: 11.6, wid: 2.5, h1: 1.1, h2: 2, cab: [11, 0], max: 24, acc: 3.5, grip: 5, hp: 400, cols: [0xe9ebee], bus: 1, prison: 1 },
   bus: { n: '시내버스', len: 11, wid: 2.5, h1: 1.1, h2: 1.9, cab: [10.6, 0], max: 26, acc: 4, grip: 5, hp: 260, cols: [0x2a6fc9, 0x3fa34d], bus: 1 },
   truck: { n: '1톤 트럭', len: 5.1, wid: 1.8, h1: .7, h2: .9, cab: [1.6, 1.5], max: 36, acc: 7, grip: 6, hp: 150, cols: [0x1f4fa8, 0xdadada], truck: 1 },
   sports: { n: '스포츠카', len: 4.5, wid: 1.95, h1: .5, h2: .45, cab: [1.9, -.3], max: 62, acc: 15, grip: 9, hp: 90, cols: [0xd61f2b, 0xf4c542, 0x111111, 0x1fa8d6] },
@@ -30,9 +31,60 @@ const CAR_SHAPE = {
   sports: { L: 4.5, W: 1.95, R: .34, bh: .22, hood: .72, belt: .8, roof: 1.2, hl: 1.55, ws: .95, rw: .9, deck: .86, tl: .55, style: 'sedan', wing: 1 },
   van: { L: 5.15, W: 1.95, R: .34, bh: .32, hood: 1.05, belt: 1.15, roof: 2.0, hl: .65, ws: .65, rw: .08, deck: 1.98, tl: .06, style: 'van' },
   truck: { L: 5.1, W: 1.78, R: .33, bh: .38, hood: 1.15, belt: 1.25, roof: 2.0, hl: .2, ws: .25, rw: .02, deck: 1.0, tl: 0, style: 'truck' },
+  pbus: { L: 11.6, W: 2.5, R: .53, bh: .42, belt: 1.3, roof: 3.35, style: 'coach' },
   bus: { L: 11, W: 2.5, R: .5, bh: .45, hood: 1.2, belt: 1.35, roof: 3.15, hl: .1, ws: .15, rw: .05, deck: 3.1, tl: 0, style: 'bus' },
 };
+// 법무부 호송버스: 둥근 모서리 관광버스 몸체 + 남색 띠 + 철창 창문 + 크롬
+function coachGeo(color, lite) { const S = Object.assign({}, CAR_SHAPE.pbus); const L = S.L, W = S.W, R = S.R, parts = [], gparts = [];
+  const add = (g, c) => (c === 0x1d2a33 && !lite ? gparts : parts).push(tint(g, c)); const B = (w, h, d, x, y, z, c) => add(new T.BoxGeometry(w, h, d).translate(x, y, z), c);
+  const zF0 = L / 2 - .18, zR0 = -L / 2 + .18, yb = S.bh, zwf = zF0 - 2.4, zwr = zR0 + 2.75, Ra = R + .1, top0 = S.roof - .15; const zF = L / 2 + .02, zR = -L / 2 - .02, top = S.roof;
+  const white = color || 0xe9ebee, navy = 0x1b2b55, blue = 0x2f6fd0, dark = 0x121417, chrome = 0xcfd4d9, gl = 0x1d2a33, tint2 = 0x2a3238;
+  const ext = (shape, depth, bev, c) => { const g = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: lite ? 2 : 4, curveSegments: lite ? 4 : 10 }); g.rotateY(-Math.PI / 2); g.translate(depth / 2, 0, 0); add(g, c); };
+  // 옆모습: 바퀴 아치 · 살짝 기운 앞 유리 · 둥근 지붕 끝
+  const sh = new T.Shape(); sh.moveTo(zR0 + .2, yb); sh.lineTo(zwr - Ra, yb); sh.absarc(zwr, yb - .05, Ra, Math.PI, 0, true); sh.lineTo(zwf - Ra, yb); sh.absarc(zwf, yb - .05, Ra, Math.PI, 0, true);
+  sh.lineTo(zF0 - .25, yb); sh.quadraticCurveTo(zF0 + .05, yb, zF0 + .05, yb + .35); sh.lineTo(zF0 + .02, 1.15); sh.quadraticCurveTo(zF0 - .05, 2.6, zF0 - .32, top0 - .18); sh.quadraticCurveTo(zF0 - .45, top0, zF0 - .9, top0);
+  sh.lineTo(zR0 + .5, top0); sh.quadraticCurveTo(zR0 + .05, top0, zR0, top0 - .4); sh.lineTo(zR0, yb + .3); sh.quadraticCurveTo(zR0, yb, zR0 + .2, yb); ext(sh, W - .3, .15, white);
+  const sx = W / 2 + .004; // 옆면 (둥근 모서리 바깥)
+  for (const s of [-1, 1]) { const X = s * sx;
+    B(.02, .62, L - 1.2, X, yb + .5, -.25, navy); B(.022, .07, L - 1, X, yb + .9, -.2, blue); B(.022, .03, L - 1, X, yb + .98, -.2, 0xffffff); // 남색 띠 · 파란 줄
+    B(.02, .06, L - .8, X, top - .28, -.3, navy); // 지붕 아래 줄
+    // 창문 (어두운 유리) + 철창
+    const w0 = zR + .6, w1 = zF - 1.55, wy0 = S.belt + .15, wy1 = top - .5; B(.018, wy1 - wy0, w1 - w0, X, (wy0 + wy1) / 2, (w0 + w1) / 2, tint2);
+    for (let z = w0; z <= w1 + .01; z += (w1 - w0) / 6) B(.05, wy1 - wy0 + .08, .09, s * (sx + .015), (wy0 + wy1) / 2, z, 0x3a3f45); // 창틀 기둥
+    if (!lite) { for (let z = w0 + .15; z < w1; z += .22) B(.014, wy1 - wy0, .022, s * (sx + .04), (wy0 + wy1) / 2, z, 0x4e555c); for (let y = wy0 + .18; y < wy1; y += .3) B(.014, .02, w1 - w0, s * (sx + .045), y, (w0 + w1) / 2, 0x4e555c); }
+    else for (let z = w0 + .2; z < w1; z += .4) B(.012, wy1 - wy0, .03, s * (sx + .04), (wy0 + wy1) / 2, z, 0x9aa1a8);
+    // 짐칸 문 (아래) · 반사판 · 바퀴 위 몰딩
+    for (const z of [-2.2, -.6, 1]) { B(.012, .5, 1.3, s * (sx + .012), yb + .38, z, 0x14234a); B(.016, .03, .22, s * (sx + .02), yb + .55, z + .45, chrome); }
+    for (const z of [zwf, zwr]) { const a = new T.TorusGeometry(Ra + .02, .035, 4, 14, Math.PI); a.rotateY(Math.PI / 2); a.translate(X, yb - .05, z); add(a, 0x1a1a1a); }
+    B(.02, .08, .14, s * (sx + .01), yb + .2, zR + .25, 0xff6a00); B(.02, .08, .14, s * (sx + .01), yb + .2, zF - .6, 0xff9a00); }
+  // 오른쪽(보도 쪽, -x) 앞문: 유리 + 철창
+  B(.025, top - yb - .55, .95, -sx - .01, (top + yb) / 2 - .2, zF - 1.05, gl); if (!lite) for (let z = zF - 1.45; z < zF - .6; z += .12) B(.012, top - yb - .7, .02, -sx - .03, (top + yb) / 2 - .2, z, 0x9aa1a8); B(.03, top - yb - .5, .05, -sx - .01, (top + yb) / 2 - .2, zF - 1.55, dark); B(.03, top - yb - .5, .05, -sx - .01, (top + yb) / 2 - .2, zF - .55, dark);
+  B(.02, top - yb - .6, .7, sx + .01, (top + yb) / 2, zF - 1.0, tint2); // 운전석 창
+  // 앞: 큰 앞유리 · 검은 테 · 행선판 · 그릴 · 헤드램프 4개 · 범퍼
+  const fw = new T.BoxGeometry(W - .32, 1.55, .06); fw.rotateX(-.09); fw.translate(0, 2.25, zF - .12); add(fw, gl); B(W - .2, .06, .1, 0, 1.47, zF - .03, dark); B(.08, 1.6, .1, 0, 2.25, zF - .1, dark);
+  B(W - .5, .3, .05, 0, top - .34, zF - .3, 0x0a0a0a); B(W - .3, .55, .06, 0, .95, zF + .045, white); B(W - .7, .3, .05, 0, .95, zF + .07, 0x22262b); for (let i = 0; i < 4; i++) B(W - .75, .02, .06, 0, .84 + i * .075, zF + .095, chrome);
+  for (const s of [-1, 1]) { for (const k of [0, 1]) { B(.2, .14, .06, s * (W / 2 - .3 - k * .24), .75, zF + .06, 0x9ea3a8); B(.17, .11, .07, s * (W / 2 - .3 - k * .24), .75, zF + .07, 0xf6f8ff); } B(.12, .06, .07, s * (W / 2 - .2), .62, zF + .06, 0xf5a623); }
+  B(W + .02, .28, .22, 0, yb + .1, zF + .05, 0x2a2d31); B(W - .1, .03, .23, 0, yb + .25, zF + .05, chrome); B(.52, .12, .02, 0, yb + .1, zF + .17, 0xf4f4f4);
+  // 거울 (버스처럼 앞으로 뻗은 팔)
+  for (const s of [-1, 1]) { const arm = new T.BoxGeometry(.05, .05, .55); arm.rotateY(s * .5); arm.translate(s * (W / 2 + .1), 2.75, zF - .05); add(arm, dark); B(.08, .42, .2, s * (W / 2 + .22), 2.5, zF + .2, dark); B(.02, .36, .16, s * (W / 2 + .22), 2.5, zF + .26, 0x6a7a85); }
+  // 뒤: 철창 작은 창 · 세로 미등 · 범퍼 · 엔진 그릴
+  B(W - .7, .7, .04, 0, 2.45, zR - .01, tint2); for (let x = -W / 2 + .45; x < W / 2 - .4; x += .14) B(.015, .7, .02, x, 2.45, zR - .035, 0x9aa1a8);
+  for (const s of [-1, 1]) { B(.14, .9, .06, s * (W / 2 - .15), 1.3, zR - .02, 0xb3141a); B(.12, .18, .065, s * (W / 2 - .15), .95, zR - .025, 0xf5a623); }
+  for (let i = 0; i < 6; i++) B(W - .8, .03, .04, 0, 1.25 + i * .08, zR - .02, 0x2a2d31); B(W + .02, .28, .22, 0, yb + .1, zR - .05, 0x2a2d31); B(.52, .12, .02, 0, yb + .25, zR - .17, 0xf4f4f4);
+  // 실내 (앞유리로 보여요): 바닥 · 좌석 · 철창 칸막이
+  B(W - .4, .05, L - 1, 0, yb + .55, 0, 0x2b2b2e); for (let z = zF - 2.6; z > zR + 1; z -= .95) for (const s of [-1, 1]) { B(.95, .45, .45, s * .62, yb + .8, z, 0x2a3550); B(.95, .7, .1, s * .62, yb + 1.25, z - .22, 0x2a3550); }
+  B(.5, .45, .5, .6, yb + .8, zF - 1.15, 0x222222); B(.5, .75, .1, .6, yb + 1.3, zF - 1.4, 0x222222); B(W - .4, .25, .4, 0, 1.25, zF - .45, 0x1a1a1a);
+  if (!lite) for (let x = -W / 2 + .3; x < W / 2 - .2; x += .12) B(.015, 1.9, .015, x, yb + 1.55, zF - 1.75, 0x8a9096); B(W - .4, .04, .04, 0, yb + .62, zF - 1.75, 0x8a9096); B(W - .4, .04, .04, 0, yb + 2.5, zF - 1.75, 0x8a9096);
+  // 지붕: 에어컨 · 비상 해치 · 경광등
+  B(1.5, .22, 2.2, 0, top + .1, -1.5, 0xd8dadd); B(1.3, .05, 2, 0, top + .23, -1.5, 0xc0c4c8); B(.7, .08, .7, 0, top + .04, 1.8, 0xc9ccd0); B(.7, .08, .7, 0, top + .04, -3.8, 0xc9ccd0);
+  for (const s of [-1, 1]) B(.22, .12, .14, s * .45, top + .06, zF - .8, s > 0 ? 0xd61f2b : 0x2e6bd6);
+  // 바퀴 (큰 버스 휠 + 크롬 캡)
+  for (const z of [zwf, zwr]) for (const s of [-1, 1]) { const x = s * (W / 2 - .2); const t = new T.CylinderGeometry(R, R, .34, lite ? 10 : 18); t.rotateZ(Math.PI / 2); t.translate(x, R, z); add(t, dark);
+    const rim = new T.CylinderGeometry(R * .62, R * .62, .35, lite ? 8 : 16); rim.rotateZ(Math.PI / 2); rim.translate(x + s * .005, R, z); add(rim, 0xc9ced3);
+    if (!lite) { const hub = new T.CylinderGeometry(R * .28, R * .34, .1, 12); hub.rotateZ(-s * Math.PI / 2); hub.translate(x + s * .2, R, z); add(hub, 0xe6eaee); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; const n = new T.CylinderGeometry(.025, .025, .06, 6); n.rotateZ(Math.PI / 2); n.translate(x + s * .19, R + Math.sin(a) * R * .45, z + Math.cos(a) * R * .45); add(n, 0x555a60); } } }
+  return { geo: mergeGeos(parts.map(g => g.index ? g.toNonIndexed() : g)), glass: gparts.length ? mergeGeos(gparts.map(g => g.index ? g.toNonIndexed() : g)) : null, inside: null, S, door: null }; }
 function carGeo(type, color, rnd0, lite) {
+  if (type === 'pbus') return coachGeo(color, lite);
   const r = rnd0 || Math.random; const S0 = CAR_SHAPE[type]; const k = .94 + r() * .1, kh = .96 + r() * .08; const S = Object.assign({}, S0, { L: S0.L * k, roof: S0.roof * kh, hl: S0.hl * (.9 + r() * .2) });
   const L = S.L, W = S.W, R = S.R, parts = [], gparts = [], iparts = []; const add = (g, c) => (c === 0x1d2a33 && !lite ? gparts : parts).push(tint(g, c));
   const B = (w, h, d, x, y, z, c) => add(new T.BoxGeometry(w, h, d).translate(x, y, z), c);
@@ -138,7 +190,10 @@ function carModel(type, color) {
       for (const s of [-1, 1]) { const t = textPlane('pol', '경찰 POLICE', '#1b2a4a', '#ffffff', 1.7, .32); t.rotation.y = s * Math.PI / 2; t.position.set(s * (W / 2 + .03), S.belt - .02, -.3); grp.add(t); } }
     if (CTS.taxi) { const sg = new T.Mesh(new T.BoxGeometry(.62, .2, .26), new T.MeshLambertMaterial({ color: 0xf7f2d0, emissive: 0x443300 })); sg.position.set(0, S.roof + .1, -.1); grp.add(sg); const t = textPlane('taxi', '서울 TAXI', '#f7f2d0', '#111111', .6, .17); t.position.set(0, S.roof + .1, .035); grp.add(t); const t2 = t.clone(); t2.rotation.y = Math.PI; t2.position.z = -.235; grp.add(t2);
       for (const s of [-1, 1]) { const t3 = textPlane('taxi2', '개인택시', color === 0xf08a24 ? '#f08a24' : '#e8e8e4', '#1a3f8f', 1.2, .26); t3.rotation.y = s * Math.PI / 2; t3.position.set(s * (W / 2 + .03), S.belt - .2, -.2); grp.add(t3); } }
-    if (CTS.bus) { const t = textPlane('bus' + color, color === 0x3fa34d ? '3216 잠실' : '362 잠실역', '#111', '#ffcc33', 1.8, .34); t.position.set(0, S.roof - .25, S.L / 2 + .02); grp.add(t); for (const s of [-1, 1]) { const t2 = textPlane('bus2' + color, color === 0x3fa34d ? '3216 송파 ↔ 잠실' : '362 잠실역 ↔ 가락시장', '#111', '#ffcc33', 2.6, .3); t2.rotation.y = s * Math.PI / 2; t2.position.set(s * (W / 2 + .03), S.roof - .25, 1); grp.add(t2); } } }
+    if (CTS.prison) { for (const s of [-1, 1]) { const t = textPlane('pbusSide', '법무부  MINISTRY OF JUSTICE', '#1b2b55', '#ffffff', 4.6, .48); t.rotation.y = s * Math.PI / 2; t.position.set(s * (W / 2 + .03), .92, -.4); grp.add(t);
+        const e = textPlane('pbusNo', '호송 07', '#e9ebee', '#1b2b55', 1.1, .3); e.rotation.y = s * Math.PI / 2; e.position.set(s * (W / 2 + .03), 3.12, 3.2); grp.add(e); }
+      const f = textPlane('pbusF', '법 무 부', '#0a0a0a', '#ffb02e', 1.9, .26); f.position.set(0, S.roof - .34, S.L / 2 - .27); grp.add(f); const r = textPlane('pbusR', '법무부 호송차량', '#e9ebee', '#1b2b55', 1.6, .26); r.position.set(0, 1.85, -S.L / 2 - .05); r.rotation.y = Math.PI; grp.add(r); }
+    if (CTS.bus && !CTS.prison) { const t = textPlane('bus' + color, color === 0x3fa34d ? '3216 잠실' : '362 잠실역', '#111', '#ffcc33', 1.8, .34); t.position.set(0, S.roof - .25, S.L / 2 + .02); grp.add(t); for (const s of [-1, 1]) { const t2 = textPlane('bus2' + color, color === 0x3fa34d ? '3216 송파 ↔ 잠실' : '362 잠실역 ↔ 가락시장', '#111', '#ffcc33', 2.6, .3); t2.rotation.y = s * Math.PI / 2; t2.position.set(s * (W / 2 + .03), S.roof - .25, 1); grp.add(t2); } } }
   m.castShadow = true; grp.add(m);
   if (CTS.bike && !CTS.sport) { const t = textPlane('baedal', '배달', '#d61f2b', '#fff', .46, .2); t.position.set(0, 1.1, -.86); t.rotation.y = Math.PI; grp.add(t); }
   scene.add(grp); return { g: grp, body: m };
@@ -265,7 +320,8 @@ function updateCars(dt, P) {
     if (c.fire > 0) { c.fire -= dt; if (Math.random() < .6) FX.fire(c.x + rnd(-.5, .5), 1.2, c.z + rnd(-.5, .5)); if (c.fire <= 0) explodeCar(c); }
     else if (!c.wreck && c.hp < c.S.hp * .35 && Math.random() < .3) FX.smoke(c.x + Math.sin(c.yaw) * c.S.len * .4, 1.1, c.z + Math.cos(c.yaw) * c.S.len * .4, .8);
     if (c === P.car) continue;
-    if (c.ai === 'traffic' && c.drv && !c.drv.dead) trafficAI(c, dt, P);
+    if (c.kin) { c.kin(c, dt); placeCar(c); }
+    else if (c.ai === 'traffic' && c.drv && !c.drv.dead) trafficAI(c, dt, P);
     else if (c.ai === 'stopped') { driveCar(c, dt, { thr: 0, brk: 1, steer: 0, hb: 0 }); c.stopT -= dt; if (c.stopT <= 0 && c.drv && !c.drv.dead && !c.wreck) { c.ai = 'flee'; } }
     else if (c.ai === 'flee' && c.drv && !c.drv.dead) { const ax = c.x - P.x, az = c.z - P.z; steerTo(c, dt, c.x + ax * 3, c.z + az * 3, { speed: 22 }); }
     else if (c.ai === 'police' || c.ai === 'chase' || c.ai === 'goto') { if (c.drv && !c.drv.dead && c.aiFn) c.aiFn(c, dt, P); else driveCar(c, dt, { thr: 0, brk: 1, steer: 0, hb: 0 }); }
@@ -275,16 +331,16 @@ function updateCars(dt, P) {
   // 차끼리 부딪힘
   for (let i = 0; i < CARS.length; i++) for (let j = i + 1; j < CARS.length; j++) { const a = CARS[i], b = CARS[j]; if (Math.abs(a.x - b.x) > 14 || Math.abs(a.z - b.z) > 14) continue; collideCars(a, b); }
   // 차가 사람을 치어요
-  for (const c of CARS) { const sp = Math.abs(c.v); if (sp < 3) continue; for (const ch of [...PEDS, ...ENEMIES, PLAYER]) { if (ch.dead || ch.inCar || ch === c.drv) continue; for (const [x, z] of carCircles(c)) { if (dist2(x, z, ch.x, ch.z) < (c.r + .4) ** 2) { hitByCar(ch, c); break; } } } }
+  for (const c of CARS) { const sp = Math.abs(c.v); if (sp < 3 || c.kin) continue; for (const ch of [...PEDS, ...ENEMIES, PLAYER]) { if (ch.dead || ch.inCar || ch === c.drv) continue; for (const [x, z] of carCircles(c)) { if (dist2(x, z, ch.x, ch.z) < (c.r + .4) ** 2) { hitByCar(ch, c); break; } } } }
   const want = GAME.cut ? 0 : TRAFFIC_MAX; { const nt = CARS.filter(c => c.ai === 'traffic').length; if (nt < want) for (let i = 0; i < (nt < want * .5 ? 3 : 1); i++) spawnTraffic(P.x, P.z); }
 }
 function collideCars(a, b) {
   for (const [ax, az] of carCircles(a)) for (const [bx, bz] of carCircles(b)) { const dx = bx - ax, dz = bz - az, d = Math.hypot(dx, dz), m = a.r + b.r; if (d >= m || d < 1e-4) continue; const nx = dx / d, nz = dz / d, pen = m - d;
-    const am = a.ai === 'traffic' || a.ai === 'parked' && !a.v ? 1.4 : 1, bm = b.ai === 'traffic' || b.ai === 'parked' && !b.v ? 1.4 : 1, tot = am + bm;
+    const am = a.kin ? 1e4 : a.ai === 'traffic' || a.ai === 'parked' && !a.v ? 1.4 : 1, bm = b.kin ? 1e4 : b.ai === 'traffic' || b.ai === 'parked' && !b.v ? 1.4 : 1, tot = am + bm;
     a.x -= nx * pen * bm / tot; a.z -= nz * pen * bm / tot; b.x += nx * pen * am / tot; b.z += nz * pen * am / tot;
     const avx = Math.sin(a.yaw) * a.v, avz = Math.cos(a.yaw) * a.v, bvx = Math.sin(b.yaw) * b.v, bvz = Math.cos(b.yaw) * b.v; const rel = (avx - bvx) * nx + (avz - bvz) * nz;
     if (rel > 0) { const imp = rel; for (const c of [a, b]) if (c.ai === 'traffic') { c.ai = 'stopped'; c.stopT = 3; c.honkT = .4; } a.v -= imp * .6 * Math.sign(a.v || 1) * (bm / tot); b.v += imp * .5 * (am / tot);
-      if (imp > 4) { carDamage(a, imp * 1.3, 'car'); carDamage(b, imp * 1.3, 'car'); if (a === PLAYER.car || b === PLAYER.car) { shake(Math.min(1, imp / 20)); const o = a === PLAYER.car ? b : a; if (o.S.police) crime('hitcop', o.x, o.z); } } }
+      if (imp > 4 && !a.kin && !b.kin) { carDamage(a, imp * 1.3, 'car'); carDamage(b, imp * 1.3, 'car'); if (a === PLAYER.car || b === PLAYER.car) { shake(Math.min(1, imp / 20)); const o = a === PLAYER.car ? b : a; if (o.S.police) crime('hitcop', o.x, o.z); } } }
     placeCar(a); placeCar(b); return; }
 }
 function seatChar(c, ch) { const S = c.S, i = c.pas.indexOf(ch), sx = S.bike ? 0 : ch === c.drv ? S.wid * .22 : -S.wid * .22, sz = S.bike ? -.1 : i > 0 ? -1 : (S.bus ? S.len / 2 - 1.2 : .15); const cs = Math.cos(c.yaw), sn = Math.sin(c.yaw);

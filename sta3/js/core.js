@@ -56,7 +56,7 @@ const IN = { mx: 0, my: 0, lx: 0, ly: 0, keys: new Set(), held: {}, edge: {}, lo
 const KEYMAP = { KeyF: 'car', Enter: 'car', Space: 'jump', ShiftLeft: 'run', ShiftRight: 'run', Tab: 'sw', KeyH: 'horn', KeyR: 'radio', KeyM: 'map', Escape: 'pause', KeyP: 'pause', KeyQ: 'wepPrev', KeyE: 'wepNext', KeyG: 'reload', KeyC: 'look', KeyX: 'skip' };
 function setBtn(n, v) { if (v && !IN.held[n]) IN.edge[n] = true; IN.held[n] = v; }
 const pressed = n => { const v = !!IN.edge[n]; IN.edge[n] = false; return v; };
-addEventListener('keydown', e => { if (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault(); IN.keys.add(e.code); const b = KEYMAP[e.code]; if (b && !e.repeat) setBtn(b, true); if (e.code === 'Digit1') IN.edge.w1 = 1; Audio2.unlock(); });
+addEventListener('keydown', e => { try { Audio2.unlock(); } catch (er) { } if (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault(); IN.keys.add(e.code); const b = KEYMAP[e.code]; if (b && !e.repeat) setBtn(b, true); if (e.code === 'Digit1') IN.edge.w1 = 1; Audio2.unlock(); });
 addEventListener('keyup', e => { IN.keys.delete(e.code); const b = KEYMAP[e.code]; if (b) setBtn(b, false); });
 addEventListener('blur', () => { IN.keys.clear(); for (const k in IN.held) IN.held[k] = false; IN.mouseAtk = IN.mouseAim = false; });
 const cvs = $('gl');

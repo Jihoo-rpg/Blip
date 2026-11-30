@@ -115,10 +115,10 @@ const STORY = {
     this.actors = {}; for (const c of this.mcars) { if (c === PLAYER.inCar) { c.mission = false; for (const p of c.pas.slice()) if (p.mission && !HEROES[p.castId]) { c.pas.splice(c.pas.indexOf(p), 1); } continue; } removeCar(c); } this.mcars = []; this.chasers = []; this.group = [];
     clearEnemies(); this.fires = []; this.clearTimer(); setObj(''); $('tbar').innerHTML = ''; this.mk.visible = false; this.tgt = null; GAME.noCops = false; GAME.cut = null; $('bars').classList.remove('on'); $('skip').style.display = 'none'; this.sayQ = []; this.st = null; this.switchOk = false; PLAYER.forceMode = null;
   },
-  fail(reason, death) { if (!this.active) return; const m = this.M; this.active = false; this.lastFailed = true; this.cleanup(); sfx('fail'); showBig('미션 실패', '#e23b3b', reason || '', 3.5); this.M = null; if (!death) setTimeout(() => toastHelp(`「${m.title}」 다시 하려면 지도의 노란 <b>${m.hero === 'yujin' ? '유' : '도'}</b> 표시로 가세요. (일시정지 → 미션 다시 시작)`, 6), 2500); },
+  fail(reason, death) { if (!this.active) return; const m = this.M; this.active = false; this.lastFailed = true; this.cleanup(); sfx('fail'); showBig('mission failed!', '#c4302b', reason || '', 3.5); this.M = null; if (!death) setTimeout(() => toastHelp(`「${m.title}」 다시 하려면 지도의 노란 <b>${m.hero === 'yujin' ? '유' : '도'}</b> 표시로 가세요. (일시정지 → 미션 다시 시작)`, 6), 2500); },
   restart() { const i = this.idx; if (this.active) { this.active = false; this.cleanup(); this.M = null; } this.start(i); },
   complete() { const m = this.M; this.active = false; const keep = m.keep || []; this.cleanup(keep); this.M = null; this.idx++; STATS.missions++; addMoney(m.reward || 0); sfx('pass');
-    showBig(this.idx >= MISSIONS.length ? 'THE END' : '미션 완료!', '#f4c542', (m.reward ? `+${fmtWon(m.reward)}` : '') + (m.after ? `<br>${m.after}` : ''), 4.5); saveGame();
+    showBig(this.idx >= MISSIONS.length ? 'THE END' : 'mission passed!', '#e7a93b', (m.reward ? `+${fmtWon(m.reward)}` : '') + (m.after ? `<br>${m.after}` : ''), 4.5); saveGame();
     const nx = MISSIONS[this.idx]; if (nx) setTimeout(() => { if (!this.active) toastHelp(`다음: <b>${chapName(this.idx)} 「${nx.title}」</b> — 지도의 노란 <b>${nx.hero === 'yujin' ? '유' : '도'}</b> 표시${nx.hero !== HERO ? ` (<b>${HERO_NAME[nx.hero]}</b>(으)로 시작돼요)` : ''}. 그 전엔 잠실을 마음대로 돌아다녀도 돼요.`, 8); }, 4800);
     else setTimeout(credits, 4800); },
 };
@@ -196,6 +196,11 @@ function propEnv() { const g = new T.BoxGeometry(.2, .11, .012); g.translate(0, 
 function holdIn(c, side, m, pos, rot) { if (!c || !m) return; (side === 'L' ? c.B.haL : c.B.haR).add(m); m.position.set(...(pos || [0, 0, 0])); m.rotation.set(...(rot || [0, 0, 0])); m.visible = true; }
 function dropProp(m) { if (m && m.parent) m.parent.remove(m); }
 
+// 정해진 길로 미끄러지듯 (물리 없이) 움직이는 버스: 차선 변경 + 부드럽게 멈춤
+function busKin(from, to, vmax) { let s = 0; const L = Math.hypot(to[0] - from[0], to[1] - from[1]); let v = vmax;
+  return (c, dt) => { const left = L - s; v = Math.min(vmax, Math.sqrt(Math.max(0, 2 * 1.6 * left)), v + dt * 2.5); if (left < .03) { v = 0; c.arrived = true; } s = Math.min(L, s + v * dt); const t = s / L;
+    const k = Math.min(1, Math.max(0, (t - .55) / .4)), e = k * k * (3 - 2 * k); const x = from[0] + (to[0] - from[0]) * e, z = from[1] + (to[1] - from[1]) * t;
+    const dx = x - c.x, dz = z - c.z; if (Math.hypot(dx, dz) > 1e-4) c.yaw = Math.atan2(dx, dz); c.x = x; c.z = z; c.v = v; }; }
 /* ===================== 프롤로그 + 미션 8개 ===================== */
 const MISSIONS = [
   { // 프롤로그
@@ -203,28 +208,24 @@ const MISSIONS = [
     after: '다음: <b>1장 「다시, 잠실」</b> — 법원 앞에서 유진이 기다려요',
     desc: '5년. 영치금은 바닥났고, 손에 쥔 건 법무부 봉투 하나. 그런데 누군가 지하주차장에서 기다리고 있다.',
     setup() { const P = PLAYER; P.g.visible = false; P.noHit = true;
-      const b = mcar('bus', 15, 245, Math.PI, { color: 0x3a4656, key: 'jbus' }); STORY.jbus = b; b.ai = 'goto'; b.aiFn = fleeAI; b.dest = [16.5, 120]; b.spd = 13; driver(b, 'gyo', { key: 'bdrv' });
-      for (const ch of b.g.children.slice()) if (ch.geometry && ch.geometry.type === 'PlaneGeometry') b.g.remove(ch);
-      for (const s of [-1, 1]) { const t = textPlane('jbus', '법 무 부', '#e9edf2', '#1d2f4a', 3.4, .62); t.rotation.y = s * Math.PI / 2; t.position.set(s * (b.S.wid / 2 + .04), 1.05, -.6); t.scale.set(1.25, 1.25, 1); b.g.add(t); }
-      const f = textPlane('jbusF', '호 송', '#111111', '#ff6a3d', 1.8, .34); f.position.set(0, 2.9, b.S.len / 2 + .03); b.g.add(f);
-      for (const s of [-1, 1]) { const w = new T.Mesh(new T.PlaneGeometry(4.6, .9), new T.MeshBasicMaterial({ color: 0x15191e })); w.rotation.y = s * Math.PI / 2; w.position.set(s * (b.S.wid / 2 + .03), 1.95, -1.2); b.g.add(w);
-        for (let k = 0; k < 9; k++) { const bar = new T.Mesh(new T.BoxGeometry(.03, .92, .04), new T.MeshLambertMaterial({ color: 0x9aa0a6 })); bar.position.set(s * (b.S.wid / 2 + .05), 1.95, -3.3 + k * .52); b.g.add(bar); } } },
+      for (const c of CARS.slice()) if (!c.mission && c.x > 1 && c.x < 24 && c.z > 90 && c.z < 280) removeCar(c);
+      const b = mcar('pbus', 15, 245, Math.PI, { key: 'jbus' }); STORY.jbus = b; driver(b, 'gyo', { key: 'bdrv' }); b.ai = 'script'; b.kin = busKin([15, 245], [18.2, 127], 12); },
     steps: [
       { t: 'cut', exit: false, lines: [
         { cam: [7, 4.2, 150, 15, 2.2, 230], t: 3.6, snap: true, big: '5년 후', small: '법무부 호송버스 · 송파대로, 잠실' },
-        { t: 2.5, upd() { const b = STORY.jbus; GAME.cut.cam = { pos: [b.x + 5.5, 2.4, b.z - 10], look: [b.x, 1.9, b.z], fov: 48 }; }, until: () => STORY.jbus.arrived && Math.abs(STORY.jbus.v) < .3 },
-        { t: 1.8, upd: null, cam: [24.5, 1.8, 116.5, 19.5, 1.5, 124], snap: true, fn() { const P = PLAYER, b = STORY.jbus; b.v = 0; b.x = 18.2; b.z = 127; b.yaw = Math.PI; placeCar(b); respawnAt([21.3, 122.6], Math.PI * .7); P.g.visible = true; P.noHit = false; pulseDoor(b, -1, 1.6); const g = actor('gyo', 20.1, 123.4, Math.PI * .6); STORY.env = propEnv(); holdIn(g, 'L', STORY.env); faceEach('gyo', 'doyun'); } },
+        { t: 2.5, upd() { const b = STORY.jbus; GAME.cut.cam = { pos: [b.x + 5.5, 2.4, b.z - 10], look: [b.x, 1.9, b.z], fov: 48 }; }, until: () => STORY.jbus.arrived },
+        { t: 1.8, upd: null, cam: [24.5, 1.8, 116.5, 19.5, 1.5, 124], snap: true, fn() { const P = PLAYER, b = STORY.jbus; b.kin = null; b.v = 0; b.x = 18.2; b.z = 127; b.yaw = Math.PI; placeCar(b); respawnAt([21.3, 122.6], Math.PI * .7); P.g.visible = true; P.noHit = false; pulseDoor(b, -1, 1.6); const g = actor('gyo', 20.1, 123.4, Math.PI * .6); STORY.env = propEnv(); holdIn(g, 'L', STORY.env); faceEach('gyo', 'doyun'); } },
         ['gyo', '한도윤. 다 왔다. 여기가 잠실이다.', [25.2, 1.75, 121.2, 20.6, 1.45, 123.2]],
         ['doyun', '...5년 만이네요. 공기부터 다르네.'],
         ['gyo', '영치금 다 썼다며. 출소 지원금이다. 15만 원.', null, () => { const g = who('gyo'); g.act = 'give'; g.an.t = 0; }],
         { t: 1.2, fn() { const P = PLAYER, g = who('gyo'); holdIn(P, 'R', STORY.env, [0, -.02, .03]); P.forceMode = 'receive'; P.an.t = 0; g.act = 'idle'; addMoney(150000); sfx('cash'); }, cam: () => closeup('doyun', 1.5, -.5, -.25) },
         ['doyun', '15만 원으로 뭘 하라고요.', null, () => { dropProp(STORY.env); }],
         ['gyo', '버스비 하고, 국밥 한 그릇 먹고. 다시는 보지 말자.'],
-        { t: 3.2, cam: [24.5, 2.1, 133, 17, 2.2, 108], fn() { const g = who('gyo'), b = STORY.jbus; g.g.visible = false; g.x = b.x; g.z = b.z; pulseDoor(b, -1, .8); b.dest = [15, -700]; b.arrived = false; b.spd = 15; face('doyun', b); } },
+        { t: 3.2, cam: [24.5, 2.1, 133, 17, 2.2, 108], fn() { const g = who('gyo'), b = STORY.jbus; g.g.visible = false; g.x = b.x; g.z = b.z; pulseDoor(b, -1, .8); b.arrived = false; b.kin = busKin([b.x, b.z], [15, -400], 14); face('doyun', b); } },
         ['doyun', '...5년. 서우가 벌써 아홉 살이겠네.', () => closeup('doyun', 1.6, .5)],
         ['@모르는 번호', '한도윤 씨? 롯데월드몰 지하주차장 B2로 오세요. 회장님 심부름입니다.', null, () => { PLAYER.forceMode = 'phone'; sfx('phone'); }],
         ['doyun', '회장님...? 구 회장님이?'],
-      ], end() { PLAYER.g.visible = true; PLAYER.noHit = false; const g = who('gyo'); if (g) g.g.visible = false; dropProp(STORY.env); const b = STORY.jbus; if (b.dest[1] > 0) { b.dest = [15, -700]; b.arrived = false; b.spd = 15; } } },
+      ], end() { PLAYER.g.visible = true; PLAYER.noHit = false; const g = who('gyo'); if (g) g.g.visible = false; dropProp(STORY.env); const b = STORY.jbus; if (b.z > 100 && (!b.kin || b.arrived)) { b.arrived = false; b.kin = busKin([b.x, b.z], [15, -400], 14); } } },
       { t: 'until', x: 27.1, z: 112, r: 1.6, text: '길 건너 <b>롯데월드몰 지하주차장</b>으로 들어가세요 (노란 화살표)', fn: () => INT.active && INT.door && INT.door.type === 'garage' },
       { t: 'cut', setup() { const ox = INT.ox, oz = INT.oz; const j = actor('jin', ox - 3.2, oz + 2.85, 0); STORY.bag = propBag(); holdIn(j, 'L', STORY.bag);
           const car = mcar('sedan', ox - 7.5, oz + .8, Math.PI / 2, { color: 0x0d0e10, key: 'jcar' }); STORY.jcar = car; car.ai = null; car.v = 0; },

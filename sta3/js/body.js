@@ -101,6 +101,21 @@ function buildBody(S) {
 /* ---------- 텍스처 그리기 (얼굴 · 옷) ---------- */
 const hex = c => '#' + new T.Color(c).getHexString();
 const shade = (c, k) => { const o = new T.Color(c); o.multiplyScalar(k); return '#' + o.getHexString(); };
+// 문신 (이레즈미 풍 소매 · 어깨): 먹선 + 비늘 + 구름 + 바람 + 바랜 색
+function inkTattoo(g, x, y, w, h, seed, dense) { let sd = seed || 7; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.lineCap = 'round'; g.lineJoin = 'round';
+  // 바탕 바람 · 물결 (옅은 먹)
+  g.fillStyle = 'rgba(28,36,52,.38)'; for (let i = 0; i < 7 * dense; i++) { const cx = x + R() * w, cy = y + R() * h, r = 6 + R() * 12; g.beginPath(); for (let k = 0; k < 3; k++) g.arc(cx + k * r * .8, cy - k * 2, r * (1 - k * .18), Math.PI, 0); g.fill(); }
+  // 용 몸통: 굵은 S자 띠 + 비늘
+  const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push([x + w * (.5 + .38 * Math.sin(t * Math.PI * 2.2 + seed)), y + h * t]); }
+  g.strokeStyle = 'rgba(15,20,28,.9)'; g.lineWidth = Math.min(w * .32, 26); g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke();
+  g.strokeStyle = 'rgba(120,40,35,.75)'; g.lineWidth = Math.min(w * .26, 21); g.stroke();
+  g.strokeStyle = 'rgba(15,20,28,.85)'; g.lineWidth = 1.4; for (let i = 1; i < pts.length; i++) { const [px, py] = pts[i], [qx, qy] = pts[i - 1]; const ang = Math.atan2(py - qy, px - qx) + Math.PI / 2; for (let k = -1; k <= 1; k++) { const ox = Math.cos(ang) * k * 6, oy = Math.sin(ang) * k * 6; g.beginPath(); g.arc(px + ox, py + oy, 4, Math.atan2(py - qy, px - qx) - 1.2, Math.atan2(py - qy, px - qx) + 1.2); g.stroke(); } }
+  // 구름 (말린 소용돌이)
+  for (let i = 0; i < 5 * dense; i++) { const cx = x + R() * w, cy = y + R() * h, r = 5 + R() * 7; g.fillStyle = 'rgba(230,225,215,.35)'; g.strokeStyle = 'rgba(15,20,28,.85)'; g.lineWidth = 1.8; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.arc(cx + r * 1.2, cy + 2, r * .8, 0, 7); g.fill(); g.beginPath(); g.arc(cx, cy, r, .5, 5.8); g.stroke(); g.beginPath(); g.arc(cx, cy, r * .5, .5, 5); g.stroke(); g.beginPath(); g.arc(cx + r * 1.2, cy + 2, r * .8, -1, 4); g.stroke(); }
+  // 불꽃 · 바람 획
+  g.strokeStyle = 'rgba(15,20,28,.8)'; g.lineWidth = 2.2; for (let i = 0; i < 9 * dense; i++) { const sx = x + R() * w, sy = y + R() * h; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx + 10 - R() * 20, sy - 8, sx + 14 - R() * 28, sy - 18); g.stroke(); }
+  g.fillStyle = 'rgba(40,70,90,.16)'; g.fillRect(x, y, w, h); g.restore(); }
 function paintBody(S, size) {
   const cvs = document.createElement('canvas'); cvs.width = cvs.height = size; const g = cvs.getContext('2d'); g.scale(size / TX, size / TX);
   const skin = S.skin, F = !!S.female;
@@ -117,7 +132,8 @@ function paintBody(S, size) {
       // 겨드랑이 (옆) 과 앞 · 뒤 파인 곳
       for (const cx of [x + w * .25, x + w * .75]) { g.beginPath(); g.ellipse(cx, yT(.86), w * .09, h * .2, 0, 0, Math.PI * 2); g.fill(); }
       g.beginPath(); g.ellipse(x + w * .5, yT(.94), w * .1, h * .13, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(x, yT(.94), w * .08, h * .1, 0, 0, Math.PI * 2); g.ellipse(x + w, yT(.94), w * .08, h * .1, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = hex(top); for (const sx of [.36, .64, .1, .9]) g.fillRect(x + w * sx - 6, y, 12, yT(.84) - y);
+      if (S.tattoo) { inkTattoo(g, x, y, w * .22, yT(.8) - y, 3, .6); inkTattoo(g, x + w * .78, y, w * .22, yT(.8) - y, 5, .6); inkTattoo(g, x + w * .4, y, w * .2, yT(.9) - y, 9, .4); }
+      g.fillStyle = hex(top); for (const sx of [.36, .64, .1, .9]) g.fillRect(x + w * sx - 4, y, 8, yT(.84) - y);
       g.strokeStyle = 'rgba(0,0,0,.08)'; g.lineWidth = 1; for (let i = 0; i < w; i += 4) { g.beginPath(); g.moveTo(x + i, yT(.85)); g.lineTo(x + i, yT(.12)); g.stroke(); } // 골지
       if (S.dirty) { g.fillStyle = 'rgba(120,90,50,.18)'; g.fillRect(x + w * .35, yT(.5), w * .3, h * .2); } }
     else { folds(x, yT(.85), w, h * .6, 22, .12); }
@@ -142,10 +158,10 @@ function paintBody(S, size) {
     if (sleeveTo < 1) { g.fillStyle = hex(top); g.fillRect(x, y, w, yT(sleeveTo) - y); g.fillStyle = shade(top, .75); g.fillRect(x, yT(sleeveTo) - 4, w, 4); folds(x, y, w, yT(sleeveTo) - y, 10, .12); if (ts === 'suit' || ts === 'shirt' && S.cuff) { g.fillStyle = '#f2f2f2'; g.fillRect(x, yT(sleeveTo), w, 6); } }
     g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x, yT(.08), w, h * .08); // 손가락 사이
     g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; for (const sx of [.42, .5, .58]) { g.beginPath(); g.moveTo(x + w * sx, yT(.0)); g.lineTo(x + w * sx, yT(.09)); g.stroke(); }
-    if (S.tattoo) { g.fillStyle = 'rgba(20,40,60,.55)'; g.font = "900 18px serif"; g.fillText('龍', x + w * .28, yT(.75)); }
+    if (S.tattoo === 'sleeve') inkTattoo(g, x, yT(sleeveTo < 1 ? sleeveTo : 1.02), w, yT(.14) - yT(sleeveTo < 1 ? sleeveTo : 1.02), 11, 1.6); else if (S.tattoo) { g.fillStyle = 'rgba(20,40,60,.55)'; g.font = "900 18px serif"; g.fillText('龍', x + w * .28, yT(.75)); }
     wrapShade(x, y, w, h, .8); noise(x, y, w, h, .04, 300); });
   R(REG.hand, (x, y, w, h) => { g.fillStyle = hex(skin); g.fillRect(x, y, w, h); });
-  R(REG.neck, (x, y, w, h) => { g.fillStyle = shade(skin, .92); g.fillRect(x, y, w, h); if (ts === 'suit' || ts === 'shirt') { g.fillStyle = '#f2f2f2'; g.fillRect(x, y + h * .65, w, h * .35); } });
+  R(REG.neck, (x, y, w, h) => { g.fillStyle = shade(skin, .92); g.fillRect(x, y, w, h); if (S.tattoo === 'sleeve') inkTattoo(g, x + w * .62, y + h * .2, w * .2, h * .8, 13, .3); if (S.chain) { g.fillStyle = '#d9b44a'; for (let i = 0; i < w; i += 3) { g.beginPath(); g.arc(x + i, y + h * .88 + Math.sin(i / w * Math.PI) * 3, 1.4, 0, 7); g.fill(); } } if (ts === 'suit' || ts === 'shirt') { g.fillStyle = '#f2f2f2'; g.fillRect(x, y + h * .65, w, h * .35); } });
   // ---- 다리 ---- (0 = 발목, 1 = 엉덩이)
   R(REG.leg, (x, y, w, h) => { const yT = v => y + h - v * h; const jeans = S.jeans !== false && [0x2b3a55, 0x334466, 0x4a6e8a, 0x3d5a80].includes(pants);
     if (ts === 'dress') { g.fillStyle = hex(skin); g.fillRect(x, y, w, h); g.fillStyle = hex(top); g.fillRect(x, y, w, yT(.55) - y); }

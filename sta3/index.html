@@ -6,9 +6,10 @@
 <meta name="theme-color" content="#000000">
 <title>STA 3 — 잠실</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Gaegu:wght@700&family=Nanum+Brush+Script&family=Song+Myung&family=Yeon+Sung&family=Dokdo&family=Gamja+Flower&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Gaegu:wght@700&family=Nanum+Brush+Script&family=Song+Myung&family=Yeon+Sung&family=Dokdo&family=Gamja+Flower&family=Noto+Sans+KR:wght@500;700;900&family=Nanum+Myeongjo:wght@400;700;800&family=Bowlby+One&display=swap" rel="stylesheet">
 <style>
-:root{--g:#36d14f;--r:#e23b3b;--y:#f4c542;--b:#4aa8ff;--ink:#fff;--ui:'Noto Sans KR',system-ui,sans-serif;--big:'Black Han Sans','Do Hyeon',sans-serif}
+:root{--g:#36d14f;--r:#e23b3b;--y:#f4c542;--b:#4aa8ff;--ink:#fff;--ui:'Times New Roman','Nanum Myeongjo','Noto Serif KR','Noto Serif CJK KR',Times,serif;--big:'Times New Roman','Nanum Myeongjo','Noto Serif KR','Noto Serif CJK KR',Times,serif}
+#clock,#ammo,#money,#who,#area,#veh,#radio,#timer,#big div,.mbtn,#pause h2,#map h2,#load,#chap .n,#chap .t,#obj,#sub{font-weight:800}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--ink);font-family:var(--ui);touch-action:none;user-select:none;-webkit-user-select:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -47,6 +48,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #help kbd{background:#333;border:1px solid #777;border-radius:4px;padding:0 5px;font-family:var(--ui);font-size:13px}
 #big{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:6}
 #big div{font-family:var(--big);font-size:clamp(44px,10vw,96px);text-shadow:4px 4px 0 #000,-2px -2px 0 #000;opacity:0;transform:scale(1.2);transition:opacity .4s,transform .4s;text-align:center;line-height:1.05}
+#big div.sa{font-family:'Bowlby One','Times New Roman',serif;font-weight:400;font-size:clamp(34px,6.6vw,64px);letter-spacing:1px;color:#e7a93b;text-transform:lowercase;-webkit-text-stroke:2px #000;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000}#big div.sa.fail{color:#c4302b}#big div.sa small{font-family:'Bowlby One',serif;font-size:clamp(20px,3.4vw,32px);color:#fff;-webkit-text-stroke:1.5px #000;text-transform:none}
 #big div small{display:block;font-size:clamp(18px,3.4vw,30px);color:#fff;margin-top:8px}
 #big div.on{opacity:1;transform:scale(1)}
 #bars{position:fixed;inset:0;pointer-events:none;z-index:2}
@@ -94,6 +96,7 @@ body.mobile.playing #touch{display:block}
 #ctl{font-size:14px;line-height:1.7;opacity:.85;max-width:720px}
 #ctl kbd{background:#333;border:1px solid #777;border-radius:4px;padding:0 6px;font-size:13px}
 #load{position:fixed;inset:0;background:#000;z-index:9;display:grid;place-items:center;font-family:var(--big);font-size:26px;letter-spacing:3px}
+#load{background:radial-gradient(ellipse at 50% 40%,#2a2016,#000 70%)}#loadIn{display:flex;flex-direction:column;align-items:center;gap:22px}#lbar{width:min(360px,70vw);height:6px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35)}#lfill{display:block;height:100%;width:5%;background:linear-gradient(90deg,#f4c542,#fff3c2);transition:width .4s}#ltxt{font-size:16px;letter-spacing:8px;opacity:.8}#load.hide{opacity:0;pointer-events:none;transition:opacity .8s}
 #chap{position:fixed;inset:0;z-index:7;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
 #chap.on{display:flex}
 #chap .n{font-family:var(--big);color:#f4c542;font-size:22px;letter-spacing:4px}
@@ -150,17 +153,12 @@ body.cut #hudR,body.cut #mini,body.cut #area,body.cut #veh,body.cut #radio,body.
   </div>
 </div>
 
-<div id="title" class="scr">
-  <div><img id="logoImg" src="logo.png" alt="STA III · Seoul Theft Auto"><div id="logoSub">JAMSIL · 잠실</div></div>
-  <div id="tag">“그 바닥에서 나오려면, 한 번 더 들어가야 한다.”<br>범죄에서 손을 씻고 아들과 평범하게 살고 싶은 두 사람. 양육권 심리까지 30일. 그런데 잠실 재개발과 서울시장 선거를 둘러싼 음모가 그들을 다시 끌어당긴다.</div>
-  <div class="row"><button class="mbtn" id="tNew">새 게임</button><button class="mbtn" id="tCont">이어하기</button></div>
-  <div id="ctl"></div>
-</div>
+<div id="title" class="scr"><div id="ctl"></div></div>
 <div id="pause" class="scr">
   <h2>일시정지</h2>
   <div id="stats"></div>
   <div class="row"><button class="mbtn" id="pRes">계속하기</button><button class="mbtn" id="pMap">지도</button></div>
-  <div class="row"><button class="mbtn sm" id="pMis">미션 다시 시작</button><button class="mbtn sm" id="pVol">소리 켬</button><button class="mbtn sm" id="pQuit">타이틀로</button></div>
+  <div class="row"><button class="mbtn sm" id="pMis">미션 다시 시작</button><button class="mbtn sm" id="pVol">소리 켬</button><button class="mbtn sm" id="pQuit">처음부터</button></div>
   <div id="ctl2" style="font-size:13px;opacity:.75;max-width:720px;line-height:1.7"></div>
 </div>
 <div id="map" class="scr">
@@ -170,7 +168,7 @@ body.cut #hudR,body.cut #mini,body.cut #area,body.cut #veh,body.cut #radio,body.
   <button class="mbtn sm" id="mClose">닫기</button>
 </div>
 <div id="chap"><div class="n" id="chN"></div><div class="t" id="chT"></div><div class="d" id="chD"></div></div>
-<div id="load">LOADING · 잠실</div>
+<div id="load"><div id="loadIn"><img id="logoImg" src="logo.png" alt="STA III · Seoul Theft Auto"><div id="lbar"><i id="lfill"></i></div><div id="ltxt">LOADING</div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/core.js"></script>
