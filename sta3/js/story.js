@@ -14,10 +14,11 @@ const CAST = {
   park: { cast: 1, face: { w: .96, jaw: 1.1, chin: 1.1, nose: 1.4, noseW: 1.3, eyeS: .85, eyeH: .65, brow: 1.2, browT: .8, hollow: 1.3, cheek: 1.3, ear: 1.4, lipT: .7 }, old: true, topStyle: 'long', top: 0x6b5a3a, pants: 0x4a4a4f, hairStyle: 'bald', hair: 0xcfcfcf, hat: 'cap', hatC: 0x2f6b4f, skin: 0xb07a55, beard: 'mustache' },
   kim: { cast: 1, face: { w: 1.1, jaw: 1.15, nose: 1.2, noseW: 1.3, eyeS: .9, eyeH: .8, cheek: 1, smile: true, lipW: 1.15 }, topStyle: 'tee', top: 0xd61f2b, print: '배달', pants: 0x2d2d2d, hairStyle: 'short', hair: 0x222222, fat: .7, skin: 0xd9ab84, hat: 'cap', hatC: 0xd61f2b },
   guard: { cast: 1, face: { w: 1.02, jaw: 1.2, chin: 1.3, nose: 1.1, eyeS: .85, eyeH: .7, brow: 1.5, browA: .6 }, topStyle: 'suit', top: 0x1d1d1d, pants: 0x1d1d1d, slacks: true, tie: 0x222222, glasses: true, hairStyle: 'buzz', hair: 0x111111, skin: 0xc99872, muscle: .8, h: 1.05 },
+  bae: { cast: 1, face: { w: .9, jaw: .85, chin: .8, nose: 1.1, noseW: .9, eyeS: .95, eyeH: .9, brow: .8, browA: -.5, hollow: 1.2, cheek: .7, lipW: .9, ear: 1.2 }, topStyle: 'hoodie', top: 0x6b6b6b, pants: 0x2b3a55, hairStyle: 'side', hair: 0x2a1d14, skin: 0xd6a67e, h: .97, sneaker: true },
   gyo: { cast: 1, face: { w: 1.04, jaw: 1.15, chin: 1.2, nose: 1.2, eyeS: .85, eyeH: .72, brow: 1.3, browA: .3, cheek: 1.1 }, topStyle: 'jacket', top: 0x2a3550, inner: 0xb9c4d6, pants: 0x2a3550, slacks: true, hairStyle: 'buzz', hair: 0x1a1512, hat: 'cap', hatC: 0x1f2840, skin: 0xc99872, fat: .4 },
   jin: { cast: 1, face: { w: .94, d: 1.02, jaw: 1.08, chin: 1.15, nose: 1.15, noseLen: 1.1, eyeS: .9, eyeH: .7, brow: 1.1, browA: .5, hollow: 1.1, cheek: .9, lipW: .95, lipT: .8, eyeTilt: .15 }, topStyle: 'suit', top: 0x14151a, pants: 0x14151a, slacks: true, inner: 0x111111, tie: 0x111111, hairStyle: 'side', hair: 0x0d0c0b, glasses: 0x1a1a1a, sun: true, skin: 0xd6a67e, h: 1.03 },
 };
-const NAMES = { doyun: '한도윤', yujin: '차유진', seou: '한서우', cha: '차정만', ma: '마상철', oh: '오경수', min: '민지혜', baek: '백승호', park: '박영감', kim: '김 사장', guard: '경호원', gyo: '교도관', jin: '진 실장', goon: '조직원', judge: '판사', anchor: '앵커' };
+const NAMES = { doyun: '한도윤', yujin: '차유진', seou: '한서우', cha: '차정만', ma: '마상철', oh: '오경수', min: '민지혜', baek: '백승호', park: '박영감', kim: '김 사장', guard: '경호원', gyo: '교도관', jin: '진 실장', bae: '배동식', goon: '조직원', judge: '판사', anchor: '앵커' };
 const NCOL = { jin: '#c9c9c9', gyo: '#9fb3d6', doyun: '#7fd1ff', yujin: '#ff8f8f', seou: '#ffe066', ma: '#ff9d3b', oh: '#c7a76b', cha: '#9ab8ff' };
 
 /* ---------- 등장인물 ---------- */
@@ -104,6 +105,7 @@ const STORY = {
       if (d < (P.inCar ? 6 : 2.6) && !P.dead) { if (WANTED.stars > 0) { if (this.warnT <= 0) { toastHelp('수배 중엔 미션을 시작할 수 없어요. 경찰을 먼저 따돌리세요.'); this.warnT = 5; } } else this.start(this.idx); }
       return; }
     if (GAME.state !== 'play' || !this.st) return;
+    cigSmoke(dt);
     if (this.timer) { this.timer.t -= dt; const s = Math.max(0, this.timer.t); $('timer').textContent = `${this.timer.label || ''} ${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; $('timer').style.color = s < 15 && (GAME.t * 3 | 0) % 2 ? '#ff5050' : '#fff'; if (s <= 0) { this.fail(this.timer.fail || '시간 초과'); return; } }
     if (this.M.fails) { const r = this.M.fails(this); if (r) { this.fail(r); return; } }
     const h = H[this.st.t]; if (h.tick && h.tick(this.st, dt)) this.next();
@@ -122,6 +124,7 @@ const STORY = {
     const nx = MISSIONS[this.idx]; if (nx) setTimeout(() => { if (!this.active) toastHelp(`다음: <b>${chapName(this.idx)} 「${nx.title}」</b> — 지도의 노란 <b>${nx.hero === 'yujin' ? '유' : '도'}</b> 표시${nx.hero !== HERO ? ` (<b>${HERO_NAME[nx.hero]}</b>(으)로 시작돼요)` : ''}. 그 전엔 잠실을 마음대로 돌아다녀도 돼요.`, 8); }, 4800);
     else setTimeout(credits, 4800); },
 };
+const STICKY = { smoke: 1, aim: 1 };
 const chapName = i => MISSIONS[i] && MISSIONS[i].chap || `${i}장`;
 const lineDur = t => clamp(1.4 + t.length * .07, 2.2, 6.5);
 function showLine(w, text, dur) { const phone = w[0] === '@'; const id = phone ? w.slice(1) : w; const wc = who(id); const nm = NAMES[id] || (wc && NAMES[wc.castId]) || id; setSub(`<b style="color:${NCOL[id] || '#f4c542'}">${phone ? '📱 ' : ''}${nm}</b>&nbsp; ${text}`, dur + .3);
@@ -135,7 +138,7 @@ const H = {
   wait: { tick(st, dt) { st.time -= dt; return st.time <= 0; } },
   say: { begin(st) { for (const l of st.lines) STORY.sayQ.push(l); if (st.lines[0] && st.lines[0][0][0] === '@') sfx('phone'); st.done = !st.wait; }, tick(st) { return !STORY.sayQ.length && STORY.sayT <= 0; } },
   switch: { begin(st) { STORY.switchOk = true; setObj(st.text || `<b>교대</b>를 눌러 <b>${HERO_NAME[st.to]}</b>(으)로 바꾸세요`); if (st.auto) { switchHero(st.to, false, true); st.done = true; STORY.switchOk = false; setObj(''); } }, tick(st) { if (HERO === st.to) { STORY.switchOk = false; setObj(''); if (st.then) st.then(); return true; } } },
-  goto: { begin(st) { markAt(st.x, st.z, st.r || 3); setObj(st.text); },
+  goto: { begin(st) { if (st.at) { const p = st.at(); st.x = p[0]; st.z = p[1]; } markAt(st.x, st.z, st.r || 3); setObj(st.text); },
     tick(st) { const P = PLAYER; const o = P.inCar || P; const d = Math.hypot(o.x - st.x, o.z - st.z);
       if (st.with) { const ws = [].concat(st.with).map(who).filter(c => c && !c.dead); const away = ws.find(c => P.inCar ? c.inCar !== P.inCar : Math.hypot(c.x - P.x, c.z - P.z) > 10); if (away) { const nm = NAMES[away.castId]; setObj(P.inCar ? `<em>${nm}</em>을(를) 태우러 가세요` : `<em>${nm}</em>을(를) 기다리세요`); STORY.mk.visible = false; STORY.tgt = [away.x, away.z]; return false; } else { STORY.mk.visible = true; STORY.tgt = [st.x, st.z]; setObj(st.text); } }
       if (st.car && !P.inCar) { setObj(st.carText || '차를 타세요'); return false; } else if (st.car) setObj(st.text);
@@ -168,12 +171,12 @@ const H = {
       if (st.upd) st.upd(dt); if (st.hold && !pressed('skip')) { st.holdT = (st.holdT || 0) + dt; if (!st.hold() && st.holdT < 20) return false; st.hold = null; st.holdT = 0; }
       if (pressed('skip')) { for (let i = st.li + 1; i < st.lines.length; i++) { const L = st.lines[i]; if (L.fn) L.fn(); if (Array.isArray(L) && L[3]) L[3](); } return end(); }
       st.lt -= dt; if (st.lt > 0) return false; // 다음 줄
-      if (st.cur) { const c = who(st.cur); if (c) { if (c === PLAYER) c.forceMode = null; else if (c.act === 'talk') c.act = c.act0 || 'idle'; } st.cur = null; }
+      if (st.cur) { const c = who(st.cur); if (c) { if (c === PLAYER) { if (!STICKY[c.forceMode]) c.forceMode = null; } else if (c.act === 'talk') c.act = c.act0 || 'idle'; } st.cur = null; }
       st.li++; if (st.li >= st.lines.length) return end(); const L = st.lines[st.li];
       if (!Array.isArray(L)) { if (L.fn) L.fn(); if (L.upd !== undefined) st.upd = L.upd; if (L.until) st.hold = L.until; const LC = typeof L.cam === 'function' ? L.cam() : L.cam; if (LC) GAME.cut.cam = { pos: LC.slice(0, 3), look: LC.slice(3, 6), snap: L.snap, fov: L.fov }; st.lt = L.t || 0; if (L.big) showBig(L.big, L.col || '#fff', L.small, L.t || 3); return false; }
       let [w, text, cam, fn] = L; if (fn) fn(); if (typeof cam === 'function') cam = cam(); const dur = lineDur(text); st.lt = dur; showLine(w, text, dur);
       const id = w[0] === '@' ? null : w; const c = id && who(id);
-      if (c) { st.cur = id; if (c === PLAYER) c.forceMode = 'talk'; else if (!c.inCar && ['cower', 'hands', 'dead', 'sit', 'hug', 'phone', 'glassesoff', 'give', 'receive'].indexOf(c.act) < 0) { c.act0 = c.act; c.act = 'talk'; } }
+      if (c) { st.cur = id; if (c === PLAYER) { if (!STICKY[c.forceMode]) c.forceMode = 'talk'; } else if (!c.inCar && ['cower', 'hands', 'dead', 'sit', 'hug', 'phone', 'glassesoff', 'give', 'receive', 'smoke', 'sitbound', 'sithit', 'sitdead', 'hit'].indexOf(c.act) < 0) { c.act0 = c.act; c.act = 'talk'; } }
       if (cam && cam !== 'keep') GAME.cut.cam = { pos: cam.slice(0, 3), look: cam.slice(3, 6), snap: !GAME.cut.cam };
       else if (!cam && c) { const o = c.inCar || c; const fy = c.inCar ? c.inCar.yaw + (c === c.inCar.drv ? -1.1 : 1.1) : c.yaw; const side = st.li % 2 ? .8 : -.8; const fx = Math.sin(fy), fz = Math.cos(fy); const hy = (c.y || 0) + 1.5 * (c.sc || 1);
         GAME.cut.cam = { pos: [o.x + fx * 2.7 - fz * side, hy + .25, o.z + fz * 2.7 + fx * side], look: [c.x, hy - .05, c.z], snap: !GAME.cut.cam || st.snapAll, fov: 45 }; }
@@ -201,6 +204,20 @@ function busKin(from, to, vmax) { let s = 0; const L = Math.hypot(to[0] - from[0
   return (c, dt) => { const left = L - s; v = Math.min(vmax, Math.sqrt(Math.max(0, 2 * 1.6 * left)), v + dt * 2.5); if (left < .03) { v = 0; c.arrived = true; } s = Math.min(L, s + v * dt); const t = s / L;
     const k = Math.min(1, Math.max(0, (t - .55) / .4)), e = k * k * (3 - 2 * k); const x = from[0] + (to[0] - from[0]) * e, z = from[1] + (to[1] - from[1]) * t;
     const dx = x - c.x, dz = z - c.z; if (Math.hypot(dx, dz) > 1e-4) c.yaw = Math.atan2(dx, dz); c.x = x; c.z = z; c.v = v; }; }
+
+// 1장 도구: 승합차 뒷문 · 머리 씌우는 검은 비닐봉투 · 담배 · 때리기
+function vanDoors(c) { const L = c.S.len, W = c.S.wid; c.rear = []; for (const s of [-1, 1]) { const piv = new T.Group(); piv.position.set(s * (W / 2 - .02), 0, -L / 2 + .02); const g = new T.BoxGeometry(W / 2 - .02, 1.45, .05); g.translate(-s * (W / 4 - .01), 1.12, -.03); const m = new T.Mesh(g, new T.MeshPhongMaterial({ color: c.color, shininess: 60 })); piv.add(m);
+    const w = new T.Mesh(new T.PlaneGeometry(W / 2 - .2, .45), new T.MeshBasicMaterial({ color: 0x15191e })); w.position.set(-s * (W / 4), 1.55, -.06); w.rotation.y = Math.PI; piv.add(w); c.g.add(piv); c.rear.push([piv, s]); }
+  const dark = new T.Mesh(new T.BoxGeometry(W - .2, 1.3, .05), new T.MeshBasicMaterial({ color: 0x050505 })); dark.position.set(0, 1.1, -L / 2 + .15); c.g.add(dark); c.rearK = 0; c.rearOpen = 0; }
+function vanDoorTick(c, dt) { if (!c || !c.rear) return; c.rearK += ((c.rearOpen ? 1 : 0) - c.rearK) * Math.min(1, dt * 6); for (const [p, s] of c.rear) p.rotation.y = s * 1.9 * c.rearK; }
+function propHeadBag() { const g = new T.SphereGeometry(.17, 12, 10); const pos = g.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); pos.setXYZ(i, pos.getX(i) * (1 + Math.sin(i * 1.7) * .06), y * 1.15 + (y < -.1 ? -.04 : 0), pos.getZ(i) * (1 + Math.cos(i * 2.3) * .06)); } g.computeVertexNormals(); g.translate(0, .14, .01);
+  const m = new T.Mesh(g, new T.MeshPhongMaterial({ color: 0x0b0b0c, shininess: 120, specular: 0x555555 })); return m; }
+function propCig() { const P = []; const a = new T.CylinderGeometry(.005, .005, .07, 6); a.rotateX(Math.PI / 2); a.translate(0, 0, .035); P.push(tint(a, 0xf2f2f2)); const b = new T.CylinderGeometry(.0055, .0055, .02, 6); b.rotateX(Math.PI / 2); b.translate(0, 0, -.005); P.push(tint(b, 0xc98a3a)); const t = new T.CylinderGeometry(.0052, .0052, .006, 6); t.rotateX(Math.PI / 2); t.translate(0, 0, .072); P.push(tint(t, 0xff5a1a));
+  const m = new T.Mesh(mergeGeos(P), new T.MeshBasicMaterial({ vertexColors: true })); m.userData.cig = 1; return m; }
+const _cv = new T.Vector3();
+function cigSmoke(dt) { for (const c of [PLAYER, who('bae')]) { if (!c) continue; let has = false; c.B.haR.children.forEach(o => { if (o.userData.cig) has = true; }); if (!has) continue; c.puffT = (c.puffT || 0) - dt; if (c.puffT <= 0) { c.puffT = .35; c.B.haR.getWorldPosition(_cv); FX.smoke(_cv.x, _cv.y + .05, _cv.z, .18); } } }
+function beatTick(dt) { const P = PLAYER, b = who('bae'); STORY.beat -= dt; if (STORY.beat > 0) return; STORY.beat = rnd(.5, .75); P.forceMode = 'punch'; P.an.t = 0; P.an.side = ((P.an.side || 0) + 1) % 2; P.an.kick = false;
+  setTimeout(() => { if (!b || b.act === 'sitdead') return; b.act = 'sithit'; b.an.t = 0; b.an.side = P.an.side; sfx('punch', b.x, b.z, 1); shake(.12); FX.blood && Math.random() < .3 && FX.blood(b.x, 1.3, b.z); }, 110); }
 /* ===================== 프롤로그 + 미션 8개 ===================== */
 const MISSIONS = [
   { // 프롤로그
@@ -258,6 +275,65 @@ const MISSIONS = [
       { t: 'fn', fn() { dropProp(STORY.bag); } },
     ] },
   { // 1장
+    id: 'mx', title: '밀고자', hero: 'doyun', start: [24, 100], at: [24, 100], atYaw: Math.PI, clock: 18 * 60 + 40, reward: 0,
+    after: '다음: <b>2장 「다시, 잠실」</b> — 법원 앞에서 유진이 기다려요',
+    desc: '5년 전 나를 폭행 혐의로 신고한 남자, 배동식. 그 전화 한 통 때문에 서우의 다섯 해를 놓쳤다.',
+    setup() { const van = mcar('van', 18.4, 92, Math.PI, { color: 0x15171a, key: 'kvan' }); STORY.kvan = van; vanDoors(van);
+      let best = null, bd = 1e9; for (const s of MAP.spots) { const d = Math.hypot(s.x - 610, s.z - 40); if (d < bd && !roadAt(s.x, s.z, .5)) { bd = d; best = s; } } STORY.infAt = best ? [best.x, best.z, best.yaw || 0] : [620, 56, 0];
+      let nb = null, nd = 1e9; for (const n of MAP.nodes) { const d = Math.hypot(n.x - 470, n.z + 90); if (d < nd) { nd = d; nb = n; } } STORY.offAt = nb ? [nb.x, nb.z] : [470, -90]; },
+    steps: [
+      { t: 'cut', lines: [
+        { cam: [27, 2.2, 104, 18, 1.4, 92], t: 2.4, snap: true, big: '그날 저녁', small: '롯데월드몰 앞' },
+        ['@진 실장', '회장님이 하나 더 보내셨어요. 5년 전에 형님 신고한 놈... 배동식이요.', null, () => { PLAYER.forceMode = 'phone'; }],
+        ['@진 실장', '지금 방이동 먹자골목 PC방에서 일해요. 승합차는 앞에 대 놨습니다. 뒷일은 저희가 치웁니다.'],
+        ['doyun', '배동식... 5년 동안 그 이름 하나로 버텼다.', () => closeup('doyun', 1.5, .4)],
+      ] },
+      { t: 'getin', car: () => STORY.kvan, text: '검은 <em>승합차</em>에 타세요' },
+      { t: 'goto', at: () => STORY.infAt, r: 9, car: true, text: '<b>방이동 먹자골목</b>으로 가세요 — 배동식이 있어요', carText: '<em>승합차</em>에 다시 타세요' },
+      { t: 'cut', setup() { const P = PLAYER, c = P.inCar || STORY.kvan; const [ix, iz, iy] = STORY.infAt; if (P.inCar) leaveCarNow();
+          const fx = Math.sin(iy), fz = Math.cos(iy); c.v = 0; c.x = ix - fz * 4.5; c.z = iz + fx * 4.5; c.yaw = iy; placeCar(c);
+          const b = actor('bae', ix, iz, iy + Math.PI); STORY.cig2 = propCig(); holdIn(b, 'R', STORY.cig2, [0, -.08, .03], [1.2, 0, 0]); b.act = 'smoke';
+          respawnAt([ix - fx * 3.2, iz - fz * 3.2], iy + Math.PI); },
+        lines: [
+          { cam: () => { const b = who('bae'); const fx = Math.sin(b.yaw), fz = Math.cos(b.yaw); return [b.x + fx * 3 + fz * 1.2, 1.55, b.z + fz * 3 - fx * 1.2, b.x, 1.5, b.z]; }, t: 2.2, snap: true },
+          ['bae', '아 사장 진짜... 담배 한 대 피울 시간도 안 주네.'],
+          { t: 1.6, fn() { const b = who('bae'); PLAYER.walkTo = [b.x - Math.sin(b.yaw) * .55, b.z - Math.cos(b.yaw) * .55, 1.3]; PLAYER.walkFace = b.yaw; }, cam: () => { const b = who('bae'); const fx = Math.sin(b.yaw), fz = Math.cos(b.yaw); return [b.x + fx * 2.6 - fz * 1.6, 1.5, b.z + fz * 2.6 + fx * 1.6, b.x - fx * .8, 1.45, b.z - fz * .8]; } },
+          { t: 1.4, fn() { const b = who('bae'); dropProp(STORY.cig2); STORY.bagH = propHeadBag(); b.B.head.add(STORY.bagH); b.act = 'hit'; b.an.t = 0; PLAYER.forceMode = 'pull'; sfx('punch', b.x, b.z, .9); shake(.25); } },
+          ['bae', '읍! 으읍! 누, 누구야!'],
+          ['doyun', '쉿. 오랜만이다, 동식아. 목소리 기억나?'],
+          { t: 2.6, fn() { const b = who('bae'), c = STORY.kvan; const rx = c.x - Math.sin(c.yaw) * (c.S.len / 2 + .9), rz = c.z - Math.cos(c.yaw) * (c.S.len / 2 + .9); b.act = 'hit'; b.goto = [rx, rz, 1.4]; PLAYER.forceMode = null; c.rearOpen = 1; sfx('door', c.x, c.z, .8); },
+            upd(dt) { const b = who('bae'), P = PLAYER; P.walkTo = [b.x - Math.sin(b.yaw) * .55, b.z - Math.cos(b.yaw) * .55, 1.6]; P.walkFace = b.yaw; vanDoorTick(STORY.kvan, dt); },
+            cam: () => { const c = STORY.kvan; const bx = c.x - Math.sin(c.yaw) * (c.S.len / 2 + 5), bz = c.z - Math.cos(c.yaw) * (c.S.len / 2 + 5); return [bx + Math.cos(c.yaw) * 2.5, 1.8, bz - Math.sin(c.yaw) * 2.5, c.x - Math.sin(c.yaw) * c.S.len / 2, 1.2, c.z - Math.cos(c.yaw) * c.S.len / 2]; } },
+          { t: .3, until: () => who('bae').arrived },
+          { t: 1.2, fn() { const b = who('bae'), c = STORY.kvan; b.goto = null; b.act = 'idle'; b.x = c.x - Math.sin(c.yaw) * (c.S.len / 2 - 1); b.z = c.z - Math.cos(c.yaw) * (c.S.len / 2 - 1); b.y = .55; b.g.rotation.x = -1.4; placeChar(b); sfx('punch', b.x, b.z, .7); }, upd(dt) { vanDoorTick(STORY.kvan, dt); } },
+          { t: 1.2, fn() { const b = who('bae'), c = STORY.kvan; c.rearOpen = 0; b.g.visible = false; c.pas.push(b); b.inCar = c; sfx('door', c.x, c.z, 1); shake(.15); }, upd(dt) { vanDoorTick(STORY.kvan, dt); } },
+          ['doyun', '사무실로 간다. 조용히 가자.', () => closeup('doyun', 1.5, -.4), () => { PLAYER.walkTo = null; vanDoorTick(STORY.kvan, 5); }],
+        ], end() { const P = PLAYER, b = who('bae'), c = STORY.kvan; P.walkTo = null; P.forceMode = null; c.rearOpen = 0; vanDoorTick(c, 5); if (b && !b.inCar) { b.goto = null; b.g.visible = false; c.pas.push(b); b.inCar = c; } } },
+      { t: 'goto', at: () => STORY.offAt, r: 8, car: true, clean: true, text: '<b>진 실장 사무실</b>로 가세요 (경찰 조심)', carText: '<em>승합차</em>에 다시 타세요' },
+      { t: 'fn', fn() { if (PLAYER.inCar) leaveCarNow(); const [x, z] = STORY.offAt; enterBuilding({ x, z, ry: 0, type: 'gangoffice', name: '진흥상사 · 진 실장 사무실' }); } },
+      { t: 'until', fn: () => INT.active && GAME.state === 'play' },
+      { t: 'cut', setup() { const ox = INT.ox, oz = INT.oz, P = PLAYER; const b = who('bae'), c = b.inCar; if (c) { const i = c.pas.indexOf(b); if (i >= 0) c.pas.splice(i, 1); b.inCar = null; }
+          b.x = ox; b.z = oz - .48; b.y = 0; b.yaw = 0; b.g.rotation.set(0, 0, 0); b.g.visible = true; b.act = 'sitbound'; b.face = null; placeChar(b);
+          respawnAt([ox + 1.6, oz + 1.6], -2.4); STORY.cig = propCig(); holdIn(P, 'R', STORY.cig, [0, -.08, .03], [1.2, 0, 0]); P.forceMode = 'smoke'; P.an.t = 0; P.walkTo = null; },
+        lines: [
+          { cam: () => IC(3.4, 2.2, 3, 0, 1, -.4), t: 2.2, snap: true },
+          { t: 1.6, fn() { dropProp(STORY.bagH); sfx('punch', INT.ox, INT.oz, .2); }, cam: () => closeup('bae', 1.3, .3, -.5) },
+          ['bae', '도, 도윤이 형...? 나, 난 그냥... 경찰이 물어봐서...'],
+          ['doyun', '물어봐서? 네가 먼저 112에 전화했잖아. 내가 다 들었어.', () => IC(2.2, 1.55, 2.2, 0, 1.2, -.4), () => { PLAYER.forceMode = 'smoke'; PLAYER.walkTo = [INT.ox + .9, INT.oz + .75, 1]; PLAYER.walkFace = -2.5; }],
+          ['doyun', '그 5년 동안 우리 서우는 아빠 얼굴을 잊었다.'],
+          { t: 3.4, fn() { STORY.beat = 0; const P = PLAYER; P.walkTo = [INT.ox + .35, INT.oz + .32, 1.2]; P.walkFace = -2.72; }, upd(dt) { beatTick(dt); }, cam: () => IC(-1.8, 1.5, 1.4, .1, 1.1, -.4) },
+          ['bae', '형, 잘못했어... 돈, 돈 줄게... 제발...', () => closeup('bae', 1.4, -.3, -.55), () => { who('bae').act = 'sitbound'; PLAYER.forceMode = 'smoke'; }],
+          ['doyun', '돈은 있어. 10억이나.', () => closeup('doyun', 1.4, .45), () => { PLAYER.forceMode = 'smoke'; PLAYER.an.t = 0; }],
+          { t: 2.6, fn() { STORY.beat = 0; }, upd(dt) { beatTick(dt); }, cam: () => IC(1.9, 1.25, -1.6, -.2, 1.1, 0) },
+          ['doyun', '잘 가라, 동식아.', () => closeup('doyun', 1.3, -.35), () => { dropProp(STORY.cig); const P = PLAYER; giveWeapon(P, 'pistol', 36); holdWeapon(P, 'pistol'); P.forceMode = 'aim'; }],
+          { t: 1.6, cam: () => IC(-2.6, 1.6, 2.2, 0, 1.1, -.3), fn() { const b = who('bae'), P = PLAYER; P.yaw = Math.atan2(b.x - P.x, b.z - P.z); sfx('pistol', b.x, b.z, 1); flash(P.x, -.6, P.z); shake(.4); b.act = 'sitdead'; b.an.t = 0; } },
+          { t: 2.2, cam: () => IC(.1, 2.4, 2.4, 0, .8, -.4), fn() { PLAYER.forceMode = null; } },
+          ['doyun', '...이제 시작이다.', () => closeup('doyun', 1.5, .5)],
+        ], end() { const b = who('bae'); if (b) { b.act = 'sitdead'; b.an.t = 9; } dropProp(STORY.cig); dropProp(STORY.bagH); PLAYER.forceMode = null; PLAYER.walkTo = null; if (PLAYER.weps.indexOf('pistol') < 0) giveWeapon(PLAYER, 'pistol', 36);
+          toastHelp('<b>권총</b>을 얻었어요 · 뒷정리는 진 실장 쪽에서 한대요', 5); } },
+      { t: 'until', text: '<b>노란 화살표</b>로 사무실에서 나가세요', fn: () => !INT.active && GAME.state === 'play' },
+    ] },
+  { // 2장 (옛 1장)
     id: 'm1', title: '다시, 잠실', hero: 'doyun', start: [-90, 686], at: [-92, 688], atYaw: Math.PI, clock: 10 * 60 + 30, reward: 0, keep: ['yujin'],
     desc: '5년 만의 출소. 서울동부지방법원 가정지원 앞에서, 유진이 기다리고 있다.',
     setup() { actor('yujin', -95, 684, 0); actor('min', -88.5, 684, 0); faceEach('min', 'doyun'); face('yujin', 'doyun'); mcar('compact', -76, 662.4, Math.PI / 2, { color: 0xf2d16b, key: 'ycar' }); STORY.ycar = STORY.mcars[0]; },

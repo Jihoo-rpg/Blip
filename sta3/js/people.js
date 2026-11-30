@@ -27,6 +27,14 @@ function animChar(c, dt) {
   if (m === 'drive' || m === 'passenger') { B.thL.rotation.x = B.thR.rotation.x = -1.45; B.shL.rotation.x = B.shR.rotation.x = 1.35; B.hips.position.y = .5; B.uaL.rotation.x = B.uaR.rotation.x = m === 'drive' ? -1.05 : -.3; B.faL.rotation.x = B.faR.rotation.x = m === 'drive' ? -.55 : -.9; B.uaL.rotation.z = -.15; B.uaR.rotation.z = .15; B.uaL.rotation.y = (A.steer || 0) * .3; B.uaR.rotation.y = (A.steer || 0) * .3; B.head.rotation.y = (A.look || 0); return; }
   if (m === 'ride') { B.hips.position.y = .5; B.thL.rotation.x = B.thR.rotation.x = -1.1; B.thL.rotation.z = .12; B.thR.rotation.z = -.12; B.shL.rotation.x = B.shR.rotation.x = 1.75; B.ftL.rotation.x = B.ftR.rotation.x = -.35; B.spine.rotation.x = .45; B.chest.rotation.x = .2; B.head.rotation.x = -.55;
     B.uaL.rotation.x = B.uaR.rotation.x = -1.05; B.uaL.rotation.z = -.28; B.uaR.rotation.z = .28; B.faL.rotation.x = B.faR.rotation.x = -.45; const st = (A.steer || 0) * .25; B.chest.rotation.y = -st; animDone(c); return; }
+  if (m === 'smoke') { const t = A.t % 5.5, k = t < .5 ? t / .5 : t < 2 ? 1 : t < 2.5 ? 1 - (t - 2) / .5 : 0, e = k * k * (3 - 2 * k);
+    B.uaR.rotation.x = -.35 - .95 * e; B.uaR.rotation.z = .25 + .25 * e; B.faR.rotation.x = -.5 - 1.75 * e; B.head.rotation.x = -.08 * e; B.uaL.rotation.z = .12; B.faL.rotation.x = -.2; B.spine.rotation.x = -.04; animDone(c); return; }
+  if (m === 'sithit' || m === 'sitdead' || m === 'sitbound') { B.thL.rotation.x = B.thR.rotation.x = -1.5; B.shL.rotation.x = B.shR.rotation.x = 1.5; B.hips.position.y = .48; B.thL.rotation.z = .08; B.thR.rotation.z = -.08;
+    B.uaL.rotation.x = B.uaR.rotation.x = .35; B.uaL.rotation.z = .25; B.uaR.rotation.z = -.25; B.faL.rotation.x = B.faR.rotation.x = -.3; // 손은 의자 뒤로 묶임
+    if (m === 'sithit') { const e = Math.exp(-A.t * 5), s = (A.side ? 1 : -1); B.spine.rotation.x = -.35 * e; B.chest.rotation.y = .35 * e * s; B.head.rotation.y = .9 * e * s; B.head.rotation.x = -.35 * e + .12; B.head.rotation.z = .25 * e * s; }
+    else if (m === 'sitdead') { const k = Math.min(1, A.t / .6), e = k * k; B.spine.rotation.x = .45 * e; B.chest.rotation.x = .2 * e; B.head.rotation.x = .95 * e; B.head.rotation.y = .3 * e; B.head.rotation.z = .25 * e; B.chest.rotation.z = .12 * e; }
+    else { B.head.rotation.x = .15 + Math.sin(A.t * 7) * .04; B.spine.rotation.x = .1; }
+    return; }
   if (m === 'glassesoff') { const t = A.t; const up = t < .55 ? Math.sin(t / .55 * Math.PI / 2) : t < 1.1 ? 1 - (t - .55) / .55 * .45 : t < 1.9 ? .55 : Math.max(0, .55 - (t - 1.9) * 1.2);
     B.uaR.rotation.x = -1.5 * up; B.uaR.rotation.z = .35 * up; B.faR.rotation.x = -2.2 * Math.min(1, up * 1.3); B.head.rotation.x = t < .6 ? -.08 * up : 0; B.head.rotation.y = t > .6 && t < 1.4 ? .12 : 0;
     const gm = c.glassesMesh; if (gm) { if (t > .5 && t < 1.85 && gm.parent !== B.haR) { B.haR.add(gm); gm.position.set(.01, -.1, .05); gm.rotation.set(-1.2, 0, 0); } if (t >= 1.85) gm.visible = false; } }
@@ -71,7 +79,7 @@ function animChar(c, dt) {
 }
 // 발 붙이기: 발목이 땅(발목 높이)보다 내려가지 않게, 걸을 땐 디딘 발이 땅에 딱 붙게
 const _fv = new T.Vector3();
-function groundFeet(c, m, sp) { if (m === 'ride' || m === 'getin' || m === 'sit' || m === 'cower' || m === 'dead' || (c.vy && Math.abs(c.vy) > .5 && !c.onGround)) return; const B = c.B; c.mesh.updateMatrixWorld(true);
+function groundFeet(c, m, sp) { if (m === 'ride' || m === 'getin' || m === 'sit' || m === 'sithit' || m === 'sitdead' || m === 'sitbound' || m === 'cower' || m === 'dead' || (c.vy && Math.abs(c.vy) > .5 && !c.onGround)) return; const B = c.B; c.mesh.updateMatrixWorld(true);
   const y0 = c.g.position.y; let lo = 9; for (const f of [B.ftL, B.ftR]) { f.getWorldPosition(_fv); lo = Math.min(lo, _fv.y - y0); } const want = .048 * c.sc; const d = want - lo; if (sp > 3.2 ? d > 0 : Math.abs(d) > .002) B.hips.position.y += d / c.sc; }
 
 /* ---------- 머리 위 말풍선 (짧은 대사) ---------- */

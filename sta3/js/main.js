@@ -65,6 +65,10 @@ function findTarget(P, range, cone, any) {
 /* ---------- 걷기 · 싸우기 ---------- */
 let hornLoop = null, hornT = 0;
 function hornOff() { if (hornLoop) { hornLoop.set(0); const h = hornLoop; setTimeout(() => h.stop(), 120); hornLoop = null; } }
+// 컷신에서 주인공을 정해진 곳으로 걷게 (끌고 가기 등)
+function walkToUpdate(P, dt) { const [tx, tz, spd] = P.walkTo; const dx = tx - P.x, dz = tz - P.z, d = Math.hypot(dx, dz); const A = P.an; let sp = 0;
+  if (d > .15) { sp = Math.min(spd || 1.5, d / dt); P.yaw += wrapA(Math.atan2(dx, dz) - P.yaw) * Math.min(1, dt * 10); P.x += dx / d * sp * dt; P.z += dz / d * sp * dt; } else if (P.walkFace != null) P.yaw += wrapA(P.walkFace - P.yaw) * Math.min(1, dt * 8);
+  A.sp = sp; A.mode = P.forceMode && sp < .2 ? P.forceMode : 'idle'; animChar(P, dt); placeChar(P); }
 function footUpdate(P, dt) {
   const W = WEP[P.wep]; const gun = !W.melee; P.atkCD -= dt; P.fireCD -= dt; P.comboT -= dt; if (P.reloadT > 0) P.reloadT -= dt;
   const water = isWater(P.x, P.z) && P.y < .5; if (water && !P.swim) { sfx('splash', P.x, P.z, .8); FX.splash(P.x, P.z); } P.swim = water;
@@ -317,8 +321,8 @@ function confirmQuit() { const b = $('pQuit'); if (b.dataset.sure) return true; 
 
 /* ---------- 저장 · 불러오기 ---------- */
 function saveGame() { if (!HEROES.doyun) return; const h = {}; for (const id in HEROES) { const c = HEROES[id]; h[id] = { x: c.x, z: c.z, yaw: c.yaw, hp: Math.max(30, c.hp), armor: c.armor, weps: c.weps, ammo: c.ammo }; }
-  SAVE.set({ v: 2, idx: STORY.idx, money: UI.money, hero: HERO, h, clock: GAME.clock, stats: STATS, t: Date.now() }); }
-function loadGame(d) { UI.money = UI.shownMoney = d.money || 0; GAME.clock = d.clock || 600; Object.assign(STATS, d.stats || {}); STORY.idx = (d.idx || 0) + (d.v === 2 ? 0 : 1);
+  SAVE.set({ v: 3, idx: STORY.idx, money: UI.money, hero: HERO, h, clock: GAME.clock, stats: STATS, t: Date.now() }); }
+function loadGame(d) { UI.money = UI.shownMoney = d.money || 0; GAME.clock = d.clock || 600; Object.assign(STATS, d.stats || {}); STORY.idx = (d.idx || 0) + (d.v === 3 ? 0 : d.v === 2 ? ((d.idx || 0) >= 1 ? 1 : 0) : 2);
   for (const id in HEROES) { const s = d.h && d.h[id]; if (!s) continue; const c = HEROES[id]; Object.assign(c, { x: s.x, z: s.z, yaw: s.yaw, hp: s.hp, armor: s.armor || 0, weps: s.weps || ['fist'], ammo: s.ammo || {} }); holdWeapon(c, 'fist'); placeChar(c); }
   setPlayer(d.hero || 'doyun'); }
 
@@ -342,7 +346,7 @@ function frame(now) {
     if (pressed('sw') && !P.dead) { if (STORY.canSwitch()) switchHero(HERO === 'doyun' ? 'yujin' : 'doyun'); else toastHelp('지금은 교대할 수 없어요'); }
     if (!INT.active && pressed('car') && !P.dead && !GAME.cut) { if (P.inCar) { if (!STORY.blockExit()) exitCar(); } else { const c = nearestCar(P, 3.2); if (c) startEnter(c); } }
   } else { pressed('atk'); pressed('car'); pressed('jump'); }
-  if (!P.dead) { if (P.seq) seqUpdate(P, dt); else if (P.inCar) carUpdate(P, dt); else footUpdate(P, dt); } else { animChar(P, dt); if (P.inCar) seatChar(P.inCar, P); }
+  if (!P.dead) { if (P.seq) seqUpdate(P, dt); else if (P.inCar) carUpdate(P, dt); else if (P.walkTo) walkToUpdate(P, dt); else footUpdate(P, dt); } else { animChar(P, dt); if (P.inCar) seatChar(P.inCar, P); }
   updateInterior(P, dt); updatePeds(dt, P); if (!INT.active) updateCars(dt, P); updateEnemies(dt, P); if (!INT.active) updateWanted(dt, P); updatePickups(dt, P); FX.update(dt); STORY.update(dt);
   if (flashT > 0) { flashT -= dt; FLASH.intensity = Math.max(0, flashT * 16); }
   // 다른 영웅 (교대 전 자리에 그대로 서 있어요)
