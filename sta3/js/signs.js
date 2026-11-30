@@ -2,7 +2,7 @@
 /* ===================== 가게 간판 (입체 채널 간판) =====================
    두께 있는 라이트박스 + 그 앞에 튀어나온 글자(여러 겹으로 쌓아 옆면이 보이게).
    가게마다 어울리는 글꼴 · 색 · 그림(떡볶이 · 치킨 · 커피 · 약국 …). 밤엔 네온처럼 빛나요. */
-const SA = { c: null, g: null, n: 0, cw: 512, ch: 128, cols: 4, rows: 32, cache: new Map(), tex: null, geo: { panel: [], side: [], face: [] } };
+
 const SFONT = { pop: "'Jua','Do Hyeon',sans-serif", hand: "'Gaegu','Gamja Flower','Jua',sans-serif", brush: "'Nanum Brush Script','Dokdo','Black Han Sans',serif", bold: "'Black Han Sans','Do Hyeon',sans-serif", serif: "'Song Myung','Nanum Myeongjo',serif", round: "'Do Hyeon','Jua',sans-serif", neon: "'Yeon Sung','Jua',sans-serif", clean: "'Noto Sans KR',sans-serif" };
 // 가게 이름 → 꾸밈 (글꼴 · 바탕 · 글자색 · 테두리 · 그림)
 const SSTYLE = {
@@ -43,35 +43,53 @@ const ICON = {
   wash(g, x, y, s) { g.fillStyle = '#ffffff'; g.fillRect(x - s * .3, y - s * .34, s * .6, s * .68); g.fillStyle = '#2e86c1'; g.beginPath(); g.arc(x, y + s * .04, s * .2, 0, 7); g.fill(); g.fillStyle = '#bfe0ff'; g.beginPath(); g.arc(x, y + s * .04, s * .14, 0, 7); g.fill(); },
   fist(g, x, y, s) { g.fillStyle = '#d61f2b'; g.beginPath(); g.arc(x, y, s * .3, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.font = `900 ${s * .38}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('道', x, y + 2); },
 };
-function saInit() { if (SA.c) return; const c = document.createElement('canvas'); c.width = 2048; c.height = 4096; SA.c = c; SA.g = c.getContext('2d'); }
-function saCell() { const i = SA.n++; if (i >= SA.cols * SA.rows) return null; return { x: (i % SA.cols) * SA.cw, y: Math.floor(i / SA.cols) * SA.ch, uv(c) { const H = SA.c.height; return [(c.x + 2) / 2048, 1 - (c.y + SA.ch - 2) / H, (c.x + SA.cw - 2) / 2048, 1 - (c.y + 2) / H]; } }; }
-// 간판 한 종류 = 바탕 칸 + 글자 칸 (글자는 투명 바탕)
-function shopArt(name, color) {
-  if (SA.cache.has(name)) return SA.cache.get(name); saInit(); const st = SSTYLE[name] || { f: pick(['bold', 'pop', 'round', 'brush', 'hand']), bg: [color, d3shade(color, .65)], fg: '#ffffff', ol: d3shade(color, .35), ic: null };
-  const A = saCell(), Bc = saCell(); if (!A || !Bc) return null; const g = SA.g, W = SA.cw, H = SA.ch;
-  // 바탕: 그라데이션 · 테두리 · 줄무늬 · 그림
-  g.save(); g.translate(A.x, A.y); const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, st.bg[0]); gr.addColorStop(1, st.bg[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  if (st.stripe) { g.fillStyle = st.stripe; g.fillRect(0, H - 16, W, 10); }
-  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 4; g.strokeRect(6, 6, W - 12, H - 12); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.strokeRect(2, 2, W - 4, H - 4);
-  const gl = g.createLinearGradient(0, 0, 0, H * .5); gl.addColorStop(0, 'rgba(255,255,255,.22)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(6, 6, W - 12, H * .45);
-  if (st.ic && ICON[st.ic]) { g.save(); ICON[st.ic](g, 66, H / 2, 92); g.restore(); } g.restore();
-  // 글자 (투명 바탕, 테두리 + 그림자 효과)
-  g.save(); g.translate(Bc.x, Bc.y); g.clearRect(0, 0, W, H); const left = st.ic ? 128 : 16, tw = W - left - 16; let fs = 92; const font = SFONT[st.f] || SFONT.bold; g.font = `900 ${fs}px ${font}`; while (g.measureText(name).width > tw && fs > 30) { fs -= 3; g.font = `900 ${fs}px ${font}`; }
-  g.textAlign = 'center'; g.textBaseline = 'middle'; const tx = left + tw / 2, ty = H / 2 + 4; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = st.ol; g.strokeText(name, tx, ty); g.fillStyle = st.fg; g.fillText(name, tx, ty);
-  const hl = g.createLinearGradient(0, ty - fs / 2, 0, ty + fs / 2); hl.addColorStop(0, 'rgba(255,255,255,.35)'); hl.addColorStop(.5, 'rgba(255,255,255,0)'); g.fillStyle = hl; g.globalCompositeOperation = 'source-atop'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.restore();
-  const r = { panel: A.uv(A), text: Bc.uv(Bc), dark: d3shade(st.ol === '#ffffff' ? st.fg : st.ol, .7) }; SA.cache.set(name, r); return r;
+/* ---------- 글자판 아틀라스: 2048×2048 쪽을 선반식으로 채워요 (모자라면 새 쪽) ---------- */
+const PAGES = []; const ARTC = new Map();
+function newPage() { const c = document.createElement('canvas'); c.width = c.height = 2048; const p = { c, g: c.getContext('2d'), shelves: [], top: 0, geo: { panel: [], side: [], face: [] } }; PAGES.push(p); return p; }
+// 높이가 같은 것끼리 한 줄(선반)에 모아요 → 빈틈이 적어요
+function alloc(w, h) { w = Math.min(2040, Math.ceil(w)); h = Math.min(2040, Math.ceil(h)); for (const p of PAGES) { const sh = p.shelves.find(s => s.h === h && s.x + w <= 2048); if (sh) return take(p, sh, w, h); if (p.top + h <= 2048) { const s2 = { y: p.top, h, x: 0 }; p.top += h + 2; p.shelves.push(s2); return take(p, s2, w, h); } }
+  const p = newPage(); const s2 = { y: 0, h, x: 0 }; p.top = h + 2; p.shelves.push(s2); return take(p, s2, w, h); }
+function take(p, sh, w, h) { const r = { p, x: sh.x, y: sh.y, w, h }; sh.x += w + 2; r.uv = [(r.x + 1.5) / 2048, 1 - (r.y + h - 1.5) / 2048, (r.x + w - 1.5) / 2048, 1 - (r.y + 1.5) / 2048]; return r; }
+const hash = t => { let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
+// 글자 스타일 자동 고르기 (이름에 맞는 글꼴)
+function autoStyle(text, bg, fg) {
+  const st = SSTYLE[text]; if (st) return st; let f = ['bold', 'round', 'clean', 'pop'][hash(text) % 4];
+  if (/먹자골목|떡볶이|분식|포장/.test(text)) f = 'hand'; else if (/건설|법원|가정지원|구청|경찰서|국밥|족발/.test(text)) f = 'serif'; else if (/^[0-9]+$/.test(text) || /호선|역|대교|병원|LOTTE|MALL/.test(text)) f = 'clean'; else if (/롯데월드|매직|어드벤처|야구장/.test(text)) f = 'pop'; else if (/차정만|기호|반대|MICE/.test(text)) f = 'bold'; else if (/노래|PC|당구|호프|소주/.test(text)) f = 'neon';
+  const clear = !bg || bg.indexOf('rgba(0,0,0,0)') === 0; const c0 = clear ? null : bg; let ol = clear ? d3shade(fg || '#ffffff', .35) : d3shade(bg, .4);
+  return { f, bg: c0 ? [d3shade(c0, 1.18), d3shade(c0, .8)] : null, fg: fg || '#ffffff', ol, ic: null }; }
+// 글자판 그림 (바탕 칸 + 투명 글자 칸)
+function drawText(g, text, W, H, st, left, vert) { const font = SFONT[st.f] || SFONT.bold; g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (vert) { const chars = [...text.replace(/ /g, '')]; const cs = Math.min(W * .82, (H - 12) / chars.length); g.font = `900 ${cs}px ${font}`; chars.forEach((ch, i) => { const y = 6 + cs * (i + .5); g.lineWidth = cs * .14; g.strokeStyle = st.ol; g.strokeText(ch, W / 2, y); g.fillStyle = st.fg; g.fillText(ch, W / 2, y); }); return; }
+  const tw = W - left - 14; let fs = H * .74; g.font = `900 ${fs}px ${font}`; while (g.measureText(text).width > tw && fs > 14) { fs -= 2; g.font = `900 ${fs}px ${font}`; }
+  const tx = left + tw / 2, ty = H / 2 + fs * .04; g.lineWidth = Math.max(4, fs * .13); g.strokeStyle = st.ol; g.strokeText(text, tx, ty); g.fillStyle = st.fg; g.fillText(text, tx, ty);
+  const hl = g.createLinearGradient(0, ty - fs / 2, 0, ty + fs / 2); hl.addColorStop(0, 'rgba(255,255,255,.35)'); hl.addColorStop(.5, 'rgba(255,255,255,0)'); g.fillStyle = hl; g.globalCompositeOperation = 'source-atop'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+function signArt(text, st, aspect, phys) {
+  const vert = aspect < .8; const key = text + '|' + (st.bg ? st.bg.join() : 'x') + '|' + st.fg + '|' + (vert ? 'v' : 'h') + '|' + aspect.toFixed(1) + '|' + Math.round(phys || 0); if (ARTC.has(key)) return ARTC.get(key);
+  const q = v => MOBILE ? (v <= 52 ? 32 : v <= 72 ? 48 : 64) : (v <= 52 ? 48 : v <= 72 ? 64 : 96); let H = q(clamp((phys || 2) * 34, 44, 96)), W = Math.round(H * aspect); if (vert) { W = q(clamp((phys || 1) * 60, 44, 96)); H = Math.round(W / aspect); } if (W > 2040) { W = 2040; H = Math.round(W / aspect); } if (H > 2040) { H = 2040; W = Math.round(H * aspect); }
+  let A = null; const B = alloc(W, H); if (st.bg) A = alloc(W, H);
+  const left = st.ic && !vert ? H * 1.05 : 12;
+  if (A) { const g = A.p.g; g.save(); g.beginPath(); g.rect(A.x, A.y, W, H); g.clip(); g.translate(A.x, A.y); const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, st.bg[0]); gr.addColorStop(1, st.bg[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    if (st.stripe) { g.fillStyle = st.stripe; g.fillRect(0, H * .86, W, H * .08); } const bw = Math.max(3, Math.min(W, H) * .035); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = bw; g.strokeRect(bw * 1.5, bw * 1.5, W - bw * 3, H - bw * 3); g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = bw; g.strokeRect(bw / 2, bw / 2, W - bw, H - bw);
+    const gl = g.createLinearGradient(0, 0, 0, H * .5); gl.addColorStop(0, 'rgba(255,255,255,.22)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(bw, bw, W - bw * 2, H * .45);
+    if (st.ic && ICON[st.ic] && !vert) { g.save(); ICON[st.ic](g, H * .55, H / 2, H * .8); g.restore(); } g.restore(); }
+  { const g = B.p.g; g.save(); g.beginPath(); g.rect(B.x, B.y, W, H); g.clip(); g.translate(B.x, B.y); g.clearRect(0, 0, W, H); drawText(g, text, W, H, st, left, vert); g.restore(); }
+  const r = { A, B, dark: new T.Color(d3shade(st.ol === '#ffffff' || st.ol === '#fff' ? st.fg : st.ol, .75)).getHex() }; ARTC.set(key, r); return r;
 }
-function saPlane(list, uv, w, h, x, y, z, ry, col) { const g = new T.PlaneGeometry(w, h); const a = g.attributes.uv; a.setXY(0, uv[0], uv[3]); a.setXY(1, uv[2], uv[3]); a.setXY(2, uv[0], uv[1]); a.setXY(3, uv[2], uv[1]); g.rotateY(ry); g.translate(x, y, z); list.push(tint(g, col || 0xffffff)); }
-// 입체 간판: (x,y,z) 앞면 가운데, 폭 w 높이 h, 바라보는 방향 ry. 상자 깊이 .35, 글자는 앞으로 .12 튀어나와요
-function shopSign(name, color, x, y, z, w, h, ry) {
-  const art = shopArt(name, color); if (!art) return false; const nx = Math.sin(ry), nz = Math.cos(ry);
-  const box = new T.BoxGeometry(w + .16, h + .16, .35); box.rotateY(ry); box.translate(x - nx * .18, y, z - nz * .18); G.solid.push(tint(box, new T.Color(color).multiplyScalar(.45).getHex()));
-  saPlane(SA.geo.panel, art.panel, w, h, x + nx * .005, y, z + nz * .005, ry);
-  const tw = w * (art.text ? 1 : 1); for (let i = 1; i <= 4; i++) saPlane(i < 4 ? SA.geo.side : SA.geo.face, art.text, tw, h, x + nx * (.02 + i * .03), y, z + nz * (.02 + i * .03), ry, i < 4 ? new T.Color(art.dark).getHex() : 0xffffff);
+function sPlane(list, uv, w, h, x, y, z, ry, col) { const g = new T.PlaneGeometry(w, h); const a = g.attributes.uv; a.setXY(0, uv[0], uv[3]); a.setXY(1, uv[2], uv[3]); a.setXY(2, uv[0], uv[1]); a.setXY(3, uv[2], uv[1]); g.rotateY(ry); g.translate(x, y, z); list.push(tint(g, col == null ? 0xffffff : col)); }
+// 입체 간판: (x,y,z) 가운데, 폭 w · 높이 h, ry 방향. 바탕이 있으면 두께 있는 라이트박스 + 튀어나온 글자, 투명이면 채널 글자(겹겹이 쌓아 두께)
+function sign3(text, x, y, z, w, h, ry, bg, fg, opt) {
+  opt = opt || {}; ry = ry || 0; const st = opt.style || autoStyle(text, bg, fg); const art = signArt(text, st, w / h, Math.min(w, h)); const nx = Math.sin(ry), nz = Math.cos(ry);
+  const thin = opt.thin || (h > w * 1.3 && w < 1.3) || w * h < 1; const D = opt.depth != null ? opt.depth : thin ? .05 : Math.min(.45, .12 + Math.min(w, h) * .06); const lay = thin ? .012 : Math.min(.05, .015 + h * .01);
+  const sides = opt.one ? [1] : [1, -1];
+  if (art.A) { const box = new T.BoxGeometry(w + (thin ? .02 : .1), h + (thin ? .02 : .1), D); box.rotateY(ry); box.translate(x, y, z); G.solid.push(tint(box, new T.Color(st.bg[1]).multiplyScalar(.5).getHex())); }
+  for (const sd of sides) { const ryy = sd > 0 ? ry : ry + Math.PI, fx = nx * sd, fz = nz * sd; const base = art.A ? D / 2 + .004 : 0;
+    if (art.A) sPlane(art.A.p.geo.panel, art.A.uv, w, h, x + fx * base, y, z + fz * base, ryy);
+    const n = thin ? 2 : 4; for (let i = 1; i <= n; i++) { const o = base + i * lay; sPlane(i < n ? art.B.p.geo.side : art.B.p.geo.face, art.B.uv, w, h, x + fx * o, y, z + fz * o, ryy, i < n ? art.dark : 0xffffff); } }
   return true;
 }
-function shopSignMeshes(add) { if (!SA.c) return; SA.tex = new T.CanvasTexture(SA.c); SA.tex.encoding = T.sRGBEncoding; SA.tex.anisotropy = 8;
-  MAP.shopMat = new T.MeshLambertMaterial({ map: SA.tex, vertexColors: true, emissive: 0xffffff, emissiveMap: SA.tex, emissiveIntensity: .12 });
-  MAP.shopTxt = new T.MeshLambertMaterial({ map: SA.tex, vertexColors: true, emissive: 0xffffff, emissiveMap: SA.tex, emissiveIntensity: .1, alphaTest: .5 });
-  MAP.shopSide = new T.MeshLambertMaterial({ map: SA.tex, vertexColors: true, alphaTest: .5 });
-  add(SA.geo.panel, MAP.shopMat); add(SA.geo.face, MAP.shopTxt); add(SA.geo.side, MAP.shopSide); }
+function shopSign(name, color, x, y, z, w, h, ry) { const st = SSTYLE[name] || { f: ['bold', 'pop', 'round', 'brush', 'hand'][hash(name) % 5], bg: [color, d3shade(color, .65)], fg: '#ffffff', ol: d3shade(color, .35), ic: null };
+  // 벽에 붙은 간판: 상자는 벽에서 띄워서, 앞면만
+  const nx = Math.sin(ry), nz = Math.cos(ry); return sign3(name, x - nx * .18, y, z - nz * .18, w, h, ry, null, null, { style: st, depth: .35, one: true }); }
+function shopSignMeshes(add) { MAP.shopMats = []; for (const p of PAGES) { const tex = new T.CanvasTexture(p.c); tex.encoding = T.sRGBEncoding; tex.anisotropy = 8;
+    const pm = new T.MeshLambertMaterial({ map: tex, vertexColors: true, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .12 }), fm = new T.MeshLambertMaterial({ map: tex, vertexColors: true, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .1, alphaTest: .5 }), sm = new T.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: .5 });
+    MAP.shopMats.push(pm, fm); add(p.geo.panel, pm); add(p.geo.face, fm); add(p.geo.side, sm); } }

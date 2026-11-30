@@ -193,7 +193,9 @@ function signCell(text, bg, fg, font) {
 }
 // 간판 판(앞면만) : (x,y,z) 중심, 폭 w, 높이 h, 바라보는 방향 ry
 const SIGNGEO = [];
-function sign(text, x, y, z, w, h, ry, bg, fg, font) {
+function sign(text, x, y, z, w, h, ry, bg, fg, font) { if (typeof sign3 === 'function' && !font) { sign3(text, x, y, z, w, h, ry, bg || '#1b3d8f', fg); return null; }
+  return signFlat(text, x, y, z, w, h, ry, bg, fg, font); }
+function signFlat(text, x, y, z, w, h, ry, bg, fg, font) {
   const uv = signCell(text, bg || '#1b3d8f', fg || '#fff', font); const g = new T.PlaneGeometry(w, h); const a = g.attributes.uv;
   a.setXY(0, uv[0], uv[3]); a.setXY(1, uv[2], uv[3]); a.setXY(2, uv[0], uv[1]); a.setXY(3, uv[2], uv[1]); const b = g.clone(); g.rotateY(ry || 0); g.translate(x, y, z); SIGNGEO.push(tint(g, 0xffffff)); b.rotateY((ry || 0) + Math.PI); b.translate(x, y, z); SIGNGEO.push(tint(b, 0xffffff)); return g;
 }
@@ -210,6 +212,13 @@ function clipToRoads(x0, z0, x1, z1) { for (const r of R_) { const hw = r.w / 2 
 function facadeBox(x0, z0, x1, z1, y0, h, key, cell, out) { const w = x1 - x0, d = z1 - z0; const g = new T.BoxGeometry(w, h, d); g.translate((x0 + x1) / 2, y0 + h / 2, (z0 + z1) / 2); const uv = g.attributes.uv, pos = g.attributes.position, nor = g.attributes.normal; const TW = cell[0] * 4, TH = cell[1] * (key.startsWith('shop') ? 1 : 3);
   for (let i = 0; i < uv.count; i++) { const nx = nor.getX(i), ny = nor.getY(i); if (Math.abs(ny) > .5) { uv.setXY(i, .01, .01); continue; } const along = Math.abs(nx) > .5 ? pos.getZ(i) : pos.getX(i); uv.setXY(i, along / TW, (pos.getY(i) - (key.startsWith('shop') ? y0 : 0)) / TH); }
   (G.b[key] || (G.b[key] = [])).push(tint(g, 0xffffff)); const rec = { x0, z0, x1, z1, y0, h, key }; if (key === 'shop:0') SHOPB.push(rec); else BLD.push(rec); }
+// 건물 이름 (길 쪽 면 꼭대기에 입체 글자): 오피스 · 호텔 · 빌라
+const BNAMES = { office: ['송파타워', '잠실비즈센터', '삼학빌딩', '신천프라자', '올림픽오피스텔', '잠실 트윈타워', '한빛빌딩', '대성빌딩', '석촌 메디컬', '잠실 IT센터', '태평양빌딩', '동양타워'], hotel: ['잠실프라자', '송파빌딩', '미래빌딩', '현대상가', '중앙빌딩', '신천빌딩', '삼성상가', '제일빌딩', '그랜드빌딩', '우성빌딩'], villa: ['해피하우스', '그린빌', '청솔빌라', '한솔빌라', '송파하이츠', '드림빌', '로얄빌라', '대림빌라', '석촌캐슬', '은하빌라', '행복한빌', '스카이빌'] };
+const BNC = ['#ffffff', '#f4c542', '#9fd3ff', '#ffffff', '#c9f0c0', '#ffd0a0'];
+function bldName(x0, z0, x1, z1, h, kind) { const L = BNAMES[kind]; if (!L || h < 9 || srand() > (kind === 'villa' ? .75 : .8)) return; const nm = spick(L); const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const faces = [[cx, z1, x1 - x0, 0], [cx, z0, x1 - x0, Math.PI], [x1, cz, z1 - z0, Math.PI / 2], [x0, cz, z1 - z0, -Math.PI / 2]].filter(([x, z, L2, ry]) => roadAt(x + Math.sin(ry) * 9, z + Math.cos(ry) * 9, 2)); if (!faces.length) return;
+  const [fx, fz, L2, ry] = faces[0]; const hh = kind === 'villa' ? 1.1 : clamp(h * .05, 1.6, 3.2); const ww = Math.min(L2 * .7, hh * nm.length * .95); if (ww < 3) return;
+  const y = kind === 'villa' ? h - .9 : h - hh * .9; sign3(nm, fx + Math.sin(ry) * .06, y, fz + Math.cos(ry) * .06, ww, hh, ry, 'rgba(0,0,0,0)', kind === 'villa' ? spick(['#ffffff', '#3a2a1a', '#1f4f8a', '#8a1f1f']) : spick(BNC), { one: true }); }
 function building(x0, z0, x1, z1, h, kind, roofC, tag, noClip, opt) {
   if (!noClip) { const c = clipToRoads(x0, z0, x1, z1); if (!c) return null; [x0, z0, x1, z1] = c; }
   opt = opt || {}; const w = x1 - x0, d = z1 - z0, cxp = (x0 + x1) / 2, czp = (z0 + z1) / 2; const vi = opt.v != null ? opt.v : Math.floor(srand() * FACADE[kind].length); const key = kind + ':' + vi;
@@ -219,6 +228,7 @@ function building(x0, z0, x1, z1, h, kind, roofC, tag, noClip, opt) {
   const r = new T.PlaneGeometry(w, d); r.rotateX(-Math.PI / 2); r.translate(cxp, h + .02, czp); G.roof.push(tint(r, roofC || 0x8a8a86));
   if (h > 8 && !opt.noRoof) { const pc = kind === 'office' ? 0x6e767c : 0xbdb7aa; for (const [a, b, c2, e] of [[x0, z0, x1, z0 + .3], [x0, z1 - .3, x1, z1], [x0, z0, x0 + .3, z1], [x1 - .3, z0, x1, z1]]) solid(G.solid, c2 - a, .9, e - b, (a + c2) / 2, h + .45, (b + e) / 2, pc);
     const n = Math.min(4, Math.floor(w * d / 300) + 1); for (let k = 0; k < n; k++) { const ux = sr(x0 + 2, x1 - 4), uz = sr(z0 + 2, z1 - 4); if (srand() < .5) solid(G.solid, 2.4, 1.6, 1.6, ux, h + .8, uz, 0xc9c9c4); else { const t = new T.CylinderGeometry(1.2, 1.2, 2.6, 8); t.translate(ux, h + 1.3, uz); G.solid.push(tint(t, 0x8fa3b0)); } } }
+  if (!opt.noName && !tag) bldName(x0, z0, x1, z1, h, kind);
   addBox(x0, z0, x1, z1, h, tag); return { x0, z0, x1, z1, h, vi };
 }
 function solid(arr, w, h, d, x, y, z, color, ry) { arr.push(boxGeo(w, h, d, x, y, z, color, ry)); }
@@ -249,8 +259,8 @@ function shopRow(x0, z0, x1, z1, floors, face) {
       const bx = (f === 'e' ? x1 : f === 'w' ? x0 : cxp) + ox + nx, bz = (f === 's' ? z1 : f === 'n' ? z0 : czp) + oz + nz; if (!shopSign(s[0], s[1], bx + nx * 2.4, 3.8, bz + nz * 2.4, Math.min(w, 9), Math.min(w, 9) / 4, ry)) sign(s[0], bx + nx * 2.32, 3.75, bz + nz * 2.32, w, 1.5, ry, s[1]);
       // 차양 (색 천막)
       if (srand() < .55) { const a = new T.BoxGeometry(w, .08, 1.6); a.rotateX(.25); a.rotateY(ry); a.translate(bx + nx * 3.4, 2.75, bz + nz * 3.4); G.solid.push(tint(a, spick([0xc0392b, 0x2e86c1, 0x27ae60, 0xf39c12, 0x7d3c98, 0xecf0f1]))); }
-      // 튀어나온 세로 간판 (2층 이상)
-      if (floors >= 3 && srand() < .5) { const s2 = spick(SHOPS); const vx = bx + nx * 2.6 + ox * .0 + Math.cos(ry) * (w / 2 - .3), vz = bz + nz * 2.6 - Math.sin(ry) * (w / 2 - .3); const vh = Math.min(h - 5, 7); if (vh > 2.5) { for (const q of [-.14, .14]) sign(s2[0].slice(0, 4), vx + Math.sin(ry + Math.PI / 2) * q, 5 + vh / 2, vz + Math.cos(ry + Math.PI / 2) * q, vh, 1.1, ry + Math.PI / 2 + (q < 0 ? Math.PI : 0), s2[1]); const vb = new T.BoxGeometry(vh + .1, 1.2, .26); vb.rotateY(ry + Math.PI / 2); vb.translate(vx, 5 + vh / 2, vz); G.solid.push(tint(vb, new T.Color(s2[1]).multiplyScalar(.7).getHex())); } }
+      // 튀어나온 세로 간판 (2층 이상): 좁고 긴 라이트박스, 글자는 위에서 아래로
+      if (floors >= 3 && srand() < .5) { const s2 = spick(SHOPS); const vh = Math.min(h - 5, 6.5); if (vh > 2.5) { const al = w / 2 - .4; const vx = bx + nx * 4 + Math.cos(ry) * al, vz = bz + nz * 4 - Math.sin(ry) * al; sign3(s2[0].replace(/ /g, '').slice(0, 5), vx, 4.6 + vh / 2, vz, 1.1, vh, ry + Math.PI / 2, s2[1], '#ffffff', { depth: .3 }); const br = new T.BoxGeometry(.08, .08, 1.4); br.rotateY(ry); br.translate(vx - nx * 2.4, 4.6 + vh - .3, vz - nz * 2.4); G.solid.push(tint(br, 0x555555)); } }
       // 2층 창문 글씨 간판
       if (floors >= 2 && srand() < .45) { const s3 = spick([['노래연습장', '#b02ec9'], ['당구장', '#117a65'], ['PC방', '#222'], ['호프 · 소주', '#d8891c'], ['영어학원', '#2e86de'], ['한의원', '#6d4c41'], ['치과', '#16a085'], ['세무사', '#34495e'], ['필라테스', '#e056fd'], ['스크린골프', '#1e8449']]); sign(s3[0], bx + nx * .2, 5.6, bz + nz * .2, Math.min(w, 8), 1.3, ry, 'rgba(0,0,0,0)', s3[1]); } } }
   if (!any) return;
