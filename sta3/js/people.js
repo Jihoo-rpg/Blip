@@ -18,7 +18,7 @@ const _z = { x: 0, y: 0, z: 0 };
 function resetPose(B) { for (const n of BONES) { B[n].rotation.set(0, 0, 0); } B.hips.position.y = .92; B.hips.position.z = 0; }
 function animDone(c) { if (c.an.mode !== 'ride') groundFeet(c, c.an.mode, 0); }
 // 주먹 쥘 때: 때리기 · 막기 · 총 · 방망이 · 운전 · 오토바이
-const FIST_MODES = new Set(['punch', 'guard', 'aim', 'shoot', 'melee', 'drive', 'ride', 'pull']);
+const FIST_MODES = new Set(['give', 'punch', 'guard', 'aim', 'shoot', 'melee', 'drive', 'ride', 'pull']);
 function setFist(c) { if (!c.hands) return; const m = c.an.mode; const L = FIST_MODES.has(m) || (c.wep && c.wep !== 'fist' && m !== 'dead'), R = L || m === 'carry'; const want = (L ? 1 : 0) + (R ? 2 : 0); if (c._fist === want) return; c._fist = want; c.hands.L[0].visible = !L; c.hands.L[1].visible = L; c.hands.R[0].visible = !R; c.hands.R[1].visible = R; }
 function animChar(c, dt) {
   const A = c.an, B = c.B; resetPose(B); c.g.rotation.x = 0; c.g.rotation.z = 0; A.t += dt; setFist(c);
@@ -27,6 +27,12 @@ function animChar(c, dt) {
   if (m === 'drive' || m === 'passenger') { B.thL.rotation.x = B.thR.rotation.x = -1.45; B.shL.rotation.x = B.shR.rotation.x = 1.35; B.hips.position.y = .5; B.uaL.rotation.x = B.uaR.rotation.x = m === 'drive' ? -1.05 : -.3; B.faL.rotation.x = B.faR.rotation.x = m === 'drive' ? -.55 : -.9; B.uaL.rotation.z = -.15; B.uaR.rotation.z = .15; B.uaL.rotation.y = (A.steer || 0) * .3; B.uaR.rotation.y = (A.steer || 0) * .3; B.head.rotation.y = (A.look || 0); return; }
   if (m === 'ride') { B.hips.position.y = .5; B.thL.rotation.x = B.thR.rotation.x = -1.1; B.thL.rotation.z = .12; B.thR.rotation.z = -.12; B.shL.rotation.x = B.shR.rotation.x = 1.75; B.ftL.rotation.x = B.ftR.rotation.x = -.35; B.spine.rotation.x = .45; B.chest.rotation.x = .2; B.head.rotation.x = -.55;
     B.uaL.rotation.x = B.uaR.rotation.x = -1.05; B.uaL.rotation.z = -.28; B.uaR.rotation.z = .28; B.faL.rotation.x = B.faR.rotation.x = -.45; const st = (A.steer || 0) * .25; B.chest.rotation.y = -st; animDone(c); return; }
+  if (m === 'glassesoff') { const t = A.t; const up = t < .55 ? Math.sin(t / .55 * Math.PI / 2) : t < 1.1 ? 1 - (t - .55) / .55 * .45 : t < 1.9 ? .55 : Math.max(0, .55 - (t - 1.9) * 1.2);
+    B.uaR.rotation.x = -1.5 * up; B.uaR.rotation.z = .35 * up; B.faR.rotation.x = -2.2 * Math.min(1, up * 1.3); B.head.rotation.x = t < .6 ? -.08 * up : 0; B.head.rotation.y = t > .6 && t < 1.4 ? .12 : 0;
+    const gm = c.glassesMesh; if (gm) { if (t > .5 && t < 1.85 && gm.parent !== B.haR) { B.haR.add(gm); gm.position.set(.01, -.1, .05); gm.rotation.set(-1.2, 0, 0); } if (t >= 1.85) gm.visible = false; } }
+  else if (m === 'give') { const k = Math.min(1, A.t / .5); B.uaL.rotation.x = -.95 * k; B.faL.rotation.x = -.35 * k; B.spine.rotation.x = .08 * k; }
+  else if (m === 'receive') { const k = Math.min(1, A.t / .5); B.uaR.rotation.x = -.85 * k; B.faR.rotation.x = -.4 * k; }
+  if (m === 'glassesoff' || m === 'give' || m === 'receive') { if (m !== 'give') { B.uaL.rotation.z = .1; B.faL.rotation.x = -.15; } animDone(c); return; }
   if (m === 'reach') { B.uaR.rotation.x = -1.25; B.uaR.rotation.z = .15; B.faR.rotation.x = -.35; B.spine.rotation.x = .12; B.uaL.rotation.x = -.2; animDone(c); return; }
   if (m === 'pull') { const k = Math.min(1, A.t / .3), y = Math.sin(Math.min(1, A.t / .6) * Math.PI); B.hips.position.y = .92 - .16 * k; B.thL.rotation.z = .42 * k; B.thR.rotation.z = -.42 * k; B.thL.rotation.x = -.35 * k; B.thR.rotation.x = .25 * k; B.shL.rotation.x = .6 * k; B.shR.rotation.x = .35 * k;
     B.spine.rotation.x = -.3 * k * y + .15 * (1 - y); B.spine.rotation.y = -.25 * k; B.uaL.rotation.x = B.uaR.rotation.x = -1.35 + .7 * y; B.uaL.rotation.z = -.3; B.uaR.rotation.z = .3; B.faL.rotation.x = B.faR.rotation.x = -1.1 * y - .2; animDone(c); return; }

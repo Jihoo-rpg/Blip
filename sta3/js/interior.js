@@ -22,6 +22,14 @@ function initDoors() {
   // 큰 건물 (이야기 장소)
   const L = [['police', 'police', Math.PI, '송파경찰서'], ['hospital', 'hospital', 0, '서울아산병원'], ['court', 'court', Math.PI, '서울동부지방법원 가정지원'], ['school', 'school', 0, '잠실초등학교'], ['gucheong', 'office', 0, '송파구청'], ['campaign', 'campaign', Math.PI, '차정만 선거사무소'], ['seokchon', 'seokchon', 0, '석촌건설'], ['home', 'myhome', Math.PI, '석촌빌라 302호']];
   for (const [k, type, ry, name] of L) { const p = MAP.spawn[k]; if (p) addDoor(p[0], p[1], ry, type, name); }
+  { // 롯데월드몰 지하주차장 입구 (서쪽 면, 송파대로 쪽)
+    const GG = [], gx = 28, gz = 112; const bx = (w, h, d, x, y, z, c) => { const g = new T.BoxGeometry(w, h, d); g.translate(x, y, z); GG.push(tint(g, c)); };
+    bx(.5, 3.4, 5.4, gx - .2, 1.7, gz, 0x3a3f45); bx(.3, 2.7, 4.2, gx - .32, 1.35, gz, 0x0b0c0e); bx(1.6, .25, 6.2, gx - .7, 3.45, gz, 0x2b2f35); bx(.2, 2.9, .25, gx - .5, 1.45, gz - 2.25, 0xf2c200); bx(.2, 2.9, .25, gx - .5, 1.45, gz + 2.25, 0xf2c200);
+    for (let i = 0; i < 6; i++) bx(.21, .22, .27, gx - .5, .3 + i * .5, gz - 2.25, 0x111111), bx(.21, .22, .27, gx - .5, .3 + i * .5, gz + 2.25, 0x111111);
+    const m = new T.Mesh(mergeGeos(GG), new T.MeshLambertMaterial({ vertexColors: true })); scene.add(m);
+    const t = textPlane('garage1', '지하주차장 B1~B4', '#1d2f6b', '#ffffff', 3.6, .55); t.position.set(gx - 1.52, 3.25, gz); t.rotation.y = -Math.PI / 2; scene.add(t);
+    const p = textPlane('garageP', 'P', '#1f5fd1', '#ffffff', .9, .9); p.position.set(gx - .9, 2.3, gz - 3.1); p.rotation.y = -Math.PI / 2; scene.add(p);
+    addDoor(gx - .9, gz, -Math.PI / 2, 'garage', '롯데월드몰 지하주차장 B2'); }
   addDoor(125, 22.6, Math.PI, 'mall', '롯데월드몰'); addDoor(-150, 167, 0, 'mall', '롯데백화점');
   // 노란 화살표 (가까운 문 위에)
   const cone = new T.ConeGeometry(.28, .55, 4); cone.rotateX(Math.PI); const mat = new T.MeshBasicMaterial({ color: 0xffd23b, transparent: true, opacity: .9 });
@@ -126,6 +134,26 @@ const INTERIORS = {
   campaign(n) { INTERIORS.office('기호 1번 차정만 선거사무소'); for (let i = 0; i < 4; i++) iplane('서울을 새롭게! 차정만', -6 + i * 4, 1.8, 5.38, 3.2, .8, Math.PI, '#0d47a1', '#ffffff'); },
   seokchon(n) { room(14, 10, 3.2, 0x2a2420, 0x4a3a2a, 0x3a2a1a, 0x1a1410, .8); ib(0, 0, -3, 3, .78, 1.2, 0x3a2414, true); F.chair(0, -3.9, 0, 0x111111); F.sofa(-4.5, 1, Math.PI / 2, 0x6a1a1a); F.sofa(4.5, 1, -Math.PI / 2, 0x6a1a1a); ib(0, 0, 1, 1.6, .45, .9, 0x2a1a10, true);
     iplane('信用 · 석촌건설', 0, 2.5, -4.88, 4, .6, 0, '#0f1418', '#f4c542'); for (let i = 0; i < 4; i++) iperson(-5 + i * 3.4, 4, Math.PI, 'idle', Object.assign({}, CAST.guard)); },
+  garage(n) { // 지하주차장 B2: 초록 에폭시 바닥 · 기둥 · 주차선 · 형광등 · 동쪽 출구 경사로
+    const W = 34, D = 24, H = 3.4, wall = 0x8d9194;
+    for (let x = -W / 2; x < W / 2; x += 2) for (let z = -D / 2; z < D / 2; z += 2) ibox(x, -.02, z, x + 2, 0, z + 2, ((x + z) / 2 & 1) ? 0x3d6a54 : 0x3a654f, 4);
+    ibox(-W / 2, -.005, -1.6, W / 2, .002, 1.6, 0x4a5a52, 4); for (let x = -W / 2 + 1; x < W / 2; x += 3) ibox(x, 0, -.06, x + 1.4, .004, .06, 0xe8e8e8, 4); // 차로 + 가운데 점선
+    for (const s of [-1, 1]) for (let x = -W / 2 + .2; x < W / 2 - 3; x += 2.7) { ibox(x - .05, 0, s > 0 ? 6 : -D / 2, x + .05, .004, s > 0 ? D / 2 : -6, 0xf2f2f2, 4); } // 주차선
+    ib(0, 0, -D / 2 - .1, W + .4, H, .2, wall, true); ib(-W / 2 - .1, 0, 0, .2, H, D, wall, true);
+    ib(W / 2 + .1, 0, -D / 4 - 1.5, .2, H, D / 2 - 3, wall, true); ib(W / 2 + .1, 0, D / 4 + 1.5, .2, H, D / 2 - 3, wall, true); ib(W / 2 + .1, 2.9, 0, .2, H - 2.9, 6, 0x2b2f35); // 동쪽 출구 (차만)
+    ibox(W / 2 + .2, 0, -3, W / 2 + 9, .02, 3, 0x2e3236, 4); for (let k = 0; k < 9; k++) ibox(W / 2 + .2 + k, k * .3, -3, W / 2 + 1.2 + k, k * .3 + .3, 3, ishade(0x3a3f44, 1 - k * .06)); ib(W / 2 + 4.5, 0, -3.2, 9, 3.4, .2, 0x55595d); ib(W / 2 + 4.5, 0, 3.2, 9, 3.4, .2, 0x55595d); ibox(W / 2 + .2, 3.2, -3.2, W / 2 + 9, 3.4, 3.2, 0x1a1c1e);
+    ib(-W / 4 - .7, 0, D / 2 + .1, W / 2 - 1.2, H, .2, wall, true); ib(W / 4 + .7, 0, D / 2 + .1, W / 2 - 1.2, H, .2, wall, true); ib(0, 2.4, D / 2 + .1, 2.8, H - 2.4, .2, wall, true); ib(0, 0, D / 2 + .1, 2.8, 2.4, .2, 0x3a4048, true);
+    for (const [x, z, w, d] of [[0, -D / 2 + .02, W, .04], [-W / 2 + .02, 0, .04, D]]) ib(x, 0, z, w, 1.1, d, 0x2f6fb0); // 벽 아래 파란 띠
+    ibox(-W / 2, H, -D / 2, W / 2, H + .05, D / 2, 0x6e7276, 8);
+    for (let x = -W / 2 + 3; x < W / 2 - 1; x += 5.4) for (const z of [-3.6, 3.6]) { ib(x, 0, z, .7, H, .7, 0xc9c9c2, true); for (let k = 0; k < 4; k++) ib(x, .1 + k * .3, z, .72, .15, .72, k % 2 ? 0x111111 : 0xf2c200); }
+    let pi = 0; for (let x = -W / 2 + 3; x < W / 2 - 1; x += 5.4) for (const z of [-3.6, 3.6]) iplane('B2 · ' + 'ABCDEFGH'[pi++ % 8] + (z < 0 ? '1' : '2'), x, 2.2, z + (z < 0 ? .36 : -.36), .6, .3, z < 0 ? 0 : Math.PI, '#f2c200', '#111111');
+    for (let x = -W / 2 + 2; x < W / 2 - 1; x += 4) for (const z of [-7, 0, 7]) ibox(x - .9, H - .06, z - .08, x + .9, H, z + .08, 0xfafff5, 8); // 형광등
+    iplane('출구 EXIT →', W / 2 - .5, 2.6, -1.8, 1.6, .4, -Math.PI / 2, '#0b8a3a', '#ffffff'); iplane('비상구', -4, 2.6, D / 2 - .15, 1.1, .4, Math.PI, '#0b8a3a', '#ffffff'); iplane('주차 후 시동을 꺼 주세요', -W / 2 + .15, 2.2, -3, 3, .4, Math.PI / 2, '#1d2f6b', '#ffffff');
+    // 세워 둔 차들
+    const mat = new T.MeshLambertMaterial({ vertexColors: true }); const R0 = () => Math.random();
+    for (const s of [-1, 1]) for (let x = -W / 2 + 1.55; x < W / 2 - 3; x += 2.7) { if (Math.random() < .3 || (s > 0 && Math.abs(x) < 3)) continue; const type = pick(['sedan', 'sedan', 'suv', 'compact', 'van']); const { geo, S } = carGeo(type, pick(CAR_COLORS), R0, true);
+      const yaw = s > 0 ? Math.PI : 0; geo.rotateY(yaw); const z = s * (D / 2 - S.L / 2 - .5); geo.translate(INT.ox + x, 0, INT.oz + z); const m = new T.Mesh(geo, mat); INT.grp.add(m); INT.boxes.push(addBox(INT.ox + x - S.W / 2, INT.oz + z - S.L / 2, INT.ox + x + S.W / 2, INT.oz + z + S.L / 2, 1.5, 'int')); }
+    INT.exit = [INT.ox, INT.oz + D / 2 - .4]; INT.spawn = [INT.ox, INT.oz + D / 2 - 1.6, Math.PI]; },
   mall(n) { room(30, 24, 7, 0xf4f4f4, 0xe8e2d6, 0xd8d0c0, 0xffffff, 2); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const x = -12 + i * 6, z = s * 9; ib(x, 0, z, 5, 3.4, .2, 0xd8d8d8); ib(x, 3.2, z - s * .2, 5, .6, .05, pick([0xd61f2b, 0x1d2f6b, 0x00704a, 0xf39c12, 0x8e44ad])); for (let k = 0; k < 2; k++) if (Math.random() < .7) iperson(x + rnd(-2, 2), z - s * rnd(1.5, 4), rnd(0, 6.28), pick(['idle', 'talk', 'phone'])); }
     ib(0, 0, 0, 4, .5, 4, 0x9fc5e8, true); ib(0, .5, 0, 3, 2.5, .2, 0x3f8a3a); iplane(n || '롯데월드몰', 0, 5.5, -11.88, 8, 1.2, 0, '#1a1a1a', '#e9e9e9'); for (let i = 0; i < 8; i++) iperson(rnd(-12, 12), rnd(-6, 6), rnd(0, 6.28), pick(['idle', 'talk', 'phone'])); F.counter(-8, 6, 3, 0xffffff); iact(-8, 6.8, '<b>타기(F)</b> 푸드코트 식사 ₩9,000 (체력 가득)', buy(9000, 100, '배부르다!')); },
 };
@@ -143,5 +171,5 @@ function colRemove(o) { const c = COL.cell; for (let i = Math.floor(o.x0 / c); i
 function updateInterior(P, dt) { INT.cool -= dt; updateDoorMarks(P, GAME.t); if (P.inCar || P.dead || GAME.cut || P.seq || GAME.state !== 'play') return;
   if (INT.active) { const e = INT.exit; if (Math.hypot(P.x - e[0], P.z - e[1]) < .8 && INT.cool <= 0) { exitBuilding(); return; }
     let near = null; for (const a of INT.acts) if (Math.hypot(P.x - a.x, P.z - a.z) < 1.3) near = a; if (near) { if (UI.actShown !== near) { UI.actShown = near; toastHelp(near.text, 2.5); } if (pressed('car')) near.fn(); } else UI.actShown = null; return; }
-  if (INT.cool > 0 || (STORY.active && STORY.st && STORY.st.t !== 'goto')) return; const sp = Math.hypot(P.vx || 0, P.vz || 0); if (sp < .5) return;
+  if (INT.cool > 0 || (STORY.active && STORY.st && STORY.st.t !== 'goto' && STORY.st.t !== 'until')) return; const sp = Math.hypot(P.vx || 0, P.vz || 0); if (sp < .5) return;
   for (const d of DOORS) { if (Math.abs(d.x - P.x) > 1.2 || Math.abs(d.z - P.z) > 1.2) continue; if (Math.hypot(d.x - P.x, d.z - P.z) > .85) continue; const into = -(P.vx * Math.sin(d.ry) + P.vz * Math.cos(d.ry)) / sp; if (into > .55) { enterBuilding(d); return; } } }

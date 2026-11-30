@@ -102,6 +102,7 @@ body.mobile.playing #touch{display:block}
 #skip{position:fixed;right:calc(16px + env(safe-area-inset-right));top:calc(12vh + 8px);z-index:7;font-size:14px;background:rgba(0,0,0,.6);border:1px solid #888;color:#fff;padding:8px 14px;display:none;cursor:pointer}
 body.cut #hudR,body.cut #mini,body.cut #area,body.cut #veh,body.cut #radio,body.cut #help,body.cut #who,body.cut #obj,body.cut #timer,body.cut #tbar,body.cut #touch{opacity:0!important;pointer-events:none!important}
 @media (orientation:portrait){body:not(.cut) #sub{bottom:auto;top:calc(150px + env(safe-area-inset-top));font-size:16px}#obj{bottom:auto;top:calc(56px + env(safe-area-inset-top));font-size:15px;max-width:70vw}#mini{width:150px;height:150px}#area{font-size:22px;bottom:calc(170px + env(safe-area-inset-bottom))}#veh{bottom:calc(240px + env(safe-area-inset-bottom))}#help{top:calc(110px + env(safe-area-inset-top));max-width:62vw;font-size:13px}}
+#logoImg{width:min(34vh,64vw);height:auto;display:block;margin:0 auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
 </style>
 </head>
 <body>
@@ -150,7 +151,7 @@ body.cut #hudR,body.cut #mini,body.cut #area,body.cut #veh,body.cut #radio,body.
 </div>
 
 <div id="title" class="scr">
-  <div><div id="logo">STA<span>3</span></div><div id="logoSub">JAMSIL · 잠실</div></div>
+  <div><img id="logoImg" src="logo.png" alt="STA III · Seoul Theft Auto"><div id="logoSub">JAMSIL · 잠실</div></div>
   <div id="tag">“그 바닥에서 나오려면, 한 번 더 들어가야 한다.”<br>범죄에서 손을 씻고 아들과 평범하게 살고 싶은 두 사람. 양육권 심리까지 30일. 그런데 잠실 재개발과 서울시장 선거를 둘러싼 음모가 그들을 다시 끌어당긴다.</div>
   <div class="row"><button class="mbtn" id="tNew">새 게임</button><button class="mbtn" id="tCont">이어하기</button></div>
   <div id="ctl"></div>

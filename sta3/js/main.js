@@ -316,8 +316,8 @@ $('pQuit').onclick = () => { saveGame(); location.reload(); };
 
 /* ---------- 저장 · 불러오기 ---------- */
 function saveGame() { if (!HEROES.doyun) return; const h = {}; for (const id in HEROES) { const c = HEROES[id]; h[id] = { x: c.x, z: c.z, yaw: c.yaw, hp: Math.max(30, c.hp), armor: c.armor, weps: c.weps, ammo: c.ammo }; }
-  SAVE.set({ v: 1, idx: STORY.idx, money: UI.money, hero: HERO, h, clock: GAME.clock, stats: STATS, t: Date.now() }); }
-function loadGame(d) { UI.money = UI.shownMoney = d.money || 0; GAME.clock = d.clock || 600; Object.assign(STATS, d.stats || {}); STORY.idx = d.idx || 0;
+  SAVE.set({ v: 2, idx: STORY.idx, money: UI.money, hero: HERO, h, clock: GAME.clock, stats: STATS, t: Date.now() }); }
+function loadGame(d) { UI.money = UI.shownMoney = d.money || 0; GAME.clock = d.clock || 600; Object.assign(STATS, d.stats || {}); STORY.idx = (d.idx || 0) + (d.v === 2 ? 0 : 1);
   for (const id in HEROES) { const s = d.h && d.h[id]; if (!s) continue; const c = HEROES[id]; Object.assign(c, { x: s.x, z: s.z, yaw: s.yaw, hp: s.hp, armor: s.armor || 0, weps: s.weps || ['fist'], ammo: s.ammo || {} }); holdWeapon(c, 'fist'); placeChar(c); }
   setPlayer(d.hero || 'doyun'); }
 
@@ -365,7 +365,7 @@ function boot() {
   HEROES.doyun = makeHero('doyun'); HEROES.yujin = makeHero('yujin');
   initDoors(); setPlayer('doyun'); respawnAt(MAP.spawn.home); d3Mats(); HEROES.yujin.x = MAP.spawn.home[0] - 3; HEROES.yujin.z = MAP.spawn.home[1]; placeChar(HEROES.yujin); placePickups(); STORY.init();
   $('ctl').innerHTML = CONTROLS; const sv = SAVE.get(); $('tCont').style.display = sv ? '' : 'none';
-  $('tNew').onclick = () => { Audio2.unlock(); SAVE.set(null); STORY.idx = 0; UI.money = UI.shownMoney = 50000; GAME.clock = 10 * 60; startPlay(); STORY.start(0); };
+  $('tNew').onclick = () => { Audio2.unlock(); SAVE.set(null); STORY.idx = 0; UI.money = UI.shownMoney = 0; GAME.clock = 9 * 60; startPlay(); STORY.start(0); };
   $('tCont').onclick = () => { Audio2.unlock(); loadGame(SAVE.get()); startPlay(); toastHelp(`이어하기 — 다음 미션: <b>${STORY.nextTitle()}</b>. 지도의 노란 표시로 가세요.`, 6); };
   $('load').classList.add('hide'); $('title').classList.add('on'); GAME.state = 'title';
   setInterval(() => { if (GAME.state === 'play' && !STORY.active && !PLAYER.dead) saveGame(); }, 30000);

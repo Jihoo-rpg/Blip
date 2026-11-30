@@ -99,7 +99,7 @@ const Audio2 = (() => {
   function tone(t, type, f0, f1, dur, peak, out, a) { const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); const g = AC.createGain(); env(g, t, a || 0.003, peak, dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05); return o; }
   // 거리 · 방향 (스테레오) 반영
   function spot(x, z, vol) { const g = AC.createGain(); let v = vol == null ? 1 : vol; let pan = 0; if (x != null) { const dx = x - L.x, dz = z - L.z, d = Math.hypot(dx, dz); v *= 1 / (1 + d * d / 900); if (v < 0.01) return null; const a = Math.atan2(dx, -dz) - L.yaw; pan = clamp(Math.sin(a), -1, 1) * 0.8; }
-    g.gain.value = v; let out = g; if (AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(sfxBus); } else g.connect(sfxBus); return out; }
+    if (!isFinite(v)) v = 0; if (!isFinite(pan)) pan = 0; g.gain.value = v; let out = g; if (AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(sfxBus); } else g.connect(sfxBus); return out; }
   const S = {
     punch(o) { const t = now(); tone(t, 'sine', 140, 45, .14, .9, o); noise(t, .09, 900, .8, 'lowpass', .7, o); },
     whoosh(o) { const t = now(); const f = noise(t, .16, 600, 1.5, 'bandpass', .35, o, .03); f.frequency.exponentialRampToValueAtTime(2200, t + .15); },
