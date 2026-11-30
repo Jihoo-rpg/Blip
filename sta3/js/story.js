@@ -191,7 +191,7 @@ const IC = (x, y, z, lx, ly, lz) => [INT.ox + x, y, INT.oz + z, INT.ox + lx, ly,
 function closeup(id, d, side, h) { const c = who(id); const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), s = side || .35, hy = 1.6 * (c.sc || 1) + (h || 0); return [c.x + fx * (d || 1.4) - fz * s, hy + .02, c.z + fz * (d || 1.4) + fx * s, c.x, hy - .04, c.z]; }
 function propBag() { const P = []; const bx = (w, h, d, x, y, z, c) => { const g = new T.BoxGeometry(w, h, d); g.translate(x, y, z); P.push(tint(g, c)); };
   bx(.46, .32, .13, 0, -.24, 0, 0x16130f); bx(.47, .02, .135, 0, -.1, 0, 0x2a241c); bx(.04, .05, .14, -.14, -.09, 0, 0xc9a84a); bx(.04, .05, .14, .14, -.09, 0, 0xc9a84a); bx(.16, .018, .02, 0, -.02, 0, 0x111111); bx(.018, .07, .02, -.08, -.05, 0, 0x111111); bx(.018, .07, .02, .08, -.05, 0, 0x111111);
-  const m = new T.Mesh(mergeGeos(P), new T.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x333333 })); m.castShadow = true; return m; }
+  const gg = mergeGeos(P); gg.rotateY(Math.PI / 2); const m = new T.Mesh(gg, new T.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x333333 })); m.castShadow = true; return m; }
 function propEnv() { const g = new T.BoxGeometry(.2, .11, .012); g.translate(0, -.08, .03); return new T.Mesh(g, new T.MeshLambertMaterial({ color: 0xd8c9a4 })); }
 function holdIn(c, side, m, pos, rot) { if (!c || !m) return; (side === 'L' ? c.B.haL : c.B.haR).add(m); m.position.set(...(pos || [0, 0, 0])); m.rotation.set(...(rot || [0, 0, 0])); m.visible = true; }
 function dropProp(m) { if (m && m.parent) m.parent.remove(m); }
