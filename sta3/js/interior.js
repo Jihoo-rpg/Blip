@@ -55,7 +55,7 @@ function ibox(x0, y0, z0, x1, y1, z1, c, skip) { skip = skip || 0; const [X0, Z0
   if (!(skip & 4)) dbFace(b, [X0, y0, Z0], [X1, y0, Z0], [X1, y0, Z1], [X0, y0, Z1], 0, -1, 0, ishade(c, .55));
   if (!(skip & 32)) dbFace(b, [X0, y0, Z1], [X1, y0, Z1], [X1, y1, Z1], [X0, y1, Z1], 0, 0, 1, ishade(c, .9));
   if (!(skip & 16)) dbFace(b, [X1, y0, Z0], [X0, y0, Z0], [X0, y1, Z0], [X1, y1, Z0], 0, 0, -1, ishade(c, .7)); }
-const ib = (x, y, z, w, h, d, c, solid) => { ibox(x - w / 2, y, z - d / 2, x + w / 2, y + h, z + d / 2, c); if (solid) { const [a0, b0, a1, b1] = IWbox(x - w / 2, z - d / 2, x + w / 2, z + d / 2); INT.boxes.push(addBox(a0, b0, a1, b1, h + y, 'int')); } };
+const ib = (x, y, z, w, h, d, c, solid) => { ibox(x - w / 2, y, z - d / 2, x + w / 2, y + h, z + d / 2, c); if (solid && y < 1.2) { const [a0, b0, a1, b1] = IWbox(x - w / 2, z - d / 2, x + w / 2, z + d / 2); INT.boxes.push(addBox(a0, b0, a1, b1, h + y, 'int')); } };
 function iplane(text, x, y, z, w, h, ry, bg, fg) { // 글씨 대신 모양: 테두리 있는 판 + 색 띠 (메뉴판 · 간판 느낌)
   const g = new T.Group(); const col = new T.Color(bg || '#333333'), acc = new T.Color(fg || '#ffffff'); const B = (bw, bh, bd, px, py, pz, c) => { const m = new T.Mesh(new T.BoxGeometry(bw, bh, bd), new T.MeshBasicMaterial({ color: c })); m.position.set(px, py, pz); g.add(m); };
   B(w + .06, h + .06, .03, 0, 0, -.01, 0x2a2a2a); B(w, h, .035, 0, 0, 0, col); const n = Math.max(1, Math.round(w / Math.max(.3, h)) ); for (let i = 0; i < Math.min(6, n); i++) B(w / Math.min(6, n) * .6, h * .22, .04, -w / 2 + (i + .5) * w / Math.min(6, n), 0, .005, acc);
