@@ -17,8 +17,11 @@ function initDoors() {
     const type = kind === 'villa' ? 'home' : kind === 'apt' || kind === 'old' ? 'apt' : kind === 'office' ? 'office' : 'office'; addDoor(fx + nx * .9, fz + nz * .9, ry, type, null);
     // 문틀 + 유리문 + 처마
     const al = (a, b) => [fx + Math.cos(ry) * a + nx * b, fz - Math.sin(ry) * a + nz * b]; const push = (w, h, d, a, y, b, c) => { const g = new T.BoxGeometry(w, h, d); g.rotateY(ry); const [px, pz] = al(a, b); g.translate(px, y, pz); DG.push(tint(g, c)); };
-    push(2.2, 2.6, .12, 0, 1.3, .06, 0x3a3f45); push(1.9, 2.35, .14, 0, 1.18, .07, kind === 'villa' ? 0x6b4a2f : 0x223038); push(.04, 2.3, .16, 0, 1.17, .08, 0x9aa0a6); push(2.8, .14, 1.2, 0, 2.75, .6, kind === 'villa' ? 0x8a3a2a : 0xcfcfcf); }
+    push(2.2, 2.6, .12, 0, 1.3, .06, 0x3a3f45); DOORS[DOORS.length - 1].fx = fx; DOORS[DOORS.length - 1].fz = fz; DOORS[DOORS.length - 1].villa = kind === 'villa'; push(2.8, .14, 1.2, 0, 2.75, .6, kind === 'villa' ? 0x8a3a2a : 0xcfcfcf); }
   if (DG.length) { const m = new T.Mesh(mergeGeos(DG), new T.MeshLambertMaterial({ vertexColors: true })); m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); }
+  // 닫힌 문짝 (문마다 하나, 열리는 문이 생기면 그 문 것만 숨김)
+  { const g = new T.BoxGeometry(1.9, 2.35, .1); g.translate(0, 1.18, .07); const ds = DOORS.filter(d => d.fx != null); const im = new T.InstancedMesh(g, new T.MeshLambertMaterial({ color: 0x24313a }), ds.length); const M4 = new T.Matrix4();
+    ds.forEach((d, i) => { d.inst = i; M4.makeRotationY(d.ry); M4.setPosition(d.fx, 0, d.fz); im.setMatrixAt(i, M4); }); im.instanceMatrix.needsUpdate = true; scene.add(im); INT.doorInst = im; }
   // 큰 건물 (이야기 장소)
   const L = [['police', 'police', Math.PI, '송파경찰서'], ['hospital', 'hospital', 0, '서울아산병원'], ['court', 'court', Math.PI, '서울동부지방법원 가정지원'], ['school', 'school', 0, '잠실초등학교'], ['gucheong', 'office', 0, '송파구청'], ['campaign', 'campaign', Math.PI, '차정만 선거사무소'], ['seokchon', 'seokchon', 0, '석촌건설'], ['home', 'myhome', Math.PI, '석촌빌라 302호']];
   for (const [k, type, ry, name] of L) { const p = MAP.spawn[k]; if (p) addDoor(p[0], p[1], ry, type, name); }
@@ -41,24 +44,32 @@ function updateDoorMarks(P, t) { if (GAME.cut) { INT.marks.forEach(m => m.visibl
 
 /* ---------- 실내 만들기 도구 (빛을 미리 칠한 색: 위 밝게 · 옆 중간 · 아래 어둡게) ---------- */
 let IB = null; const IGEO = [];
+// 실내 좌표 → 세상 좌표 (문 방향에 맞춰 90° 단위로 돌림)
+function IW(x, z) { const th = INT.th || 0, c = Math.round(Math.cos(th)), s = Math.round(Math.sin(th)); return [INT.ox + x * c + z * s, INT.oz - x * s + z * c]; }
+function IWbox(x0, z0, x1, z1) { const a = IW(x0, z0), b = IW(x1, z1); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; }
 function ishade(c, k) { const col = new T.Color(c); col.multiplyScalar(k); return col.getHex(); }
-function ibox(x0, y0, z0, x1, y1, z1, c, skip) { skip = skip || 0; const X0 = INT.ox + x0, X1 = INT.ox + x1, Z0 = INT.oz + z0, Z1 = INT.oz + z1; const b = IB;
+function ibox(x0, y0, z0, x1, y1, z1, c, skip) { skip = skip || 0; const [X0, Z0, X1, Z1] = IWbox(x0, z0, x1, z1); if (INT.th) skip &= 12; const b = IB;
   if (!(skip & 2)) dbFace(b, [X1, y0, Z1], [X1, y0, Z0], [X1, y1, Z0], [X1, y1, Z1], 1, 0, 0, ishade(c, .82));
   if (!(skip & 1)) dbFace(b, [X0, y0, Z0], [X0, y0, Z1], [X0, y1, Z1], [X0, y1, Z0], -1, 0, 0, ishade(c, .78));
   if (!(skip & 8)) dbFace(b, [X0, y1, Z1], [X1, y1, Z1], [X1, y1, Z0], [X0, y1, Z0], 0, 1, 0, ishade(c, 1));
   if (!(skip & 4)) dbFace(b, [X0, y0, Z0], [X1, y0, Z0], [X1, y0, Z1], [X0, y0, Z1], 0, -1, 0, ishade(c, .55));
   if (!(skip & 32)) dbFace(b, [X0, y0, Z1], [X1, y0, Z1], [X1, y1, Z1], [X0, y1, Z1], 0, 0, 1, ishade(c, .9));
   if (!(skip & 16)) dbFace(b, [X1, y0, Z0], [X0, y0, Z0], [X0, y1, Z0], [X1, y1, Z0], 0, 0, -1, ishade(c, .7)); }
-const ib = (x, y, z, w, h, d, c, solid) => { ibox(x - w / 2, y, z - d / 2, x + w / 2, y + h, z + d / 2, c); if (solid) INT.boxes.push(addBox(INT.ox + x - w / 2, INT.oz + z - d / 2, INT.ox + x + w / 2, INT.oz + z + d / 2, h, 'int')); };
-function iplane(text, x, y, z, w, h, ry, bg, fg) { const m = textPlane('int' + text + bg, text, bg, fg, w, h); const mm = m.clone(); mm.position.set(INT.ox + x, y, INT.oz + z); mm.rotation.y = ry || 0; INT.grp.add(mm); }
+const ib = (x, y, z, w, h, d, c, solid) => { ibox(x - w / 2, y, z - d / 2, x + w / 2, y + h, z + d / 2, c); if (solid) { const [a0, b0, a1, b1] = IWbox(x - w / 2, z - d / 2, x + w / 2, z + d / 2); INT.boxes.push(addBox(a0, b0, a1, b1, h + y, 'int')); } };
+function iplane(text, x, y, z, w, h, ry, bg, fg) { // 글씨 대신 모양: 테두리 있는 판 + 색 띠 (메뉴판 · 간판 느낌)
+  const g = new T.Group(); const col = new T.Color(bg || '#333333'), acc = new T.Color(fg || '#ffffff'); const B = (bw, bh, bd, px, py, pz, c) => { const m = new T.Mesh(new T.BoxGeometry(bw, bh, bd), new T.MeshBasicMaterial({ color: c })); m.position.set(px, py, pz); g.add(m); };
+  B(w + .06, h + .06, .03, 0, 0, -.01, 0x2a2a2a); B(w, h, .035, 0, 0, 0, col); const n = Math.max(1, Math.round(w / Math.max(.3, h)) ); for (let i = 0; i < Math.min(6, n); i++) B(w / Math.min(6, n) * .6, h * .22, .04, -w / 2 + (i + .5) * w / Math.min(6, n), 0, .005, acc);
+  const [px, pz] = IW(x, z); g.position.set(px, y, pz); g.rotation.y = (ry || 0) + (INT.th || 0); INT.grp.add(g); }
 // 방: 바닥 타일 · 벽 · 걸레받이 · 천장 · 조명 패널. 문은 남쪽(+z) 벽 가운데
-function room(W, D, H, wall, fa, fb, ceil, tile) { tile = tile || 1; for (let x = -W / 2; x < W / 2 - .01; x += tile) for (let z = -D / 2; z < D / 2 - .01; z += tile) ibox(x, -.02, z, Math.min(W / 2, x + tile), 0, Math.min(D / 2, z + tile), (Math.round(x / tile) + Math.round(z / tile)) % 2 ? fa : fb, 4);
+function room(W, D, H, wall, fa, fb, ceil, tile) { tile = tile || 1;
+  if (INT.dry) { INT.dry.W = W; INT.dry.D = D; throw 'DRY'; }
+  const F2 = INT.fit; if (F2) { W = Math.max(W, Math.min(F2.W, 28)); D = Math.max(D, Math.min(F2.D, 24)); H = Math.max(H, Math.min(3.6, F2.h - .3)); INT.th = F2.ry; INT.ox = F2.fx - Math.sin(F2.ry) * (D / 2 + .26); INT.oz = F2.fz - Math.cos(F2.ry) * (D / 2 + .26); } for (let x = -W / 2; x < W / 2 - .01; x += tile) for (let z = -D / 2; z < D / 2 - .01; z += tile) ibox(x, -.02, z, Math.min(W / 2, x + tile), 0, Math.min(D / 2, z + tile), (Math.round(x / tile) + Math.round(z / tile)) % 2 ? fa : fb, 4);
   ib(0, 0, -D / 2 - .1, W + .4, H, .2, wall, true); ib(-W / 2 - .1, 0, 0, .2, H, D, wall, true); ib(W / 2 + .1, 0, 0, .2, H, D, wall, true);
   ib(-W / 4 - .7, 0, D / 2 + .1, W / 2 - 1.2, H, .2, wall, true); ib(W / 4 + .7, 0, D / 2 + .1, W / 2 - 1.2, H, .2, wall, true); ib(0, 2.4, D / 2 + .1, 2.8, H - 2.4, .2, wall, true); // 문 있는 벽
-  ib(0, 0, D / 2 + .1, 2.8, 2.4, .2, 0x2a3540, true); ib(.9, 1, D / 2 - .02, .05, .3, .06, 0xc9ced3); // 문 (닫힌 유리문)
+  if (!F2) { ib(0, 0, D / 2 + .1, 2.8, 2.4, .2, 0x2a3540, true); ib(.9, 1, D / 2 - .02, .05, .3, .06, 0xc9ced3); } // 문 (밖에서 열고 들어오는 건물은 문틀만)
   for (const [x, z, w, d] of [[0, -D / 2 + .02, W, .04], [-W / 2 + .02, 0, .04, D], [W / 2 - .02, 0, .04, D]]) ib(x, 0, z, w, .12, d, ishade(wall, .6));
   ibox(-W / 2, H, -D / 2, W / 2, H + .05, D / 2, ceil || 0xf2f2ee, 8); for (let x = -W / 2 + 2; x < W / 2 - 1; x += 3) for (let z = -D / 2 + 2; z < D / 2 - 1; z += 3) ibox(x - .5, H - .03, z - .5, x + .5, H, z + .5, 0xffffff, 8);
-  INT.exit = [INT.ox, INT.oz + D / 2 - .4]; INT.spawn = [INT.ox, INT.oz + D / 2 - 1.6, Math.PI]; }
+  INT.exit = IW(0, D / 2 - .4); INT.spawn = [...IW(0, D / 2 - 1.6), Math.PI + (INT.th || 0)]; INT.W = W; INT.D = D; }
 // 가구
 const F = {
   table(x, z, c, rot) { ib(x, .7, z, rot ? .8 : 1.2, .05, rot ? 1.2 : .8, c || 0x8a6a4a, true); ib(x, 0, z, .08, .7, .08, 0x333333); },
@@ -74,8 +85,8 @@ const F = {
   tv(x, z, ry) { ib(x, 0, z, 1.6, .5, .45, 0x3a2a1a, true); ib(x, .5, z, 1.4, .8, .06, 0x111111); },
 };
 // 실내 사람 (손님 · 직원)
-function iperson(x, z, yaw, mode, spec) { const c = makeChar(spec || pedSpec()); Object.assign(c, { x: INT.ox + x, z: INT.oz + z, yaw, ped: true, st: 'spot', spot: { yaw }, spotMode: mode, fidget: mode !== 'sit', inInt: true, money: rint(1, 20) * 1000 }); c.an.mode = mode; placeChar(c); PEDS.push(c); INT.chars.push(c); return c; }
-function iact(x, z, text, fn) { INT.acts.push({ x: INT.ox + x, z: INT.oz + z, text, fn }); }
+function iperson(x, z, yaw, mode, spec) { const c = makeChar(spec || pedSpec()); const [wx, wz] = IW(x, z); yaw += INT.th || 0; Object.assign(c, { x: wx, z: wz, yaw, ped: true, st: 'spot', spot: { yaw }, spotMode: mode, fidget: mode !== 'sit', inInt: true, money: rint(1, 20) * 1000 }); c.an.mode = mode; placeChar(c); PEDS.push(c); INT.chars.push(c); return c; }
+function iact(x, z, text, fn) { const [wx, wz] = IW(x, z); INT.acts.push({ x: wx, z: wz, text, fn }); }
 const buy = (cost, hp, msg) => () => { if (UI.money < cost) { toastHelp('돈이 부족해요'); sfx('fail'); return; } addMoney(-cost); PLAYER.hp = Math.min(100, PLAYER.hp + hp); sfx('cash'); toastHelp(msg + ` (-${fmtWon(cost)})`, 3); };
 const STAFF = { cast: 1, topStyle: 'tee', top: 0x2e7d32, pants: 0x222222, hairStyle: 'short', hair: 0x1a1512, skin: 0xd9ab84 };
 
@@ -165,7 +176,7 @@ const INTERIORS = {
     ib(0, 0, 0, 4, .5, 4, 0x9fc5e8, true); ib(0, .5, 0, 3, 2.5, .2, 0x3f8a3a); iplane(n || '롯데월드몰', 0, 5.5, -11.88, 8, 1.2, 0, '#1a1a1a', '#e9e9e9'); for (let i = 0; i < 8; i++) iperson(rnd(-12, 12), rnd(-6, 6), rnd(0, 6.28), pick(['idle', 'talk', 'phone'])); F.counter(-8, 6, 3, 0xffffff); iact(-8, 6.8, '<b>타기(F)</b> 푸드코트 식사 ₩9,000 (체력 가득)', buy(9000, 100, '배부르다!')); },
 };
 /* ---------- 들어가기 · 나오기 ---------- */
-function enterBuilding(door) { const P = PLAYER; if (INT.active || INT.cool > 0) return; INT.cool = 1; INT.door = door; GAME.state = 'dying';
+function enterBuilding(door) { const P = PLAYER; if (INT.active || INT.cool > 0) return; teardownInPlace(); INT.cool = 1; INT.door = door; GAME.state = 'dying';
   fade(true); sfx('door'); setTimeout(() => { buildInterior(door); P.x = INT.spawn[0]; P.z = INT.spawn[1]; P.yaw = INT.spawn[2]; P.vx = P.vz = 0; CAM.yaw = P.yaw; CAM.pitch = .35; placeChar(P); INT.active = true; GAME.state = 'play'; fade(false);
     $('area').innerHTML = (door.name || ({ home: '빌라', apt: '아파트 로비', office: '빌딩' })[door.type] || '실내') + '<small>들어왔어요 · 노란 화살표로 나가요</small>'; $('area').style.opacity = 1; UI.areaT = 3; }, 450); }
 function buildInterior(door) { IB = DB(); INT.grp = new T.Group(); INT.boxes = []; INT.chars = []; INT.acts = []; const f = INTERIORS[door.type] || INTERIORS.office; f(door.name);
@@ -174,9 +185,58 @@ function exitBuilding() { const P = PLAYER, d = INT.door; INT.cool = 1.2; GAME.s
     for (const b of INT.boxes) colRemove(b); for (const c of INT.chars) { removeChar(c); } INT.boxes = []; INT.chars = []; INT.acts = []; INT.active = false;
     P.x = d.x + Math.sin(d.ry) * 1.4; P.z = d.z + Math.cos(d.ry) * 1.4; P.yaw = d.ry; CAM.yaw = d.ry; placeChar(P); GAME.state = 'play'; fade(false); }, 450); }
 function colRemove(o) { const c = COL.cell; for (let i = Math.floor(o.x0 / c); i <= Math.floor(o.x1 / c); i++) for (let j = Math.floor(o.z0 / c); j <= Math.floor(o.z1 / c); j++) { const a = COL.grid.get(i * 4096 + j); if (a) { const k = a.indexOf(o); if (k >= 0) a.splice(k, 1); } } const k = MAP.boxes.indexOf(o); if (k >= 0) MAP.boxes.splice(k, 1); }
+
+/* ---------- 문을 열고 걸어 들어가는 건물 (순간이동 없음) ----------
+   - 가까운 문은 진짜 문짝(양쪽 여닫이)으로 바뀌고, 다가가면 안쪽으로 열려요
+   - 문이 열리기 시작하면 그 건물 안(건물 크기 그대로)에 실내를 지어요
+   - 건물 벽은 문 자리만 '구멍'(스텐실)으로 뚫려 보여서 밖에서도 안이 보여요
+   - 걸어서 나오면 끝, 멀어지면 실내를 치워요 */
+const REMOTE = { garage: 1, gangoffice: 1, mall: 1 };
+const HOLE_MAT = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: T.AlwaysStencilFunc, stencilZPass: T.ReplaceStencilOp });
+function doorFit(d) { if (d.fx == null) return null; const nx = Math.sin(d.ry), nz = Math.cos(d.ry); const px = d.fx - nx * 1.2, pz = d.fz - nz * 1.2;
+  const o = colNear(px, pz, 1).find(o => !o.circ && o.h > 4 && px > o.x0 && px < o.x1 && pz > o.z0 && pz < o.z1 && !['int', 'int2', 'median'].includes(o.tag)); if (!o) return null;
+  let D, half; if (Math.abs(nz) > .5) { D = nz > 0 ? d.fz - o.z0 : o.z1 - d.fz; half = Math.min(d.fx - o.x0, o.x1 - d.fx); } else { D = nx > 0 ? d.fx - o.x0 : o.x1 - d.fx; half = Math.min(d.fz - o.z0, o.z1 - d.fz); }
+  return { o, fx: d.fx, fz: d.fz, ry: d.ry, W: half * 2 - .6, D: D - .6, h: o.h }; }
+function buildInPlace(d) { const fit = doorFit(d); const f = INTERIORS[d.type] || INTERIORS.office; if (!fit) { d.remote = true; return false; }
+  INT.dry = {}; try { f(d.name); } catch (e) { if (e !== 'DRY') { INT.dry = null; d.remote = true; return false; } } const need = INT.dry; INT.dry = null;
+  if (!need.W || need.W > fit.W || need.D > fit.D) { d.remote = true; return false; }
+  IB = DB(); INT.grp = new T.Group(); INT.boxes = []; INT.chars = []; INT.acts = []; INT.fit = fit; try { f(d.name); } finally { INT.fit = null; }
+  INT.grp.add(new T.Mesh(dbGeo(IB), new T.MeshBasicMaterial({ vertexColors: true }))); scene.add(INT.grp);
+  // 건물 충돌 상자를 방 모양만큼 비우기
+  const o = fit.o; o.off = true; const [r0, s0, r1, s1] = IWbox(-INT.W / 2 - .25, -INT.D / 2 - .25, INT.W / 2 + .25, INT.D / 2 + .25); INT.strips = [];
+  for (const [a, b, c, e] of [[o.x0, o.z0, r0, o.z1], [r1, o.z0, o.x1, o.z1], [r0, o.z0, r1, s0], [r0, s1, r1, o.z1]]) if (c - a > .05 && e - b > .05) INT.strips.push(addBox(a, b, c, e, o.h, 'int2'));
+  const hole = new T.Mesh(new T.PlaneGeometry(1.9, 2.35), HOLE_MAT); hole.position.set(d.fx + Math.sin(d.ry) * .02, 1.18, d.fz + Math.cos(d.ry) * .02); hole.rotation.y = d.ry; hole.renderOrder = -5; scene.add(hole);
+  INT.inplace = { door: d, o, hole }; return true; }
+function teardownInPlace() { const IP = INT.inplace; if (!IP) return; scene.remove(INT.grp); INT.grp.traverse(o => { if (o.geometry && o.isMesh) o.geometry.dispose(); }); for (const b of INT.boxes) colRemove(b); for (const b of INT.strips || []) colRemove(b);
+  for (const c of INT.chars) { const i = PEDS.indexOf(c); if (i >= 0) PEDS.splice(i, 1); removeChar(c); } INT.boxes = []; INT.strips = []; INT.chars = []; INT.acts = []; IP.o.off = false; scene.remove(IP.hole); INT.inplace = null; INT.active = false; INT.th = 0; INT.ox = 7000; INT.oz = 7000; }
+// 여닫이 문짝 (가까운 문 몇 개만 진짜 문)
+const DOORM = new Map();
+function doorLeaf(d) { const g = new T.Group(); g.position.set(d.fx, 0, d.fz); g.rotation.y = d.ry; const leaves = [];
+  const frameC = d.villa ? 0x5a3a22 : 0x2b3138, glassM = new T.MeshPhongMaterial({ color: d.villa ? 0x6b4a2f : 0x355060, transparent: !d.villa, opacity: d.villa ? 1 : .55, shininess: 90, specular: 0x666666 });
+  for (const sd of [-1, 1]) { const piv = new T.Group(); piv.position.set(sd * .95, 0, .1); const P = [];
+    const bx = (w, h, dd, x, y, z, c) => { const b = new T.BoxGeometry(w, h, dd); b.translate(x, y, z); P.push(tint(b, c)); };
+    bx(.07, 2.33, .06, -sd * .035, 1.17, 0, frameC); bx(.07, 2.33, .06, -sd * .915, 1.17, 0, frameC); bx(.95, .08, .06, -sd * .475, .04, 0, frameC); bx(.95, .08, .06, -sd * .475, 2.3, 0, frameC); bx(.95, .14, .065, -sd * .475, 1.0, 0, frameC);
+    bx(.03, .4, .05, -sd * .82, 1.15, .06, 0xc9ced3); bx(.03, .4, .05, -sd * .82, 1.15, -.06, 0xc9ced3);
+    const fm = new T.Mesh(mergeGeos(P.map(q => q.index ? q.toNonIndexed() : q)), new T.MeshLambertMaterial({ vertexColors: true })); piv.add(fm);
+    const gl = new T.Mesh(new T.PlaneGeometry(.8, 2.1), glassM); gl.position.set(-sd * .475, 1.18, 0); piv.add(gl); const gl2 = gl.clone(); gl2.rotation.y = Math.PI; piv.add(gl2); g.add(piv); leaves.push([piv, sd]); }
+  scene.add(g); return { g, leaves, open: 0 }; }
+function setInst(d, show) { const im = INT.doorInst; if (!im || d.inst == null) return; const M4 = new T.Matrix4(); if (show) { M4.makeRotationY(d.ry); M4.setPosition(d.fx, 0, d.fz); } else M4.makeScale(0, 0, 0); im.setMatrixAt(d.inst, M4); im.instanceMatrix.needsUpdate = true; }
+function updateDoorsLive(P, dt) {
+  // 가까운 문 3개만 진짜 문짝
+  const near = DOORS.filter(d => d.fx != null && Math.abs(d.x - P.x) < 14 && Math.abs(d.z - P.z) < 14).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 3);
+  for (const [d, m] of DOORM) if (!near.includes(d) && !(INT.inplace && INT.inplace.door === d)) { scene.remove(m.g); DOORM.delete(d); setInst(d, true); }
+  for (const d of near) if (!DOORM.has(d)) { DOORM.set(d, doorLeaf(d)); setInst(d, false); }
+  for (const [d, m] of DOORM) { const nx = Math.sin(d.ry), nz = Math.cos(d.ry); const dx = P.x - d.fx, dz = P.z - d.fz; const front = dx * nx + dz * nz, side = Math.abs(dx * nz - dz * nx);
+    const want = !P.inCar && side < 1.6 && front > -3.5 && front < 2.4 ? 1 : 0; m.open += (want - m.open) * Math.min(1, dt * (want ? 5 : 3)); if (want && m.open > .05 && !m.snd) { m.snd = 1; sfx('door', d.fx, d.fz, .5); } if (!want && m.open < .05) m.snd = 0;
+    for (const [piv, sd] of m.leaves) piv.rotation.y = sd * 1.45 * (m.open * m.open * (3 - 2 * m.open));
+    if (m.open > .03 && !d.remote && !REMOTE[d.type] && (!INT.inplace || INT.inplace.door !== d) && !INT.active) { teardownInPlace(); buildInPlace(d); } }
+  // 실내: 안에 있는지 · 멀어지면 치우기
+  const IP = INT.inplace; if (IP) { const th = INT.th, c = Math.cos(th), s = Math.sin(th); const lx = (P.x - INT.ox) * c - (P.z - INT.oz) * s, lz = (P.x - INT.ox) * s + (P.z - INT.oz) * c;
+    const inside = Math.abs(lx) < INT.W / 2 + .1 && lz > -INT.D / 2 - .1 && lz < INT.D / 2 + .15; if (inside !== INT.active) { INT.active = inside; if (inside) { $('area').innerHTML = (IP.door.name || ({ home: '빌라', apt: '아파트 로비', office: '빌딩' })[IP.door.type] || '실내') + '<small>들어왔어요</small>'; $('area').style.opacity = 1; UI.areaT = 3; } }
+    if (!inside && Math.hypot(P.x - IP.door.fx, P.z - IP.door.fz) > 16) teardownInPlace(); } }
 // 매 프레임: 문 들어가기 · 실내 상호작용 · 나가기
-function updateInterior(P, dt) { INT.cool -= dt; updateDoorMarks(P, GAME.t); if (P.inCar || P.dead || GAME.cut || P.seq || GAME.state !== 'play') return;
-  if (INT.active) { const e = INT.exit; if (Math.hypot(P.x - e[0], P.z - e[1]) < .8 && INT.cool <= 0) { exitBuilding(); return; }
+function updateInterior(P, dt) { INT.cool -= dt; updateDoorMarks(P, GAME.t); if (GAME.state === 'play' && !(INT.active && !INT.inplace)) updateDoorsLive(P, dt); if (P.inCar || P.dead || GAME.cut || P.seq || GAME.state !== 'play') return;
+  if (INT.active) { const e = INT.exit; if (!INT.inplace && Math.hypot(P.x - e[0], P.z - e[1]) < .8 && INT.cool <= 0) { exitBuilding(); return; }
     let near = null; for (const a of INT.acts) if (Math.hypot(P.x - a.x, P.z - a.z) < 1.3) near = a; if (near) { if (UI.actShown !== near) { UI.actShown = near; toastHelp(near.text, 2.5); } if (pressed('car')) near.fn(); } else UI.actShown = null; return; }
   if (INT.cool > 0 || (STORY.active && STORY.st && STORY.st.t !== 'goto' && !(STORY.st.t === 'until' && STORY.st.doors))) return; const sp = Math.hypot(P.vx || 0, P.vz || 0); if (sp < .5) return;
-  for (const d of DOORS) { if (Math.abs(d.x - P.x) > 1.2 || Math.abs(d.z - P.z) > 1.2) continue; if (Math.hypot(d.x - P.x, d.z - P.z) > .85) continue; const into = -(P.vx * Math.sin(d.ry) + P.vz * Math.cos(d.ry)) / sp; if (into > .55) { enterBuilding(d); return; } } }
+  for (const d of DOORS) { if (!(d.remote || REMOTE[d.type] || d.fx == null)) continue; if (Math.abs(d.x - P.x) > 1.2 || Math.abs(d.z - P.z) > 1.2) continue; if (Math.hypot(d.x - P.x, d.z - P.z) > .85) continue; const into = -(P.vx * Math.sin(d.ry) + P.vz * Math.cos(d.ry)) / sp; if (into > .55) { enterBuilding(d); return; } } }

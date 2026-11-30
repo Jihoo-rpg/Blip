@@ -223,7 +223,7 @@ function carCircles(c) { const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), h = M
 function driveCar(c, dt, inp) {
   const S = c.S; if (c.wreck) { inp = { thr: 0, brk: 1, steer: 0, hb: 1 }; }
   if (c.sink > 0) { c.sink += dt; c.y = Math.max(-3.4, -c.sink * 1.2); c.v *= .9; c.vs *= .9; c.x += Math.sin(c.yaw) * c.v * dt; c.z += Math.cos(c.yaw) * c.v * dt; placeCar(c); return; }
-  const canRev = c.drv === PLAYER || inp.rev; const fwd = inp.thr - (c.v > .5 ? 0 : canRev ? inp.brk : 0); if (!canRev && inp.brk && !inp.thr && Math.abs(c.v) < .6) c.v = 0; // AI는 브레이크로 후진하지 않음 const max = S.max * (c.hp < S.hp * .3 ? .7 : 1);
+  const canRev = c.drv === PLAYER || inp.rev; const fwd = inp.thr - (c.v > .5 ? 0 : canRev ? inp.brk : 0); if (!canRev && inp.brk && !inp.thr && Math.abs(c.v) < .6) c.v = 0; /* AI는 브레이크로 후진하지 않음 */ const max = S.max * (c.hp < S.hp * .3 ? .7 : 1);
   if (inp.brk && c.v > .5) c.v -= 26 * dt; else if (fwd > 0) c.v += S.acc * fwd * (1 - Math.max(0, c.v) / max) * dt * 1.6; else if (fwd < 0) c.v = Math.max(-11, c.v + S.acc * fwd * dt); else c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), (2 + Math.abs(c.v) * .05) * dt);
   if (inp.hb) c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 9 * dt);
   // 조향: 빠를수록 덜 꺾이고, 핸드브레이크면 미끄러져요
