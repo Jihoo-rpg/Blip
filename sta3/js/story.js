@@ -217,7 +217,7 @@ function propCig() { const P = []; const a = new T.CylinderGeometry(.005, .005, 
 const _cv = new T.Vector3();
 function cigSmoke(dt) { for (const c of [PLAYER, who('bae')]) { if (!c) continue; let has = false; c.B.haR.children.forEach(o => { if (o.userData.cig) has = true; }); if (!has) continue; c.puffT = (c.puffT || 0) - dt; if (c.puffT <= 0) { c.puffT = .35; c.B.haR.getWorldPosition(_cv); FX.smoke(_cv.x, _cv.y + .05, _cv.z, .18); } } }
 function beatTick(dt) { const P = PLAYER, b = who('bae'); STORY.beat -= dt; if (STORY.beat > 0) return; STORY.beat = rnd(.5, .75); P.forceMode = 'punch'; P.an.t = 0; P.an.side = ((P.an.side || 0) + 1) % 2; P.an.kick = false;
-  setTimeout(() => { if (!b || b.act === 'sitdead') return; b.act = 'sithit'; b.an.t = 0; b.an.side = P.an.side; sfx('punch', b.x, b.z, 1); shake(.12); FX.blood && Math.random() < .3 && FX.blood(b.x, 1.3, b.z); }, 110); }
+  setTimeout(() => { if (!b || b.act === 'sitdead') return; b.act = 'sithit'; b.an.t = 0; b.an.side = P.an.side; sfx('punch', b.x, b.z, 1); shake(.12); }, 110); }
 /* ===================== 프롤로그 + 미션 8개 ===================== */
 const MISSIONS = [
   { // 프롤로그
