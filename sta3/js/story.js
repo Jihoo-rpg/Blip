@@ -228,7 +228,7 @@ function bloodDecal(x, z, r, a) { const m = new T.Mesh(DECAL_GEO, new T.MeshBasi
 function faceBlood(c, lvl) { if (!c.fb) { c.fb = []; const mk = (w, h, x, y, z, col, op) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false })); m.position.set(x, y, z); m.visible = false; c.B.head.add(m); c.fb.push(m); return m; };
     mk(.018, .07, .008, .07, .125, 0x6a0404, .9); mk(.05, .02, 0, .045, .118, 0x5a0303, .85); mk(.035, .015, .042, .165, .116, 0x7a0707, .9); mk(.045, .035, -.05, .1, .108, 0x4a2a4a, .55); mk(.02, .08, -.01, .03, .12, 0x6a0404, .85); mk(.06, .04, .05, .09, .105, 0x3a1a30, .6); }
   c.fb.forEach((m, i) => m.visible = i < lvl * 2); }
-function beatHit(t, kick) { const P = PLAYER; STORY.hits++; const dx = t.x - P.x, dz = t.z - P.z, d = Math.hypot(dx, dz) || 1; t.act = 'sithit'; t.an.t = 0; t.an.side = STORY.hits % 2;
+function beatHit(t, kick) { const P = PLAYER; if (GAME.t - (STORY.lastHit || -9) < .22) return; STORY.lastHit = GAME.t; STORY.hits++; const dx = t.x - P.x, dz = t.z - P.z, d = Math.hypot(dx, dz) || 1; t.act = 'sithit'; t.an.t = 0; t.an.side = STORY.hits % 2;
   t.B.head.getWorldPosition(_cv); FX.bloodSpray(_cv.x, _cv.y + .1, _cv.z, dx / d, dz / d, kick ? 20 : 13); sfx('punch', t.x, t.z, 1); sfx('grunt', t.x, t.z, .7, 1.25); shake(kick ? .3 : .16);
   for (let i = 0; i < 2 + (kick ? 2 : 0); i++) bloodDecal(t.x + dx / d * rnd(.3, 1.4) + rnd(-.3, .3), t.z + dz / d * rnd(.3, 1.4) + rnd(-.3, .3), rnd(.04, .12));
   faceBlood(t, Math.min(3, 1 + (STORY.hits / 3 | 0))); if (STORY.hits % 3 === 0) setTimeout(() => vomitBlood(t), 450);
@@ -330,7 +330,7 @@ const MISSIONS = [
       { t: 'cut', setup() { const P = PLAYER, v = STORY.kvan; STORY.useF = false; P.slow = 0; P.forceMode = 'hold'; STORY.mk.visible = false;
           const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw), R = [v.x - fx * (v.S.len / 2 + .75), v.z - fz * (v.S.len / 2 + .75)]; STORY.kidR = R;
           P.x = R[0] - fx * .62; P.z = R[1] - fz * .62; P.yaw = v.yaw + Math.PI; const b = who('bae'); b.x = R[0]; b.z = R[1]; b.yaw = P.yaw; placeChar(b); placeChar(P);
-          STORY.kidCam = [R[0] + rx * 4.2 - fx * 2.4, 1.75, R[1] + rz * 4.2 - fz * 2.4, R[0] + fx * .6, 1.1, R[1] + fz * .6]; v.rearOpen = 1; sfx('door', v.x, v.z, .9); },
+          let sd = 1; for (const s2 of [1, -1]) { const cx = R[0] + rx * 4.2 * s2 - fx * 2.6, cz = R[1] + rz * 4.2 * s2 - fz * 2.6; if (!rayBlocked(R[0], R[1], cx, cz, 1.7)) { sd = s2; break; } } STORY.kidCam = [R[0] + rx * 4.2 * sd - fx * 2.6, 1.75, R[1] + rz * 4.2 * sd - fz * 2.6, R[0] + fx * .6, 1.1, R[1] + fz * .6]; v.rearOpen = 1; sfx('door', v.x, v.z, .9); },
         lines: [
           { t: 1.2, cam: () => STORY.kidCam, snap: true, upd(dt) { vanDoorTick(STORY.kvan, dt); const b = who('bae'); b.an.sp = 0; b.an.mode = 'held'; animChar(b, dt); placeChar(b); } },
           { t: 1.3, fn() { const b = who('bae'), v = STORY.kvan; b.x = v.x - Math.sin(v.yaw) * (v.S.len / 2 - 1.1); b.z = v.z - Math.cos(v.yaw) * (v.S.len / 2 - 1.1); b.y = .62; b.an.mode = 'cower'; animChar(b, 0); b.g.rotation.x = -1.45; placeChar(b); b.g.rotation.x = -1.45; sfx('punch', b.x, b.z, .9); shake(.25); PLAYER.forceMode = null; }, upd(dt) { vanDoorTick(STORY.kvan, dt); } },
