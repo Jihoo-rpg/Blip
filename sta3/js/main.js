@@ -6,7 +6,7 @@ const HERO_SPEC = {
   doyun: { cast: 1, face: { w: .98, jaw: 1.2, chin: 1.35, nose: 1.15, noseLen: 1.1, eyeS: .92, eyeH: .78, brow: 1.4, browT: 1.25, browA: .5, cheek: 1, hollow: .5, ear: 1.05 }, shW: 1.08, topStyle: 'tank', top: 0xf4f4f0, tattoo: 'sleeve', chain: true, pants: 0x1c1c1f, jeans: false, hairStyle: 'buzz', hair: 0x111111, skin: 0xc99872, beard: 'goatee', muscle: .9, h: 1.04, shoes: 0xeeeeee, sneaker: true, sneakerC: '#111111' },
   yujin: { cast: 1, female: true, face: { w: .93, jaw: .86, chin: .8, nose: .95, noseW: .9, eyeS: 1.05, eyeH: 1.05, eyeTilt: .1, dbl: false, lid: 1.4, browArch: .7, browA: .3, cheek: .5, lipW: .95, lipT: 1.1, mole: -1 }, lip: '#9e3b4a', hipW: 1.05, topStyle: 'jacket', leather: true, top: 0x8d1f1f, inner: 0x222222, pants: 0x1f1f22, hairStyle: 'pony', hair: 0x2b211c, skin: 0xe8c3a0, shoes: 0x1c1c1c },
 };
-const HERO_NAME = { doyun: '한도윤', yujin: '차유진' };
+const HERO_NAME = { doyun: '최영철', yujin: '차유진' };
 const HEROES = {}; let HERO = 'doyun';
 const CAM = { yaw: Math.PI, pitch: .22, dist: 4.3, manualT: 0, x: 0, y: 5, z: 0, fov: 62, lock: null, shake: 0 };
 const UI = { money: 0, shownMoney: 0, areaName: '', areaT: 0, vehT: 0, radioT: 0, helpT: 0, subT: 0, hudT: 0, route: null, routeT: 0, waypoint: null };
@@ -376,8 +376,8 @@ function frame(now) {
 }
 function cycleWep(d) { const P = PLAYER; if (P.weps.length < 2) return; const i = P.weps.indexOf(P.wep); const n = P.weps[(i + d + P.weps.length) % P.weps.length]; holdWeapon(P, n); sfx('click'); $('wepIcon').textContent = WEP[n].icon; toastHelp(WEP[n].n, 1.2); }
 
-const CONTROLS = MOBILE ? '왼쪽 조이스틱 이동 · 오른쪽 화면 드래그 시점 · <b>공격</b> 주먹/총 · <b>조준</b> 자동 조준 켜고 끄기 · <b>타기</b> 차 타기/뺏기 · 차에서 조이스틱 위아래 가속/브레이크, <b>점프</b>=핸드브레이크 · <b>경적</b> 짧게 = 라디오 채널 · <b>교대</b> 도윤↔유진'
-  : '<kbd>WASD</kbd> 이동 · <kbd>마우스</kbd> 시점 · <kbd>좌클릭</kbd> 주먹/총 · <kbd>우클릭</kbd> 조준 · <kbd>Shift</kbd> 전력질주 · <kbd>Space</kbd> 점프/핸드브레이크 · <kbd>F</kbd> 차 타기/뺏기 · <kbd>Q</kbd><kbd>E</kbd>/휠 무기 · <kbd>G</kbd> 재장전 · <kbd>H</kbd> 경적 · <kbd>R</kbd> 라디오 · <kbd>Tab</kbd> 도윤↔유진 교대 · <kbd>M</kbd> 지도 · <kbd>Esc</kbd> 일시정지 · <kbd>X</kbd> 컷신 건너뛰기';
+const CONTROLS = MOBILE ? '왼쪽 조이스틱 이동 · 오른쪽 화면 드래그 시점 · <b>공격</b> 주먹/총 · <b>조준</b> 자동 조준 켜고 끄기 · <b>타기</b> 차 타기/뺏기 · 차에서 조이스틱 위아래 가속/브레이크, <b>점프</b>=핸드브레이크 · <b>경적</b> 짧게 = 라디오 채널 · <b>교대</b> 영철↔유진'
+  : '<kbd>WASD</kbd> 이동 · <kbd>마우스</kbd> 시점 · <kbd>좌클릭</kbd> 주먹/총 · <kbd>우클릭</kbd> 조준 · <kbd>Shift</kbd> 전력질주 · <kbd>Space</kbd> 점프/핸드브레이크 · <kbd>F</kbd> 차 타기/뺏기 · <kbd>Q</kbd><kbd>E</kbd>/휠 무기 · <kbd>G</kbd> 재장전 · <kbd>H</kbd> 경적 · <kbd>R</kbd> 라디오 · <kbd>Tab</kbd> 영철↔유진 교대 · <kbd>M</kbd> 지도 · <kbd>Esc</kbd> 일시정지 · <kbd>X</kbd> 컷신 건너뛰기';
 
 /* ---------- 시작 ---------- */
 function startPlay() { $('title').classList.remove('on'); $('hud').classList.remove('hide'); GAME.state = 'play'; try { Audio2.unlock(); } catch (e) { } }

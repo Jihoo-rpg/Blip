@@ -1,7 +1,7 @@
 'use strict';
 /* ===================== STA 3 · 이야기 =====================
    "그 바닥에서 나오려면, 한 번 더 들어가야 한다."
-   전직 도주 차량 운전수 한도윤, 전직 조직 회계 담당 차유진. 둘은 출소 후 아들 한서우(9)의 양육권을 되찾으려 한다.
+   전직 도주 차량 운전수 최영철, 전직 조직 회계 담당 차유진. 둘은 출소 후 아들 한서우(9)의 양육권을 되찾으려 한다.
    서우의 후견인은 유진의 삼촌, 서울시장 후보 차정만 의원. 그는 석촌파 두목이자 석촌건설 대표 마상철과 손잡고
    잠실 주공5단지 재건축(신잠실 MICE)을 밀어붙이고 있다. 양육권 심리까지 30일. */
 const CAST = {
@@ -18,7 +18,7 @@ const CAST = {
   gyo: { cast: 1, face: { w: 1.04, jaw: 1.15, chin: 1.2, nose: 1.2, eyeS: .85, eyeH: .72, brow: 1.3, browA: .3, cheek: 1.1 }, topStyle: 'jacket', top: 0x2a3550, inner: 0xb9c4d6, pants: 0x2a3550, slacks: true, hairStyle: 'buzz', hair: 0x1a1512, hat: 'cap', hatC: 0x1f2840, skin: 0xc99872, fat: .4 },
   jin: { cast: 1, face: { w: .94, d: 1.02, jaw: 1.08, chin: 1.15, nose: 1.15, noseLen: 1.1, eyeS: .9, eyeH: .7, brow: 1.1, browA: .5, hollow: 1.1, cheek: .9, lipW: .95, lipT: .8, eyeTilt: .15 }, topStyle: 'suit', top: 0x14151a, pants: 0x14151a, slacks: true, inner: 0x111111, tie: 0x111111, hairStyle: 'side', hair: 0x0d0c0b, glasses: 0x1a1a1a, sun: true, skin: 0xd6a67e, h: 1.03 },
 };
-const NAMES = { doyun: '한도윤', yujin: '차유진', seou: '한서우', cha: '차정만', ma: '마상철', oh: '오경수', min: '민지혜', baek: '백승호', park: '박영감', kim: '김 사장', guard: '경호원', gyo: '교도관', jin: '진 실장', bae: '배동식', goon: '조직원', judge: '판사', anchor: '앵커' };
+const NAMES = { doyun: '최영철', yujin: '차유진', seou: '한서우', cha: '차정만', ma: '마상철', oh: '오경수', min: '민지혜', baek: '백승호', park: '박영감', kim: '김 사장', guard: '경호원', gyo: '교도관', jin: '진 실장', bae: '배동식', goon: '조직원', judge: '판사', anchor: '앵커' };
 const NCOL = { jin: '#c9c9c9', gyo: '#9fb3d6', doyun: '#7fd1ff', yujin: '#ff8f8f', seou: '#ffe066', ma: '#ff9d3b', oh: '#c7a76b', cha: '#9ab8ff' };
 
 /* ---------- 등장인물 ---------- */
@@ -251,7 +251,7 @@ const MISSIONS = [
         { cam: [7, 4.2, 150, 15, 2.2, 230], t: 3.6, snap: true, big: '5년 후', small: '법무부 호송버스 · 송파대로, 잠실' },
         { t: 2.5, upd() { const b = STORY.jbus; GAME.cut.cam = { pos: [b.x + 5.5, 2.4, b.z - 10], look: [b.x, 1.9, b.z], fov: 48 }; }, until: () => STORY.jbus.arrived },
         { t: 1.8, upd: null, cam: [24.5, 1.8, 116.5, 19.5, 1.5, 124], snap: true, fn() { const P = PLAYER, b = STORY.jbus; b.kin = null; b.v = 0; b.x = 18.2; b.z = 127; b.yaw = Math.PI; placeCar(b); respawnAt([21.3, 122.6], Math.PI * .7); P.g.visible = true; P.noHit = false; pulseDoor(b, -1, 1.6); const g = actor('gyo', 20.1, 123.4, Math.PI * .6); STORY.env = propEnv(); holdIn(g, 'L', STORY.env); faceEach('gyo', 'doyun'); } },
-        ['gyo', '한도윤. 다 왔다. 여기가 잠실이다.', [25.2, 1.75, 121.2, 20.6, 1.45, 123.2]],
+        ['gyo', '최영철. 다 왔다. 여기가 잠실이다.', [25.2, 1.75, 121.2, 20.6, 1.45, 123.2]],
         ['doyun', '...5년 만이네요. 공기부터 다르네.'],
         ['gyo', '영치금 다 썼다며. 출소 지원금이다. 15만 원.', null, () => { const g = who('gyo'); g.act = 'give'; g.an.t = 0; }],
         { t: 1.2, fn() { const P = PLAYER, g = who('gyo'); holdIn(P, 'R', STORY.env, [0, -.02, .03]); P.forceMode = 'receive'; P.an.t = 0; g.act = 'idle'; addMoney(150000); sfx('cash'); }, cam: () => closeup('doyun', 1.5, -.5, -.25) },
@@ -259,7 +259,7 @@ const MISSIONS = [
         ['gyo', '버스비 하고, 국밥 한 그릇 먹고. 다시는 보지 말자.'],
         { t: 3.2, cam: [24.5, 2.1, 133, 17, 2.2, 108], fn() { const g = who('gyo'), b = STORY.jbus; g.g.visible = false; g.x = b.x; g.z = b.z; pulseDoor(b, -1, .8); b.arrived = false; b.kin = busKin([b.x, b.z], [15, -400], 14); face('doyun', b); } },
         ['doyun', '...5년. 서우가 벌써 아홉 살이겠네.', () => closeup('doyun', 1.6, .5)],
-        ['@모르는 번호', '한도윤 씨? 롯데월드몰 지하주차장 B2로 오세요. 회장님 심부름입니다.', null, () => { PLAYER.forceMode = 'phone'; sfx('phone'); }],
+        ['@모르는 번호', '최영철 씨? 롯데월드몰 지하주차장 B2로 오세요. 회장님 심부름입니다.', null, () => { PLAYER.forceMode = 'phone'; sfx('phone'); }],
         ['doyun', '회장님...? 구 회장님이?'],
       ], end() { PLAYER.g.visible = true; PLAYER.noHit = false; const g = who('gyo'); if (g) g.g.visible = false; dropProp(STORY.env); const b = STORY.jbus; if (b.z > 100 && (!b.kin || b.arrived)) { b.arrived = false; b.kin = busKin([b.x, b.z], [15, -400], 14); } } },
       { t: 'until', doors: 1, x: 27.1, z: 112, r: 1.6, text: '길 건너 <b>롯데월드몰 지하주차장</b>으로 들어가세요 (노란 화살표)', fn: () => INT.active && INT.door && INT.door.type === 'garage' },
@@ -269,7 +269,7 @@ const MISSIONS = [
           { t: 1.6, cam: () => IC(1.2, 1.75, 11.6, -.5, 1.5, 6), snap: true },
           { t: 2.6, fn() { const j = who('jin'); j.goto = [INT.ox - 1.3, INT.oz + 7.2, 1.25]; j.faceAfter = Math.atan2(PLAYER.x - (INT.ox - 1.3), PLAYER.z - (INT.oz + 7.2)); }, cam: () => IC(-5.6, 1.5, 9.6, -2.6, 1.4, 4.5) },
           { t: .3, until: () => who('jin').arrived },
-          ['jin', '한도윤 씨. 버스가 좀 늦었네요.', () => two('jin', 'doyun', 1)],
+          ['jin', '최영철 씨. 버스가 좀 늦었네요.', () => two('jin', 'doyun', 1)],
           ['doyun', '...누구시죠?', () => closeup('doyun', 1.5, -.4)],
           { t: 2.3, fn() { const j = who('jin'); j.act = 'glassesoff'; j.an.t = 0; faceEach('jin', 'doyun'); }, cam: () => closeup('jin', 1.25, .3, -.02) },
           ['jin', '진 실장이라고 합니다. 구 회장님 심부름 왔어요.', 'keep'],
@@ -315,7 +315,7 @@ const MISSIONS = [
       { t: 'until', text: '', fn(st) { const P = PLAYER, b = who('bae'); STORY.tgt = [b.x, b.z];
           if (P.inCar) { STORY.useF = false; setObj('<b>[F]</b> 승합차에서 내려 <b>배동식</b> 뒤로 몰래 다가가세요'); return false; }
           const dx = P.x - b.x, dz = P.z - b.z, d = Math.hypot(dx, dz) || 1, front = (dx * Math.sin(b.yaw) + dz * Math.cos(b.yaw)) / d;
-          if (!st.alert && d < 7 && ((front > .25 && d < 4.5) || (P.an.sp > 4.8 && d < 6))) { st.alert = 1; dropProp(STORY.cig2); b.act = 'idle'; STORY.say('bae', '어? 뭐, 뭐야 당신...! 도, 도윤이 형?!'); b.goto = [b.x - dx / d * 45, b.z - dz / d * 45, 4.3]; }
+          if (!st.alert && d < 7 && ((front > .25 && d < 4.5) || (P.an.sp > 4.8 && d < 6))) { st.alert = 1; dropProp(STORY.cig2); b.act = 'idle'; STORY.say('bae', '어? 뭐, 뭐야 당신...! 도, 영철이 형?!'); b.goto = [b.x - dx / d * 45, b.z - dz / d * 45, 4.3]; }
           if (st.alert && b.arrived) { b.arrived = false; b.goto = [b.x + rnd(-40, 40), b.z + rnd(-40, 40), 4.3]; }
           if (d < 1.35 && (front < -.15 || st.alert)) { STORY.useF = true; setObj('<b>[F]</b> 검은 비닐봉투 씌우기'); if (pressed('car')) return true; }
           else { STORY.useF = false; setObj(st.alert ? '들켰다! <b>쫓아가서</b> 붙잡으세요' : '<b>배동식</b> 뒤로 몰래 다가가세요 (뛰면 들켜요)'); }
@@ -349,7 +349,7 @@ const MISSIONS = [
           { cam: () => IC(3.6, 2.3, 3.2, 0, .9, -.4), t: 3, snap: true, big: '진흥상사', small: '진 실장 사무실 · 밤' },
           { t: 2.6, fn() { const P = PLAYER; P.an.t = .2; setTimeout(() => { P.B.haR.getWorldPosition(_cv); FX.fire(_cv.x, _cv.y + .05, _cv.z); sfx('reload', P.x, P.z, .4); }, 700); }, cam: () => closeup('doyun', 1.2, .35) },
           { t: 2, fn() { dropProp(STORY.bagH); sfx('punch', INT.ox, INT.oz, .25); }, cam: () => closeup('bae', 1.3, .3, -.5) },
-          ['bae', '헉... 헉... 도, 도윤이 형...?'],
+          ['bae', '헉... 헉... 도, 영철이 형...?'],
           ['bae', '형, 나, 나는 그때... 경찰이 먼저 물어봐서... 어쩔 수 없이...'],
           ['doyun', '물어봐서? 네가 112에 먼저 전화했잖아. 녹음까지 다 들었어.', () => IC(2.3, 1.6, 2.1, 0, 1.15, -.4)],
           ['doyun', '5년이다, 동식아. 그동안 우리 서우는... 아빠 얼굴도 잊었어.'],
@@ -381,7 +381,7 @@ const MISSIONS = [
     steps: [
       { t: 'cut', lines: [
         { cam: [-80, 4, 668, -92, 3, 700], t: 2.2, snap: true, big: '서울동부지방법원 가정지원', small: '양육권 심리까지 D-30' },
-        ['min', '출소 축하해요, 한도윤 씨. 축하는 여기까지고요.', () => two('min', 'doyun', 1)],
+        ['min', '출소 축하해요, 최영철 씨. 축하는 여기까지고요.', () => two('min', 'doyun', 1)],
         ['min', '양육권 심리까지 30일. 판사가 보는 건 세 가지예요. 직업, 집, 깨끗한 기록.'],
         ['yujin', '서우는 지금 삼촌이 데리고 있어. 차정만 의원. ...서울시장 후보.'],
         ['doyun', '그 양반이 서우 후견인이라고? 애를 선거 포스터에 쓰겠다는 거잖아.'],
@@ -423,7 +423,7 @@ const MISSIONS = [
     setup() { actor('kim', -596, 57, Math.PI); STORY.bike = mcar('scooter', -602.4, 64, 0, { color: 0xd61f2b }); face('doyun', 'kim'); },
     steps: [
       { t: 'cut', lines: [
-        ['kim', '자네가 한도윤이? 전과는 상관없어. 오토바이만 탈 줄 알면 돼.', () => two('kim', 'doyun', 1)],
+        ['kim', '자네가 최영철이? 전과는 상관없어. 오토바이만 탈 줄 알면 돼.', () => two('kim', 'doyun', 1)],
         ['kim', '세 군데야. 리센츠 정문, 석촌호수, 그리고 석촌건설. 늦으면 일당 없어.'],
         ['doyun', '시간이면 충분해요. 잠실 길은 눈 감고도 다녀요.'],
         ['kim', '말은 다들 그렇게 하지. 가 봐!'],
@@ -437,23 +437,23 @@ const MISSIONS = [
       { t: 'cut', setup() { leaveCarNow(); respawnAt([419, 280], -Math.PI / 2); faceEach('oh', 'doyun'); },
         lines: [
           { cam: [425, 2.4, 286, 412, 1.4, 280], t: 1.8, snap: true },
-          ['oh', '어이, 한도윤이. 출소했다는 소식은 들었는데... 배달부야?'],
+          ['oh', '어이, 최영철이. 출소했다는 소식은 들었는데... 배달부야?'],
           ['doyun', '오 형사님. 아직도 마 사장 개 노릇 하세요?'],
           ['oh', '말조심해. 마 사장님이 너 보고 싶어 하셔. 근데 오늘은... 인사만 하자고.'],
           ['goon0', '형님, 이 새끼 손 좀 봐줄까요?'],
           ['oh', '적당히. 얼굴은 건드리지 마. 판사님 보셔야 하니까.', null, () => { who('oh').goto = [370, 280, 1.4]; }],
         ], end() { STORY.group.forEach(e => { e.st = 'alert'; }); const o = who('oh'); o.blip = false; } },
       { t: 'kill', text: '<i>조직원들</i>을 때려눕히세요 (주먹 · 3번째 공격은 발차기)', left: true },
-      { t: 'say', lines: [['doyun', '...배달 첫날부터 이게 뭐냐.'], ['@yujin', '도윤, 어디야? 배달 끝났으면 들어와. 저녁 했어.'], ['doyun', '응. 금방 갈게. 오늘... 마 사장 쪽 사람 만났어.']], wait: true },
+      { t: 'say', lines: [['doyun', '...배달 첫날부터 이게 뭐냐.'], ['@yujin', '영철, 어디야? 배달 끝났으면 들어와. 저녁 했어.'], ['doyun', '응. 금방 갈게. 오늘... 마 사장 쪽 사람 만났어.']], wait: true },
     ] },
   { // 3장
     id: 'm3', title: '마 사장', hero: 'doyun', start: [-860, -14], at: [-860, -18], atYaw: Math.PI, clock: 19 * 60, reward: 3000000, after: '마 사장의 "선물"',
-    desc: '잠실야구장 주차장. 석촌파 두목이자 석촌건설 대표, 마상철이 도윤을 불렀다.',
+    desc: '잠실야구장 주차장. 석촌파 두목이자 석촌건설 대표, 마상철이 영철을 불렀다.',
     setup() { actor('ma', -861, -26, 0); actor('oh', -858, -27.5, 0); actor('guard', -864, -22, 0, { key: 'g1' }); face('doyun', 'ma'); },
     steps: [
       { t: 'cut', lines: [
         { cam: [-850, 3.2, -14, -861, 1.2, -26], t: 2, snap: true },
-        ['ma', '도윤아, 5년 만이다. 살 빠졌네. 콩밥이 맛있었냐?', () => two('ma', 'doyun', 1)],
+        ['ma', '영철아, 5년 만이다. 살 빠졌네. 콩밥이 맛있었냐?', () => two('ma', 'doyun', 1)],
         ['doyun', '용건만 하시죠, 마 사장님.'],
         ['ma', '양육권 소송한다며. 판사가 뭘 보는지 알지? 경찰 기록. 그 기록은 오 형사가 쓰는 거고.'],
         ['oh', '깨끗하게 써줄 수도 있고, 더럽게 쓸 수도 있지.'],
@@ -470,7 +470,7 @@ const MISSIONS = [
         lines: [
           ['@ma', '역시 잠실 최고의 드라이버야. 오 형사 기록은 걱정 마라. 300 넣었다.'],
           ['doyun', '...이게 마지막입니다.'],
-          ['@ma', '그래그래. 마지막. 아, 그리고 도윤아— 네 처삼촌한테 안부 전해라.'],
+          ['@ma', '그래그래. 마지막. 아, 그리고 영철아— 네 처삼촌한테 안부 전해라.'],
           ['doyun', '...차정만?'],
         ] },
     ],
@@ -484,7 +484,7 @@ const MISSIONS = [
         { cam: [156, 3, 568, 150, 2.5, 580], t: 1.6, snap: true },
         ['yujin', '마 사장이 준 돈이야? 300만 원?', () => two('yujin', 'doyun', 1)],
         ['doyun', '서우 데려오려면 방도 하나 더 있어야 하고...'],
-        ['yujin', '도윤. 그 사람은 공짜로 기록을 지워주지 않아. 5년 전에 그 장부를 쓴 게 나야.'],
+        ['yujin', '영철. 그 사람은 공짜로 기록을 지워주지 않아. 5년 전에 그 장부를 쓴 게 나야.'],
         ['yujin', '석촌건설 장부엔 삼촌 이름도 있을 거야. 재개발 허가, 선거 자금... 그거면 판사도 우리 말을 들어.'],
         ['doyun', '혼자 가겠다고? 위험해.'],
         ['yujin', '장부는 내가 제일 잘 찾아. 당신은 여기 있어. 전과자 둘이 같이 잡히면 서우는 끝이야.'],
@@ -506,10 +506,10 @@ const MISSIONS = [
     ] },
   { // 5장
     id: 'm5', title: '불타는 5단지', hero: 'doyun', start: [330, -14], at: [330, -12], atYaw: Math.PI, clock: 2 * 60 + 10, reward: 800000, after: '박영감 구출',
-    desc: '재건축에 동의하지 않은 주공5단지 세대에 불이 났다. 어릴 적 도윤을 거둬 먹이던 박영감이 아직 안에 있다.',
+    desc: '재건축에 동의하지 않은 주공5단지 세대에 불이 났다. 어릴 적 영철을 거둬 먹이던 박영감이 아직 안에 있다.',
     setup() { STORY.fires = [[300, 14, -460], [362, 18, -330], [280, 10, -205], [395, 8, -420]]; },
     steps: [
-      { t: 'say', lines: [['@park', '도윤이냐... 콜록... 놈들이 불을 질렀어! 동의서 안 낸 집만 골라서...'], ['doyun', '영감님! 지금 가요. 거기 계세요!']] },
+      { t: 'say', lines: [['@park', '영철이냐... 콜록... 놈들이 불을 질렀어! 동의서 안 낸 집만 골라서...'], ['doyun', '영감님! 지금 가요. 거기 계세요!']] },
       { t: 'fn', fn() { const tr = mcar('truck', 300, -271.5, Math.PI / 2, { color: 0xdadada }); STORY.truck = tr; goons([[318, -271, -Math.PI / 2], [330, -272, -Math.PI / 2], [345, -270.5, -Math.PI / 2], [290, -272.5, Math.PI / 2], [360, -272, -Math.PI / 2]], 'bat', { hp: 70 }); STORY.group[1].wep = 'pistol'; holdWeapon(STORY.group[1], 'pistol'); STORY.group[3].wep = 'pistol'; holdWeapon(STORY.group[3], 'pistol'); giveWeapon(PLAYER, 'bat', 0); actor('park', 398, -271.5, -Math.PI / 2, { act: 'cower' }); } },
       { t: 'goto', x: 255, z: -271.5, r: 8, text: '<b>주공5단지</b> 안으로 들어가세요 (불 난 단지)' },
       { t: 'kill', text: '<i>방화범들</i>을 처리하세요', left: true },
@@ -518,14 +518,14 @@ const MISSIONS = [
       { t: 'goto', x: 395, z: -271.5, r: 3, text: '<b>박영감</b>에게 가세요' },
       { t: 'cut', setup() { leaveCarNow(); faceEach('doyun', 'park'); who('park').act = 'idle'; },
         lines: [
-          ['park', '콜록... 도윤아... 저놈들 석촌건설 차였어. 오 형사 놈이 망보고 있더라.', () => two('park', 'doyun', 1)],
+          ['park', '콜록... 영철아... 저놈들 석촌건설 차였어. 오 형사 놈이 망보고 있더라.', () => two('park', 'doyun', 1)],
           ['doyun', '말씀 마세요. 병원 가요. 숨 쉬세요, 천천히.'],
         ], end() { const p = who('park'); p.follow = true; STORY.rescue = mcar('sedan', 262, -271.5, -Math.PI / 2, { color: 0xdadada }); STORY.rescue.blip = '#4aa8ff'; } },
       { t: 'timer', time: 150, label: '🫁', fail: '박영감이 연기를 너무 마셨다' },
       { t: 'goto', x: 935, z: -425, r: 8, car: true, with: 'park', text: '박영감을 <b>서울아산병원</b>으로! (차를 타요 — 근처에 세단이 있어요)', carText: '차를 구하세요 (근처 <em>세단</em>이나 아무 차나 뺏어요)' },
       { t: 'cut', setup() { STORY.clearTimer(); leaveCarNow(); const p = who('park'); if (p.inCar) { const c = p.inCar; c.pas.splice(c.pas.indexOf(p), 1); p.inCar = null; } p.follow = false; respawnAt([933, -424], Math.PI); p.x = 937; p.z = -424; placeChar(p); faceEach('doyun', 'park'); },
         lines: [
-          ['park', '고맙다... 도윤아, 이거 받아라. 놈들 트럭에서 떨어진 거다.', () => two('park', 'doyun', -1)],
+          ['park', '고맙다... 영철아, 이거 받아라. 놈들 트럭에서 떨어진 거다.', () => two('park', 'doyun', -1)],
           ['doyun', '"5단지 미동의 세대 정리 — 현장 확인 오경수." ...오 형사 사인이네.'],
           ['park', '네 아버지도 이 동네서 그렇게 쫓겨났어. 너만큼은... 그 바닥 떠나라.'],
         ] },
@@ -570,7 +570,7 @@ const MISSIONS = [
     steps: [
       { t: 'cut', lines: [
         ['yujin', '학교 앞에서 서우가 사라졌대. 삼촌 쪽 경호원도 몰랐대. ...아니, 모른 척하는 거야.', () => two('yujin', 'doyun', 1)],
-        ['@ma', '도윤아. 기자한테 준 거, 원본은 어딨냐? 석촌호수, 자정. 원본 가져와. 애는 잘 있다.', null, () => { PLAYER.forceMode = 'phone'; sfx('phone'); }],
+        ['@ma', '영철아. 기자한테 준 거, 원본은 어딨냐? 석촌호수, 자정. 원본 가져와. 애는 잘 있다.', null, () => { PLAYER.forceMode = 'phone'; sfx('phone'); }],
         ['doyun', '서우 털끝 하나라도 건드리면... 마 사장, 당신 진짜 끝이야.'],
         ['yujin', '원본은 내가 갖고 있어. 내가 갈게.'],
         ['doyun', '같이 가. 당신은 호수 건너편 길에서 엄호해. 소총 쏠 줄 알지?'],
@@ -583,8 +583,8 @@ const MISSIONS = [
           ['seou', '아빠!!'],
           ['oh', '원본.'],
           ['doyun', '애부터.'],
-          ['oh', '이 바닥 룰 알잖아, 한도윤. 물건 먼저, 사람은 나중—'],
-          ['@yujin', '도윤, 숙여!', [120, 3, 170, 210, 1.4, 186]],
+          ['oh', '이 바닥 룰 알잖아, 최영철. 물건 먼저, 사람은 나중—'],
+          ['@yujin', '영철, 숙여!', [120, 3, 170, 210, 1.4, 186]],
         ], end() { STORY.group.forEach(e => { e.st = 'alert'; e.target = HEROES.doyun; }); } },
       { t: 'switch', to: 'yujin', auto: true },
       { t: 'kill', text: '<i>서우 주변 조직원</i>을 저격하세요 (조준 후 발사 · 서우는 맞히지 마요)', left: true },
@@ -597,7 +597,7 @@ const MISSIONS = [
           ['doyun', '괜찮아. 괜찮아, 서우야. 아빠 왔어.'],
           ['seou', '그 아저씨가... 할아버지가 시켰대. 선거 끝날 때까지 나 숨겨두라고...'],
           ['doyun', '...차정만이.'],
-          ['oh', '한도윤... 이거 끝 아니다. 마 사장님은 내일 종합운동장 유세에—', null, () => { who('oh').act = 'hands'; }],
+          ['oh', '최영철... 이거 끝 아니다. 마 사장님은 내일 종합운동장 유세에—', null, () => { who('oh').act = 'hands'; }],
           { fn() { const o = who('oh'); o.goto = [o.x + 30, o.z, 6]; o.act = 'idle'; }, t: 1 },
         ], end() { const s = who('seou'); s.act = 'idle'; s.follow = true; PLAYER.forceMode = null; } },
       { t: 'goto', x: 150, z: 565, r: 8, car: true, with: 'seou', text: '서우를 데리고 <b>집</b>으로 가세요', carText: '차를 구하세요' },
@@ -619,7 +619,7 @@ const MISSIONS = [
         ['@min', '오후 3시 심리예요. 그 전에 사고 나면 끝이에요. 둘 다 무사히 와요.'],
         ['yujin', '원본은 내가 들고 갈게. 백 기자 중계차까지.'],
         ['doyun', '마 사장은 내가 맡을게. 서우는 민 변호사가 법원에 데려가기로 했어.'],
-        ['yujin', '도윤. ...깨끗한 기록, 기억해.'],
+        ['yujin', '영철. ...깨끗한 기록, 기억해.'],
       ], end() { who('doyun').g.visible = false; } },
       { t: 'getin', car: () => STORY.ycar, text: '<em>유진의 차</em>에 타세요' },
       { t: 'timer', time: 200, label: '📡', fail: '중계 시간을 놓쳤다' },
@@ -633,25 +633,25 @@ const MISSIONS = [
           { big: '속보', small: '"차정만 후보, 석촌건설 지분 30%… 주공5단지 방화 지시 정황"', col: '#ff4040', t: 3.2 },
           ['cha', '...이게 무슨... 끄세요! 화면 끄라고!'],
           ['ma', '...차 의원님. 이건 제 얘기가 아니라 의원님 얘기네요.', null, () => { who('ma').goto = [-812, -56, 6]; }],
-          ['yujin', '도윤! 마 사장이 도망가!'],
+          ['yujin', '영철! 마 사장이 도망가!'],
         ], end() { const m = who('ma'); m.goto = null; const sc = mcar('sports', -812, -60, Math.PI / 2, { color: 0xd61f2b }); STORY.macar = sc; m.x = sc.x; m.z = sc.z; sc.drv = m; m.inCar = sc; m.god = true; sc.ai = 'goto'; sc.aiFn = fleeAI; sc.spd = 34; sc.hp = 260; sc.S = Object.assign({}, sc.S, { hp: 260 }); m.blip = false; who('cha').act = 'hands'; } },
       { t: 'switch', to: 'doyun', auto: true },
       { t: 'fn', fn() { const P = PLAYER; const c = mcar('sports', -850, -10, Math.PI / 2, { color: 0x111111 }); respawnAt([-846, -14], Math.PI / 2); enterCar(c); giveWeapon(P, 'smg', 120); holdWeapon(P, 'smg'); setStars(0); GAME.noCops = true; } },
       { t: 'destroy', car: () => STORY.macar, text: '<i>마 사장</i>의 빨간 스포츠카를 멈추세요! (운전 중 공격 = 창밖으로 사격)', lose: 360, failText: '마 사장을 놓쳤다' },
-      { t: 'fn', fn() { const c = STORY.macar, m = who('ma'); if (m && !m.dead) { m.god = false; if (m.inCar) { c.drv = null; m.inCar = null; exitToFoot(c, m); m.g.rotation.set(0, 0, 0); } const i = PEDS.indexOf(m); if (i >= 0) PEDS.splice(i, 1); m.ai = null; Object.assign(m, { enemy: true, hp: 260, accuracy: .5, st: 'alert', keep: 9, strafe: 1 }); holdWeapon(m, 'smg'); m.ammo = null; ENEMIES.push(m); bubble(m, '도윤아!! 너도 결국 이쪽 사람이야!', 3); } } },
+      { t: 'fn', fn() { const c = STORY.macar, m = who('ma'); if (m && !m.dead) { m.god = false; if (m.inCar) { c.drv = null; m.inCar = null; exitToFoot(c, m); m.g.rotation.set(0, 0, 0); } const i = PEDS.indexOf(m); if (i >= 0) PEDS.splice(i, 1); m.ai = null; Object.assign(m, { enemy: true, hp: 260, accuracy: .5, st: 'alert', keep: 9, strafe: 1 }); holdWeapon(m, 'smg'); m.ammo = null; ENEMIES.push(m); bubble(m, '영철아!! 너도 결국 이쪽 사람이야!', 3); } } },
       { t: 'kill', text: '<i>마상철</i>을 끝내세요', list: null, spawn() { return [who('ma')]; }, markFirst: true },
       { t: 'cut', setup() { GAME.noCops = false; clearWanted(); leaveCarNow(); const m = who('ma'); face('doyun', m); },
         lines: [
-          ['ma', '도윤아... 너도... 결국... 이 바닥 사람이야...', null, () => { }],
+          ['ma', '영철아... 너도... 결국... 이 바닥 사람이야...', null, () => { }],
           ['doyun', '아니요. 난 아빠예요.'],
-          ['@yujin', '도윤, 2시 40분이야! 법원! 지금!'],
+          ['@yujin', '영철, 2시 40분이야! 법원! 지금!'],
         ] },
       { t: 'timer', time: 170, label: '⚖', fail: '심리에 늦었다' },
       { t: 'goto', x: -90, z: 664, r: 9, clean: true, text: '<b>서울동부지방법원 가정지원</b>으로! 3시 심리', carText: '차를 구하세요' },
       { t: 'cut', setup() { STORY.clearTimer(); leaveCarNow(); respawnAt([-92, 688], Math.PI); actor('yujin', -95, 686, Math.PI); actor('seou', -93.5, 690, Math.PI); actor('min', -88.5, 684, 0); faceEach('min', 'doyun'); GAME.clock = 15 * 60 + 40; },
         lines: [
           { cam: [-82, 5, 670, -90, 8, 705], t: 2.4, snap: true, big: '양육권 심리', small: '서울동부지방법원 가정지원 · 오후 3시', col: '#f4c542' },
-          ['@judge', '...피청구인 차정만의 후견인 지위를 정지하고, 미성년자 한서우의 친권자 및 양육자로 청구인 차유진, 한도윤을 지정한다.', [-82, 5, 670, -90, 8, 705]],
+          ['@judge', '...피청구인 차정만의 후견인 지위를 정지하고, 미성년자 한서우의 친권자 및 양육자로 청구인 차유진, 최영철을 지정한다.', [-82, 5, 670, -90, 8, 705]],
           ['min', '축하해요. 이번엔 진짜로.', () => two('min', 'doyun', 1)],
           ['seou', '이제... 집에 가?'],
           ['yujin', '응. 우리 집.', null, () => { who('yujin').act = 'hug'; who('seou').act = 'hug'; }],
@@ -667,5 +667,5 @@ const MISSIONS = [
     ],
     fails(S) { if (S.ycar && S.ycar.wreck && PLAYER.inCar === S.ycar && S.si < 6) return '차가 부서졌다 — 원본이 불탔다'; } },
 ];
-// 마지막 장의 주인공(도윤)이 걸어가는 동안 따라가도록
-function credits() { const el = $('chap'); $('chN').textContent = 'STA 3 · 잠실'; $('chT').textContent = '감사합니다'; $('chD').innerHTML = '한도윤 · 차유진 · 한서우<br>차정만 · 마상철 · 오경수 · 민지혜 · 백승호 · 박영감<br><br>이야기는 끝났지만 잠실은 계속돼요. 자유롭게 돌아다니세요!'; el.classList.add('on'); GAME.state = 'chap'; setTimeout(() => { el.classList.remove('on'); GAME.state = 'play'; }, 6500); }
+// 마지막 장의 주인공(영철)이 걸어가는 동안 따라가도록
+function credits() { const el = $('chap'); $('chN').textContent = 'STA 3 · 잠실'; $('chT').textContent = '감사합니다'; $('chD').innerHTML = '최영철 · 차유진 · 한서우<br>차정만 · 마상철 · 오경수 · 민지혜 · 백승호 · 박영감<br><br>이야기는 끝났지만 잠실은 계속돼요. 자유롭게 돌아다니세요!'; el.classList.add('on'); GAME.state = 'chap'; setTimeout(() => { el.classList.remove('on'); GAME.state = 'play'; }, 6500); }
