@@ -22,15 +22,16 @@ const FIST_MODES = new Set(['fight', 'give', 'punch', 'guard', 'aim', 'shoot', '
 function setFist(c) { if (!c.hands) return; const m = c.an.mode; const L = FIST_MODES.has(m) || (c.wep && c.wep !== 'fist' && m !== 'dead'), R = L || m === 'carry'; const want = (L ? 1 : 0) + (R ? 2 : 0); if (c._fist === want) return; c._fist = want; c.hands.L[0].visible = !L; c.hands.L[1].visible = L; c.hands.R[0].visible = !R; c.hands.R[1].visible = R; }
 // 자세 다듬기: 관절 한계(팔꿈치·무릎은 한쪽으로만) · 팔이 몸통 안으로 들어가지 않게 · 이전 자세에서 부드럽게 이어지게
 const _pq = new T.Quaternion();
-const NOBLEND = { dead: 1, ragdoll: 1 };
-const RESET_T = { dead: 1, hit: 1, getup: 1, grab: 1 };
+const NOBLEND = { ragdoll: 1 };
+const BLENDK = { hit: 9, dead: 7, getup: 8, idle: 10, punch: 18, fight: 12, grab: 14, shoot: 25, aim: 16 };
+const RESET_T = { dead: 1, hit: 1, getup: 1, grab: 1, slump: 1, slumpup: 1 };
 function animChar(c, dt) { const A = c.an, B = c.B; if (A.mode !== c._lm) { if (RESET_T[A.mode] && !A.keepT) A.t = 0; c._lm = A.mode; } A.keepT = false; animPose(c, dt); const m = A.mode;
   // 관절 한계
   B.faL.rotation.x = Math.min(B.faL.rotation.x, 0); B.faR.rotation.x = Math.min(B.faR.rotation.x, 0); B.shL.rotation.x = Math.max(B.shL.rotation.x, 0); B.shR.rotation.x = Math.max(B.shR.rotation.x, 0);
   // 팔이 몸통을 뚫지 않게: 아래로 내려온 팔은 살짝 바깥으로
   if (m !== 'sithit' && m !== 'sitdead' && m !== 'sitbound') { const bulk = .1 + (c.spec.muscle || 0) * .07 + (c.spec.fat || 0) * .09; for (const [u, s] of [[B.uaL, 1], [B.uaR, -1]]) { const down = Math.max(0, Math.cos(u.rotation.x)); const inward = s > 0 ? -u.rotation.z : u.rotation.z; if (down > .5 && inward < .6) u.rotation.z += s * bulk * down * (1 - Math.max(0, inward) / .6); } }
   // 부드럽게 이어 붙이기
-  const P0 = c._pose; if (P0 && dt > 0 && !NOBLEND[m]) { const k = 1 - Math.exp(-dt * (A.blendK || 15)); for (let i = 0; i < BONES.length; i++) { const b = B[BONES[i]]; _pq.copy(b.quaternion); b.quaternion.copy(P0[i]).slerp(_pq, k); } B.hips.position.y = c._hy + (B.hips.position.y - c._hy) * Math.min(1, k * 1.6); if (m !== 'ride' && !c.inCar) groundFeet(c, m, 0); }
+  const P0 = c._pose; if (P0 && dt > 0 && !NOBLEND[m]) { const k = 1 - Math.exp(-dt * (A.blendK || BLENDK[m] || 13)); for (let i = 0; i < BONES.length; i++) { const b = B[BONES[i]]; _pq.copy(b.quaternion); b.quaternion.copy(P0[i]).slerp(_pq, k); } B.hips.position.y = c._hy + (B.hips.position.y - c._hy) * Math.min(1, k * 1.6); if (m !== 'ride' && !c.inCar) groundFeet(c, m, 0); }
   if (!c._pose) c._pose = BONES.map(() => new T.Quaternion()); for (let i = 0; i < BONES.length; i++) c._pose[i].copy(B[BONES[i]].quaternion); c._hy = B.hips.position.y; }
 function animPose(c, dt) {
   { const A = c.an; if (A.mode === 'hold' || A.mode === 'held') { const mm = A.mode; A.mode = 'idle'; animPose(c, dt); A.mode = mm; const B = c.B;
@@ -39,7 +40,12 @@ function animPose(c, dt) {
     return; } }
   const A = c.an, B = c.B; resetPose(B); c.g.rotation.x = 0; c.g.rotation.z = 0; A.t += dt; setFist(c);
   const sp = A.sp || 0; const m = A.mode;
-  if (m === 'getup') { const k = Math.min(1, A.t / .95), e = (1 - k) * (1 - k); c.g.rotation.x = -Math.PI / 2 * e * (A.fall || 1); B.hips.position.y = .92 - .78 * e; c.g.position.y = c.y + .16 * e; const push = Math.sin(k * Math.PI);
+  if (m === 'slump' || m === 'slumpup') { // 벽에 등 부딪히고 주르륵 미끄러져 주저앉기 → 다시 일어나기
+    let e; if (m === 'slump') { const k = Math.min(1, Math.max(0, (A.t - .18) / .6)); e = k * k * (3 - 2 * k); } else { const k = Math.min(1, A.t / 1.25); e = 1 - k * k * (3 - 2 * k); }
+    const hit = m === 'slump' ? Math.max(0, 1 - A.t / .3) : 0; B.hips.position.y = .92 - .76 * e; B.thL.rotation.x = -1.5 * e; B.thR.rotation.x = -1.3 * e; B.shL.rotation.x = .45 * e; B.shR.rotation.x = .85 * e; B.thL.rotation.z = .15 * e; B.thR.rotation.z = -.2 * e;
+    B.ftL.rotation.x = -(B.thL.rotation.x + B.shL.rotation.x) * .6; B.ftR.rotation.x = -(B.thR.rotation.x + B.shR.rotation.x) * .6; B.spine.rotation.x = -.35 * hit + .15 * e; B.head.rotation.x = -.4 * hit + .45 * e * (m === 'slump' ? 1 : .5); B.head.rotation.z = .2 * e;
+    B.uaL.rotation.set(.1 * e, 0, .35 + .2 * e); B.uaR.rotation.set(.1 * e, 0, -.35 - .2 * e); B.faL.rotation.x = -.3 * e; B.faR.rotation.x = -.3 * e; if (m === 'slumpup') { const push = Math.sin((1 - e) * Math.PI); B.uaL.rotation.x -= .8 * push; B.uaR.rotation.x -= .8 * push; B.spine.rotation.x += .5 * push; } return; }
+  if (m === 'getup') { const k = Math.min(1, A.t / 1.25), e = (1 - k) * (1 - k); c.g.rotation.x = -Math.PI / 2 * e * (A.fall || 1); B.hips.position.y = .92 - .78 * e; c.g.position.y = c.y + .16 * e; const push = Math.sin(k * Math.PI);
     B.uaL.rotation.set(-1.2 * push, 0, .9 * e); B.uaR.rotation.set(-1.2 * push, 0, -.9 * e); B.faL.rotation.x = B.faR.rotation.x = -.6 * push; B.thL.rotation.x = -1.4 * push; B.shL.rotation.x = 1.6 * push; B.thR.rotation.x = -.6 * push; B.shR.rotation.x = .9 * push; B.spine.rotation.x = .6 * push; return; }
   if (m === 'grab') { fightStance(B, .7); B.uaL.rotation.set(-1.35, 0, -.12); B.faL.rotation.x = -.35; B.uaR.rotation.set(-.6, 0, .42); B.faR.rotation.x = -2.2; B.spine.rotation.x = .12; B.chest.rotation.y = -.15; animDone(c); return; }
   if (m === 'dead') { const k = Math.min(1, A.t / .55); const e = k * k; c.g.rotation.x = -Math.PI / 2 * e * (A.fall || 1); B.hips.position.y = .92 - .78 * e; B.uaL.rotation.z = 1.2 * e; B.uaR.rotation.z = -1.2 * e; B.thL.rotation.x = -.3 * e; B.shL.rotation.x = .5 * e; B.head.rotation.y = .5 * e; c.g.position.y = c.y + .16 * e; return; }
@@ -112,14 +118,18 @@ function fightStance(B, k) { B.hips.position.y -= .05 * k; B.thL.rotation.x = -.
   B.ftL.rotation.x = -(B.thL.rotation.x + B.shL.rotation.x); B.ftR.rotation.x = -(B.thR.rotation.x + B.shR.rotation.x); B.hips.rotation.y = -.25 * k; B.chest.rotation.y = .1 * k; }
 // 맞고 밀려나기 · 날아가 쓰러지기 · 일어나기 · 멱살 잡힘 (부드럽게, 벽 통과 없이)
 function wallPush(c, r) { for (const o of colNear(c.x, c.z, r + 2)) { if (o.h <= (c.y || 0) + .45 || o.off) continue; if (o.circ) { const dx = c.x - o.cx, dz = c.z - o.cz, d = Math.hypot(dx, dz), m = r + o.r; if (d < m && d > 1e-6) { c.x += dx / d * (m - d); c.z += dz / d * (m - d); } continue; }
-  const cx = clamp(c.x, o.x0, o.x1), cz = clamp(c.z, o.z0, o.z1), dx = c.x - cx, dz = c.z - cz, d = Math.hypot(dx, dz); if (d < r && d > 1e-6) { c.x = cx + dx / d * r; c.z = cz + dz / d * r; c.vx *= -.3; c.vz *= -.3; } } }
+  const cx = clamp(c.x, o.x0, o.x1), cz = clamp(c.z, o.z0, o.z1), dx = c.x - cx, dz = c.z - cz, d = Math.hypot(dx, dz); if (d < r && d > 1e-6) { c.x = cx + dx / d * r; c.z = cz + dz / d * r; const nx = dx / d, nz = dz / d, vn = c.vx * nx + c.vz * nz; if (vn < 0) { c.vx -= nx * vn; c.vz -= nz * vn; } } } }
 function ragStep(c, dt) { const A = c.an;
   if (c.grabbed) { A.mode = 'hit'; A.sp = 0; animChar(c, dt); placeChar(c); return; }
+  if (c.ragT > 0 && c.knock) { // 넘어질 자리 확인: 몸 길이(1.85m)만큼 뒤가 비어 있어야 함 → 아니면 앞으로 쓰러지거나 벽에서 떨어지게
+    const fx = -Math.sin(c.yaw), fz = -Math.cos(c.yaw); const free = (sx, sz) => { const h = rayBlocked(c.x, c.z, c.x + sx * 1.9, c.z + sz * 1.9, .3); return h == null ? 1.9 : h * 1.9; };
+    if (!A.fallSet) { A.fallSet = 1; const back = free(fx, fz); A.fall = 1; c.slump = back < 1.85; }
+    const sd = 1, room = free(fx * sd, fz * sd); if (!c.slump && room < 1.85) { const need = Math.min(1.85 - room, 4 * dt); c.x -= fx * sd * need; c.z -= fz * sd * need; c.vx -= fx * sd * Math.max(0, c.vx * fx * sd + c.vz * fz * sd); c.vz -= fz * sd * Math.max(0, c.vx * fx * sd + c.vz * fz * sd); } }
   if (c.ragT > 0) { c.ragT -= dt; const f = Math.exp(-dt * (c.y > .05 ? .6 : 4.2)); c.x += c.vx * dt; c.z += c.vz * dt; c.vx *= f; c.vz *= f; wallPush(c, .3);
     if (c.vy || c.y > 0) { c.vy = (c.vy || 0) - 16 * dt; c.y += c.vy * dt; if (c.y <= 0) { c.y = 0; if (c.vy < -3) { sfx('punch', c.x, c.z, .5); FX.dust(c.x, c.z); } c.vy = 0; } }
-    A.mode = c.knock ? 'dead' : 'hit'; A.sp = 0; if (c.ragT <= 0 && c.knock) { c.knock = false; c.getupT = .95; A.fall = A.fall || 1; } animChar(c, dt); placeChar(c); return; }
-  c.getupT -= dt; A.mode = 'getup'; A.sp = 0; animChar(c, dt); placeChar(c); }
-function groundFeet(c, m, sp) { if (m === 'ride' || m === 'getin' || m === 'sit' || m === 'sithit' || m === 'sitdead' || m === 'sitbound' || m === 'cower' || m === 'dead' || (c.vy && Math.abs(c.vy) > .5 && !c.onGround)) return; const B = c.B; c.mesh.updateMatrixWorld(true);
+    A.mode = c.knock ? (c.slump ? 'slump' : 'dead') : 'hit'; A.sp = 0; if (c.ragT <= 0 && c.knock) { c.knock = false; c.getupT = 1.25; A.fall = A.fall || 1; A.fallSet = 0; } animChar(c, dt); placeChar(c); return; }
+  c.getupT -= dt; A.mode = c.slump ? 'slumpup' : 'getup'; if (c.getupT <= 0) c.slump = false; A.sp = 0; animChar(c, dt); placeChar(c); }
+function groundFeet(c, m, sp) { if (m === 'ride' || m === 'getin' || m === 'sit' || m === 'sithit' || m === 'sitdead' || m === 'sitbound' || m === 'cower' || m === 'dead' || m === 'slump' || m === 'slumpup' || m === 'getup' || (c.vy && Math.abs(c.vy) > .5 && !c.onGround)) return; const B = c.B; c.mesh.updateMatrixWorld(true);
   const y0 = c.g.position.y; let lo = 9; for (const f of [B.ftL, B.ftR]) { f.getWorldPosition(_fv); lo = Math.min(lo, _fv.y - y0); } const want = .048 * c.sc; const d = want - lo; if (sp > 3.2 ? d > 0 : Math.abs(d) > .002) B.hips.position.y += d / c.sc; }
 
 /* ---------- 머리 위 말풍선 (짧은 대사) ---------- */

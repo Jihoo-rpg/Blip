@@ -395,7 +395,7 @@ function boot() {
   setInterval(() => { if (GAME.state === 'play' && !STORY.active && !PLAYER.dead) saveGame(); }, 30000);
   addEventListener('beforeunload', () => { if (GAME.state === 'play' && !STORY.active) saveGame(); });
 }
-$('skip').onclick = () => { setBtn('skip', true); setBtn('skip', false); };
+
 // 간판 글꼴을 모두 받은 뒤에 지도를 만들어요 (최대 5초 기다림)
 (function waitFonts() { let lp = 5; const li = setInterval(() => { if (HEROES.doyun) return clearInterval(li); lp = Math.min(90, lp + (90 - lp) * .12); const f = document.getElementById('lfill'); if (f) f.style.width = lp + '%'; }, 200); const fams = ['Nanum Myeongjo', 'Black Han Sans', 'Do Hyeon', 'Jua', 'Gaegu', 'Nanum Brush Script', 'Song Myung', 'Yeon Sung', 'Dokdo', 'Gamja Flower', 'Noto Sans KR'];
   if (!document.fonts || !document.fonts.load) { setTimeout(boot, 300); return; }
