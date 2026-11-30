@@ -290,10 +290,14 @@ const MISSIONS = [
       ] },
       { t: 'getin', car: () => STORY.kvan, text: '검은 <em>승합차</em>에 타세요' },
       { t: 'goto', at: () => STORY.infAt, r: 9, car: true, text: '<b>방이동 먹자골목</b>으로 가세요 — 배동식이 있어요', carText: '<em>승합차</em>에 다시 타세요' },
-      { t: 'cut', setup() { const P = PLAYER, c = P.inCar || STORY.kvan; const [ix, iz, iy] = STORY.infAt; if (P.inCar) leaveCarNow();
-          const fx = Math.sin(iy), fz = Math.cos(iy); c.v = 0; c.x = ix - fz * 4.5; c.z = iz + fx * 4.5; c.yaw = iy; placeCar(c);
-          const b = actor('bae', ix, iz, iy + Math.PI); STORY.cig2 = propCig(); holdIn(b, 'R', STORY.cig2, [0, -.08, .03], [1.2, 0, 0]); b.act = 'smoke';
-          respawnAt([ix - fx * 3.2, iz - fz * 3.2], iy + Math.PI); },
+      { t: 'cut', setup() { const P = PLAYER, c = P.inCar || STORY.kvan; const [ix, iz] = STORY.infAt; if (P.inCar) leaveCarNow(); c.v = 0;
+          let best = null, bd = 1e9; for (const r of MAP.roads) { const d = r.h ? (ix < Math.min(r.x1, r.x2) || ix > Math.max(r.x1, r.x2) ? 1e9 : Math.abs(iz - r.z1) - r.w / 2) : (iz < Math.min(r.z1, r.z2) || iz > Math.max(r.z1, r.z2) ? 1e9 : Math.abs(ix - r.x1) - r.w / 2); if (d >= -.5 && d < bd) { bd = d; best = r; } }
+          let rx, rz, ox, oz, ax, az; if (best && !best.h) { const sd = Math.sign(ix - best.x1) || 1; rx = best.x1 + sd * (best.w / 2 - 1.5); rz = iz; ox = -sd; oz = 0; ax = 0; az = 1; c.yaw = 0; c.x = rx; c.z = rz + c.S.len / 2 + .6; }
+          else if (best) { const sd = Math.sign(iz - best.z1) || 1; rz = best.z1 + sd * (best.w / 2 - 1.5); rx = ix; ox = 0; oz = -sd; ax = 1; az = 0; c.yaw = Math.PI / 2; c.x = rx + c.S.len / 2 + .6; c.z = rz; }
+          else { rx = ix - 3; rz = iz; ox = -1; oz = 0; ax = 0; az = 1; c.yaw = 0; c.x = rx; c.z = rz + c.S.len / 2 + .6; }
+          placeCar(c); STORY.kid = { rx, rz, ox, oz, ax, az }; const by = Math.atan2(-ox, -oz); const bx = rx - ox * Math.min(4, Math.max(2.2, bd + 2)), bz = rz - oz * Math.min(4, Math.max(2.2, bd + 2));
+          const b = actor('bae', bx, bz, by); STORY.cig2 = propCig(); holdIn(b, 'R', STORY.cig2, [0, -.08, .03], [1.2, 0, 0]); b.act = 'smoke';
+          respawnAt([bx + ox * 1.6 + ax * 1.2, bz + oz * 1.6 + az * 1.2], by); },
         lines: [
           { cam: () => { const b = who('bae'); const fx = Math.sin(b.yaw), fz = Math.cos(b.yaw); return [b.x + fx * 3 + fz * 1.2, 1.55, b.z + fz * 3 - fx * 1.2, b.x, 1.5, b.z]; }, t: 2.2, snap: true },
           ['bae', '아 사장 진짜... 담배 한 대 피울 시간도 안 주네.'],
@@ -301,9 +305,9 @@ const MISSIONS = [
           { t: 1.4, fn() { const b = who('bae'); dropProp(STORY.cig2); STORY.bagH = propHeadBag(); b.B.head.add(STORY.bagH); b.act = 'hit'; b.an.t = 0; PLAYER.forceMode = 'pull'; sfx('punch', b.x, b.z, .9); shake(.25); } },
           ['bae', '읍! 으읍! 누, 누구야!'],
           ['doyun', '쉿. 오랜만이다, 동식아. 목소리 기억나?'],
-          { t: 2.6, fn() { const b = who('bae'), c = STORY.kvan; const rx = c.x - Math.sin(c.yaw) * (c.S.len / 2 + .9), rz = c.z - Math.cos(c.yaw) * (c.S.len / 2 + .9); b.act = 'hit'; b.goto = [rx, rz, 1.4]; PLAYER.forceMode = null; c.rearOpen = 1; sfx('door', c.x, c.z, .8); },
+          { t: 2.6, fn() { const b = who('bae'), c = STORY.kvan; const K = STORY.kid; b.act = 'hit'; b.goto = [K.rx - K.ax * .9, K.rz - K.az * .9, 1.4]; PLAYER.forceMode = null; c.rearOpen = 1; sfx('door', c.x, c.z, .8); },
             upd(dt) { const b = who('bae'), P = PLAYER; P.walkTo = [b.x - Math.sin(b.yaw) * .55, b.z - Math.cos(b.yaw) * .55, 1.6]; P.walkFace = b.yaw; vanDoorTick(STORY.kvan, dt); },
-            cam: () => { const c = STORY.kvan; const bx = c.x - Math.sin(c.yaw) * (c.S.len / 2 + 5), bz = c.z - Math.cos(c.yaw) * (c.S.len / 2 + 5); return [bx + Math.cos(c.yaw) * 2.5, 1.8, bz - Math.sin(c.yaw) * 2.5, c.x - Math.sin(c.yaw) * c.S.len / 2, 1.2, c.z - Math.cos(c.yaw) * c.S.len / 2]; } },
+            cam: () => { const K = STORY.kid; return [K.rx + K.ox * 5.5 - K.ax * 4.5, 1.9, K.rz + K.oz * 5.5 - K.az * 4.5, K.rx - K.ox * 1, 1.1, K.rz - K.oz * 1]; } },
           { t: .3, until: () => who('bae').arrived },
           { t: 1.2, fn() { const b = who('bae'), c = STORY.kvan; b.goto = null; b.act = 'idle'; b.x = c.x - Math.sin(c.yaw) * (c.S.len / 2 - 1); b.z = c.z - Math.cos(c.yaw) * (c.S.len / 2 - 1); b.y = .55; b.g.rotation.x = -1.4; placeChar(b); sfx('punch', b.x, b.z, .7); }, upd(dt) { vanDoorTick(STORY.kvan, dt); } },
           { t: 1.2, fn() { const b = who('bae'), c = STORY.kvan; c.rearOpen = 0; b.g.visible = false; c.pas.push(b); b.inCar = c; sfx('door', c.x, c.z, 1); shake(.15); }, upd(dt) { vanDoorTick(STORY.kvan, dt); } },
