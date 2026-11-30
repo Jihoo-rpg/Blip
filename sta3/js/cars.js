@@ -349,7 +349,7 @@ function collideCars(a, b) {
     a.x -= nx * pen * bm / tot; a.z -= nz * pen * bm / tot; b.x += nx * pen * am / tot; b.z += nz * pen * am / tot;
     const avx = Math.sin(a.yaw) * a.v, avz = Math.cos(a.yaw) * a.v, bvx = Math.sin(b.yaw) * b.v, bvz = Math.cos(b.yaw) * b.v; const rel = (avx - bvx) * nx + (avz - bvz) * nz;
     if (rel > 0) { const imp = rel; for (const c of [a, b]) if (c.ai === 'traffic') { c.ai = 'stopped'; c.stopT = 3; c.honkT = .4; } a.v -= imp * .6 * Math.sign(a.v || 1) * (bm / tot); b.v += imp * .5 * (am / tot);
-      if (imp > 4 && !a.kin && !b.kin) { carDamage(a, imp * 1.3, 'car'); carDamage(b, imp * 1.3, 'car'); if (a === PLAYER.car || b === PLAYER.car) { shake(Math.min(1, imp / 20)); const o = a === PLAYER.car ? b : a; if (o.S.police) crime('hitcop', o.x, o.z); } } }
+      const pc = PLAYER.inCar, mine = a === pc || b === pc || a.mission || b.mission || a.S.police || b.S.police; if (imp > 4 && !a.kin && !b.kin) { if (mine) { carDamage(a, imp * 1.3, 'car'); carDamage(b, imp * 1.3, 'car'); } else { for (const q of [a, b]) { sfx('hit', q.x, q.z, Math.min(.8, imp / 30)); if (q.ai === 'traffic') { q.ai = 'stopped'; q.stopT = 2.5; q.honkT = .2; } } } if (a === pc || b === pc) { shake(Math.min(1, imp / 20)); const o = a === pc ? b : a; if (o.S.police) crime('hitcop', o.x, o.z); } } }
     placeCar(a); placeCar(b); return; }
 }
 function seatChar(c, ch) { const S = c.S, i = c.pas.indexOf(ch), sx = S.bike ? 0 : ch === c.drv ? S.wid * .22 : -S.wid * .22, sz = S.bike ? -.1 : i > 0 ? -1 : (S.bus ? S.len / 2 - 1.2 : .15); const cs = Math.cos(c.yaw), sn = Math.sin(c.yaw);
