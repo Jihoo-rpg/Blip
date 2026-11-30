@@ -256,7 +256,7 @@ function shopRow(x0, z0, x1, z1, floors, face) {
   const sides = [['s', cxp, z1 + 7, x1 - x0, 0], ['n', cxp, z0 - 7, x1 - x0, Math.PI], ['e', x1 + 7, czp, z1 - z0, Math.PI / 2], ['w', x0 - 7, czp, z1 - z0, -Math.PI / 2]];
   for (const [f, px, pz, len, ry] of sides) { if (!roadAt(px, pz, 2) && f !== face) continue; any = true; const n = Math.max(1, Math.round(len / 9)), seg = len / n;
     for (let i = 0; i < n; i++) { const s = spick(SHOPS); const off = -len / 2 + seg * (i + .5), w = seg - 1.2; if (w < 3) continue; const ox = Math.cos(ry) * off, oz = -Math.sin(ry) * off; const nx = Math.sin(ry) * .25, nz = Math.cos(ry) * .25;
-      const bx = (f === 'e' ? x1 : f === 'w' ? x0 : cxp) + ox + nx, bz = (f === 's' ? z1 : f === 'n' ? z0 : czp) + oz + nz; if (!shopSign(s[0], s[1], bx + nx * 2.4, 3.8, bz + nz * 2.4, Math.min(w, 9), Math.min(w, 9) / 4, ry)) sign(s[0], bx + nx * 2.32, 3.75, bz + nz * 2.32, w, 1.5, ry, s[1]);
+      const bx = (f === 'e' ? x1 : f === 'w' ? x0 : cxp) + ox + nx, bz = (f === 's' ? z1 : f === 'n' ? z0 : czp) + oz + nz; if (!shopSign(s[0], s[1], bx + nx * 2.4, 3.8, bz + nz * 2.4, Math.min(w, 9), Math.min(w, 9) / 4, ry)) sign(s[0], bx + nx * 2.32, 3.75, bz + nz * 2.32, w, 1.5, ry, s[1]); if (typeof addDoor === 'function') addDoor(bx + nx * 3.6, bz + nz * 3.6, ry, SHOPTYPE[s[0]] || 'shop', s[0]);
       // 차양 (색 천막)
       if (srand() < .55) { const a = new T.BoxGeometry(w, .08, 1.6); a.rotateX(.25); a.rotateY(ry); a.translate(bx + nx * 3.4, 2.75, bz + nz * 3.4); G.solid.push(tint(a, spick([0xc0392b, 0x2e86c1, 0x27ae60, 0xf39c12, 0x7d3c98, 0xecf0f1]))); }
       // 튀어나온 세로 간판 (2층 이상): 좁고 긴 라이트박스, 글자는 위에서 아래로

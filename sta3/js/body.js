@@ -62,13 +62,11 @@ function buildBody(S) {
     const flat = c > 0 ? 1 - .1 * c * c * (t > .25 && t < .75 ? 1 : 0) : 1; // 얼굴 앞은 살짝 납작하게
     return { p: [s * (rx + ear), y, c * rz * flat + (c > 0 ? f : 0) - .004], w: [['head', 1]] }; }, REG.head, false, true));
   // 팔 (어깨 → 손끝, 손은 벙어리장갑 모양)
-  const AR = [[0, .016], [.04, .034], [.12, .044], [.2, .036], [.29, .041], [.44, .05], [.55, .046], [.63, .052], [.8, .06 + mus * .014 + fat * .014], [.9, .06 + mus * .012], [.96, .05], [1, .03]];
+  const AR = [[0, .008], [.06, .014], [.13, .03], [.2, .036], [.29, .041], [.44, .05], [.55, .046], [.63, .052], [.8, .06 + mus * .014 + fat * .014], [.9, .06 + mus * .012], [.96, .05], [1, .03]];
   for (const sg of [1, -1]) { const S_ = sg > 0 ? 'L' : 'R';
-    list.push(surf(10, 16, (th, t) => { const y = .82 + t * .68; let r = keys(AR, t); const hand = t < .2; const rx = hand ? r * .62 : r, rz = hand ? r * 1.05 : r; const x = sg * (sh - (1 - t) * .025 - (t > .86 ? (t - .86) * .12 : 0));
+    list.push(surf(10, 16, (th, t) => { const y = .82 + t * .68; let r = keys(AR, t); const hand = t < .2; const rx = hand ? r * .8 : r, rz = hand ? r * .95 : r; const x = sg * (sh - (1 - t) * .025 - (t > .86 ? (t - .86) * .12 : 0));
       const w = wBand(y, [[0, .93, 'ha' + S_], [.93, .99, 'ha' + S_, 'fa' + S_], [.99, 1.13, 'fa' + S_], [1.13, 1.23, 'fa' + S_, 'ua' + S_], [1.23, 1.4, 'ua' + S_], [1.42, 1.55, 'ua' + S_, 'chest']]);
       return { p: [x + Math.sin(th) * rx, y, Math.cos(th) * rz + (hand ? .008 : 0)], w }; }, REG.arm, true, true));
-    // 엄지
-    list.push(surf(6, 3, (th, t) => { const y = .95 - t * .07; const r = .016 * (1 - t * .3); return { p: [sg * (sh - .026) + Math.sin(th) * r, y, .03 + t * .012 + Math.cos(th) * r], w: [['ha' + S_, 1]] }; }, REG.hand, true, true));
   // 다리 (엉덩이 → 발목)
     const LR = [[0, .047], [.1, .056], [.25, .068 + fat * .01 + mus * .006], [.42, .062], [.52, .07 + fat * .015], [.75, .092 + fat * .03 + (F ? .01 : 0) + mus * .008], [.9, .098 + fat * .03], [1, .088]];
     list.push(surf(12, 14, (th, t) => { const y = .06 + t * .92; const r = keys(LR, t); const x = sg * (F ? .085 : .092) * (1 + fat * .25) * hipS; const calf = Math.cos(th) < 0 && t > .2 && t < .42 ? 1.12 : 1;
@@ -192,6 +190,20 @@ function paintBody(S, size) {
 
 /* ---------- makeChar: 뼈대 + 몸 + 텍스처 ---------- */
 const BODY_CACHE = new Map();
+/* ---------- 손 (손바닥 · 손가락 4개 · 엄지) — 편 손 / 쥔 주먹, 손목 뼈에 붙여요 ---------- */
+const HANDG = {}, SKINM = {};
+function handGeo(kind, s) { const k = kind + s; if (HANDG[k]) return HANDG[k]; const P = []; const add = (g) => P.push(g);
+  const ell = (rx, ry, rz, x, y, z, rot) => { const g = new T.SphereGeometry(1, 10, 8); g.scale(rx, ry, rz); if (rot) g.rotateX(rot); g.translate(x, y, z); return g; };
+  const cap = (r, L, x, y, z, rx, rz) => { const g = new T.CylinderGeometry(r, r * .92, L, 7, 1); g.translate(0, -L / 2, 0); const tip = new T.SphereGeometry(r * .92, 7, 5); tip.translate(0, -L, 0); const m = mergeGeos([g, tip]); m.rotateX(rx || 0); m.rotateZ(rz || 0); m.translate(x, y, z); return m; };
+  if (kind === 'open') { add(ell(.041, .05, .017, 0, -.052, .004)); // 손바닥
+    [[-.027, .062, -.06], [-.009, .07, -.02], [.009, .068, .02], [.026, .056, .07]].forEach(([fx, L, spread], i) => { const x = fx * s; add(cap(.0098 - i * .0004, L * .55, x, -.095, .006, -.25, spread * s)); add(cap(.009 - i * .0004, L * .48, x + Math.sin(spread * s) * -L * .5, -.095 - L * .5, .006 + L * .14, -.75, spread * s)); });
+    add(cap(.012, .045, -.036 * s, -.03, .018, -.5, -.55 * s)); add(cap(.011, .035, -.058 * s, -.064, .036, -.9, -.25 * s)); } // 엄지
+  else { add(ell(.044, .046, .03, 0, -.05, .006)); // 주먹: 손바닥 + 말아쥔 손가락 + 마디 + 엄지
+    add(ell(.044, .022, .028, 0, -.088, .018)); for (let i = 0; i < 4; i++) add(ell(.0115, .012, .013, (-.03 + i * .02) * s, -.092, .044));
+    for (let i = 0; i < 4; i++) add(ell(.0105, .011, .012, (-.03 + i * .02) * s, -.108, .028)); add(cap(.0115, .05, -.038 * s, -.06, .036, Math.PI / 2 - .15, -.4 * s)); }
+  const m = mergeGeos(P.map(g => g.index ? g.toNonIndexed() : g)); m.computeVertexNormals(); return HANDG[k] = m; }
+function skinMat(hex) { return SKINM[hex] || (SKINM[hex] = new T.MeshLambertMaterial({ color: new T.Color(hex).convertSRGBToLinear() })); }
+function soleGeo(F, sneaker) { const k = 'sole' + F + sneaker; if (HANDG[k]) return HANDG[k]; const w = F ? .088 : .1; const b = new T.BoxGeometry(w, .018, .26, 2, 1, 4); const p = b.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i), x = p.getX(i); const nz = (z + .14) / .28; const taper = nz > .8 ? 1 - (nz - .8) * 1.6 : nz < .12 ? .86 + nz : 1; p.setX(i, x * taper); if (nz > .9 && p.getY(i) > 0) p.setY(i, p.getY(i) + .008); } b.computeVertexNormals(); b.translate(0, -.036, .072); return HANDG[k] = b; }
 function bodyKey(S) { return JSON.stringify(S); }
 function makeChar(spec) {
   const S = Object.assign({ skin: pick(SKIN), hair: pick(HAIRC), hairStyle: 'short', top: pick(CLOTH), topStyle: 'tee', pants: pick(PANTS), shoes: 0x1c1c1c, fat: 0, h: 1 }, spec || {});
@@ -201,9 +213,12 @@ function makeChar(spec) {
   const bones = {}; const mk = (n, x, y, z, par) => { const b = new T.Bone(); b.name = n; b.position.set(x, y, z); if (par) bones[par].add(b); bones[n] = b; return b; };
   mk('hips', 0, .92, 0); mk('spine', 0, .12, 0, 'hips'); mk('chest', 0, .24, 0, 'spine'); mk('neck', 0, .22, 0, 'chest'); mk('head', 0, .1, 0, 'neck');
   for (const [s, side] of [[1, 'L'], [-1, 'R']]) { mk('ua' + side, s * sh, .19, 0, 'chest'); mk('fa' + side, 0, -.29, 0, 'ua' + side); mk('ha' + side, 0, -.24, 0, 'fa' + side); const lx = s * (F ? .085 : .092) * (1 + fat * .25) * (S.hipW || 1); mk('th' + side, lx, -.02, 0, 'hips'); mk('sh' + side, 0, -.44, 0, 'th' + side); mk('ft' + side, 0, -.42, 0, 'sh' + side); }
+  const sm = skinMat(S.skin); const hands = {};
+  for (const [side, sg] of [['L', 1], ['R', -1]]) { const o = new T.Mesh(handGeo('open', sg), sm), f = new T.Mesh(handGeo('fist', sg), sm); f.visible = false; o.castShadow = f.castShadow = true; bones['ha' + side].add(o); bones['ha' + side].add(f); hands[side] = [o, f];
+    const so = new T.Mesh(soleGeo(F, !!S.sneaker || S.shoes === 0xeeeeee), new T.MeshLambertMaterial({ color: S.sneaker || S.shoes === 0xeeeeee ? 0xf2f2f2 : 0x14100c })); so.castShadow = true; bones['ft' + side].add(so); }
   const mesh = new T.SkinnedMesh(B.geo, B.mat); mesh.add(bones.hips); mesh.updateMatrixWorld(true); mesh.bind(new T.Skeleton(BONES.map(n => bones[n]))); mesh.castShadow = true; mesh.frustumCulled = false;
   const g = new T.Group(); g.add(mesh); const sc = (S.h || 1) * (S.kid ? .66 : 1); mesh.scale.setScalar(sc); if (S.kid) bones.head.scale.setScalar(1.22);
-  const c = { g, mesh, B: bones, spec: S, sc, x: 0, z: 0, y: 0, yaw: 0, vx: 0, vz: 0, vy: 0, an: { mode: 'idle', ph: 0, t: 0, side: 0, pitch: 0, sp: 0 }, hp: 100, armor: 0, dead: false, r: .38 * sc };
+  const c = { g, mesh, B: bones, hands, spec: S, sc, x: 0, z: 0, y: 0, yaw: 0, vx: 0, vz: 0, vy: 0, an: { mode: 'idle', ph: 0, t: 0, side: 0, pitch: 0, sp: 0 }, hp: 100, armor: 0, dead: false, r: .38 * sc };
   scene.add(g); return c;
 }
 // 행인 모습 20가지를 미리 정해 두고 돌려 써요 (텍스처 · 모양 공유)

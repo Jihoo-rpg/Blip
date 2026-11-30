@@ -149,7 +149,7 @@ function policeCarAI(c, dt, P) {
   // 3성 이상이면 창문 밖으로 쏴요
   if (WANTED.stars >= 3 && d < 30) { for (const cop of c.pas) if (!cop.dead) { cop.fireT = (cop.fireT || rnd(.5, 1.5)) - dt; if (cop.fireT <= 0) { cop.fireT = rnd(.6, 1.2); if (!rayBlocked(c.x, c.z, P.x, P.z, 1.4)) { const sv = cop.yaw; cop.yaw = Math.atan2(P.x - cop.x, P.z - cop.z); fireWeapon(cop, P); cop.yaw = sv; } } } }
 }
-function exitToFoot(car, ch) { ch.inCar = null; const sx = car.S.wid / 2 + .7; const cs = Math.cos(car.yaw), sn = Math.sin(car.yaw); const side = car.drv === ch ? -1 : 1; ch.x = car.x + cs * sx * side; ch.z = car.z - sn * sx * side; ch.y = 0; ch.g.rotation.set(0, 0, 0); ch.an.mode = 'idle';
+function exitToFoot(car, ch) { ch.inCar = null; const sx = car.S.wid / 2 + .7; const cs = Math.cos(car.yaw), sn = Math.sin(car.yaw); const side = car.drv === ch ? 1 : -1; if (!ch.isPlayer && typeof pulseDoor === 'function') pulseDoor(car, side, .9); ch.x = car.x + cs * sx * side; ch.z = car.z - sn * sx * side; ch.y = 0; ch.g.rotation.set(0, 0, 0); ch.an.mode = 'idle';
   if (ch.cop) { if (!WANTED.cops.includes(ch)) WANTED.cops.push(ch); } }
 function copFootAI(c, dt, P) {
   tickBubble(c, dt); if (c.dead) { c.an.mode = 'dead'; animChar(c, dt); return; }

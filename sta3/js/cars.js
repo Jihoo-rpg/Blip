@@ -13,6 +13,7 @@ const CT = {
   truck: { n: '1톤 트럭', len: 5.1, wid: 1.8, h1: .7, h2: .9, cab: [1.6, 1.5], max: 36, acc: 7, grip: 6, hp: 150, cols: [0x1f4fa8, 0xdadada], truck: 1 },
   sports: { n: '스포츠카', len: 4.5, wid: 1.95, h1: .5, h2: .45, cab: [1.9, -.3], max: 62, acc: 15, grip: 9, hp: 90, cols: [0xd61f2b, 0xf4c542, 0x111111, 0x1fa8d6] },
   van: { n: '승합차', len: 5.2, wid: 1.95, h1: .9, h2: 1.1, cab: [4.2, -.4], max: 38, acc: 7, grip: 6, hp: 140, cols: [0xeeeeee, 0x9aa3ad, 0x1f2f4f] },
+  bike: { n: '스포츠 바이크', len: 2.1, wid: .75, h1: .6, h2: 0, cab: [0, 0], max: 62, acc: 16, grip: 8, hp: 60, cols: [0x1f2c48, 0xc0392b, 0x111111, 0xf4f4f0, 0x2a7a3a, 0xf39c12], bike: 1, sport: 1 },
   scooter: { n: '배달 스쿠터', len: 1.9, wid: .7, h1: .5, h2: 0, cab: [0, 0], max: 30, acc: 10, grip: 9, hp: 50, cols: [0xd61f2b, 0x1f6fd6, 0xffffff], bike: 1 },
 };
 const CAR_TXT = {};
@@ -33,11 +34,11 @@ const CAR_SHAPE = {
 };
 function carGeo(type, color, rnd0, lite) {
   const r = rnd0 || Math.random; const S0 = CAR_SHAPE[type]; const k = .94 + r() * .1, kh = .96 + r() * .08; const S = Object.assign({}, S0, { L: S0.L * k, roof: S0.roof * kh, hl: S0.hl * (.9 + r() * .2) });
-  const L = S.L, W = S.W, R = S.R, parts = []; const add = (g, c) => parts.push(tint(g, c));
+  const L = S.L, W = S.W, R = S.R, parts = [], gparts = [], iparts = []; const add = (g, c) => (c === 0x1d2a33 && !lite ? gparts : parts).push(tint(g, c));
   const B = (w, h, d, x, y, z, c) => add(new T.BoxGeometry(w, h, d).translate(x, y, z), c);
   const dark = 0x141414, chrome = 0xc9ced3, glass = 0x1d2a33, body = color;
   // 옆모습을 앞뒤로(폭 방향) 밀어내서 둥근 모서리 차체
-  const ext = (shape, depth, bev, c, x) => { const g = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: lite ? 1 : 2, curveSegments: lite ? 3 : 8 }); g.rotateY(-Math.PI / 2); g.translate((x || 0) + depth / 2, 0, 0); add(g, c); };
+  const ext = (shape, depth, bev, c, x) => { const g = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev * .35, bevelSegments: lite ? 1 : 2, curveSegments: lite ? 3 : 8 }); g.rotateY(-Math.PI / 2); g.translate((x || 0) + depth / 2, 0, 0); add(g, c); };
   const zF = L / 2, zR = -L / 2; const wb = S.style === 'bus' ? L * .58 : L * (S.style === 'van' ? .6 : .6); const zwf = S.style === 'bus' ? zF - 2.4 : zF - L * .2, zwr = zwf - wb; const yb = S.bh, Ra = R + .07;
   const lower = new T.Shape(); lower.moveTo(zR + .12, yb);
   lower.lineTo(zwr - Ra, yb); lower.absarc(zwr, yb - .02, Ra, Math.PI, 0, true); lower.lineTo(zwf - Ra, yb); lower.absarc(zwf, yb - .02, Ra, Math.PI, 0, true);
@@ -65,9 +66,9 @@ function carGeo(type, color, rnd0, lite) {
     B(W - .2, 1.5, .03, 0, S.belt + .95, L / 2 - .05, glass); B(.04, 1.9, .9, -W / 2 - .01, S.bh + 1.15, L / 2 - 1.3, glass); B(.04, 1.9, .9, -W / 2 - .01, S.bh + 1.15, -.5, glass); B(W - .1, .18, L - .4, 0, S.roof + .05, 0, 0xdedede); B(W * .5, .25, 1.6, 0, S.roof + .25, -L * .25, 0xcfcfcf); }
   // 범퍼 · 그릴 · 등 · 번호판
   const yl = S.style === 'van' || S.style === 'truck' || S.style === 'bus' ? S.bh + .55 : S.hood - .16, ytl = S.style === 'sedan' ? S.deck - .14 : S.belt - .1;
-  B(W - .02, .18, .14, 0, yb + .1, zF + .02, S.style === 'sports' ? body : 0x2a2a2a); B(W - .02, .18, .14, 0, yb + .12, zR - .02, 0x2a2a2a);
+  B(W - .02, .2, .14, 0, yb + .12, zF + .02, body); B(W - .02, .045, .15, 0, yb + .05, zF + .025, 0x1a1a1a); B(W - .04, .018, .16, 0, yb + .17, zF + .03, chrome); B(W - .02, .2, .14, 0, yb + .14, zR - .02, body); B(W - .02, .045, .15, 0, yb + .06, zR - .025, 0x1a1a1a); B(W - .04, .018, .16, 0, yb + .2, zR - .03, chrome);
   B(W * .42, .16, .05, 0, yl - .06, zF + .04, dark); for (let i = 0; i < 3; i++) B(W * .4, .015, .02, 0, yl - .12 + i * .05, zF + .07, chrome);
-  for (const s of [-1, 1]) { B(W * .2, .1, .06, s * W * .34, yl, zF + .03, 0xfff6d8); B(W * .16, .025, .07, s * W * .34, yl - .065, zF + .035, 0x9fd8ff);
+  for (const s of [-1, 1]) { B(W * .27, .15, .07, s * W * .33, yl, zF + .03, 0x9a9ea3); B(W * .245, .125, .08, s * W * .33, yl, zF + .04, 0xf6f8ff); B(W * .08, .07, .085, s * W * .27, yl, zF + .045, 0xffffff); B(W * .07, .045, .08, s * W * .44, yl - .02, zF + .03, 0xf5a623);
     B(W * .22, .12, .06, s * W * .33, ytl, zR - .02, 0xb3141a); B(W * .08, .06, .065, s * W * .27, ytl - .02, zR - .03, 0xf0f0f0); }
   if (S.style === 'sedan' || S.style === 'hatch') B(W * .5, .04, .06, 0, ytl + .02, zR - .02, 0x8a0f14);
   B(.52, .12, .02, 0, yb + .26, zF + .1, type === 'taxi' || type === 'bus' ? 0xf2d000 : 0xf4f4f4); B(.52, .12, .02, 0, yb + .32, zR - .1, type === 'taxi' || type === 'bus' ? 0xf2d000 : 0xf4f4f4);
@@ -80,20 +81,58 @@ function carGeo(type, color, rnd0, lite) {
   const rimC = pick([0xbfc4c9, 0x9aa0a6, 0x2a2a2a, 0xd8d8d8]), spokes = type === 'sports' ? 10 : pick([5, 5, 6, 10]);
   for (const z of [zwf, zwr]) for (const s of [-1, 1]) { const x = s * (W / 2 - .13); const t = new T.CylinderGeometry(R, R, .25, lite ? 9 : 16); t.rotateZ(Math.PI / 2); t.translate(x, R, z); add(t, dark); if (lite) { const rm = new T.CylinderGeometry(R * .6, R * .6, .26, 7); rm.rotateZ(Math.PI / 2); rm.translate(x, R, z); add(rm, rimC); continue; }
     const rim = new T.CylinderGeometry(R * .66, R * .66, .26, 14); rim.rotateZ(Math.PI / 2); rim.translate(x + s * .005, R, z); add(rim, 0x2f2f2f);
-    for (let i = 0; i < spokes; i++) { const a = i / spokes * Math.PI * 2; const sp = new T.BoxGeometry(.02, R * .58, .05); sp.translate(0, R * .3, 0); sp.rotateX(a); sp.translate(x + s * .135, R, z); add(sp, rimC); }
+    const wire = spokes === 10 && type !== 'sports'; const ns = wire ? 18 : spokes; for (let i = 0; i < ns; i++) { const a = i / ns * Math.PI * 2; const sp = new T.BoxGeometry(.015, R * .6, wire ? .014 : .05); sp.translate(0, R * .3, 0); if (wire) sp.rotateZ(i % 2 ? .25 : -.25); sp.rotateX(a); sp.translate(x + s * .135, R, z); add(sp, rimC); }
+    const ring = new T.TorusGeometry(R * .64, .018, 5, 18); ring.rotateY(Math.PI / 2); ring.translate(x + s * .13, R, z); add(ring, rimC); const side = new T.TorusGeometry(R * .84, R * .1, 4, 18); side.rotateY(Math.PI / 2); side.translate(x + s * .1, R, z); add(side, 0x262626);
+    const liner = new T.CylinderGeometry(R + .08, R + .08, .3, 12, 1, true, -Math.PI / 2, Math.PI); liner.rotateZ(Math.PI / 2); liner.translate(x - s * .06, R + .02, z); add(liner, 0x0a0a0a); // 바퀴 아치 안쪽
     const hub = new T.CylinderGeometry(R * .16, R * .16, .27, 8); hub.rotateZ(Math.PI / 2); hub.translate(x + s * .005, R, z); add(hub, rimC); }
   if (S.style === 'bus') for (const s of [-1, 1]) { const t = new T.CylinderGeometry(R, R, .25, 16); t.rotateZ(Math.PI / 2); t.translate(s * (W / 2 - .13), R, zwr - 1.2); add(t, dark); }
-  return { geo: mergeGeos(parts), S };
+  // 옆 크롬 띠 · 헤드라이트 렌즈
+  if (S.style !== 'bus') for (const sd of [-1, 1]) { B(.02, .035, L * .86, sd * (W / 2 + .012), yb + (S.belt - yb) * .45, -.05, 0x2a2a2a); B(.022, .012, L * .86, sd * (W / 2 + .015), yb + (S.belt - yb) * .45 + .02, -.05, chrome); B(.02, .02, L * .7, sd * (W / 2 + .01), S.belt - .02, -.1, 0x1c1c1c); }
+  // 실내 (유리로 비쳐 보여요): 대시보드 · 핸들 · 앞좌석 2 + 머리받침 · 뒷좌석
+  if (!lite && (S.style === 'sedan' || S.style === 'hatch' || S.style === 'van' || S.style === 'truck')) { const ic = pick([0x2a2a2a, 0x3a3530, 0xb8a88a, 0x4a4a52]); const IB = (w, h, d, x, y, z, c, rx) => { const g = new T.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); g.translate(x, y, z); iparts.push(tint(g, c)); };
+    const zws = S.style === 'van' || S.style === 'truck' ? zF - .4 : zF - S.hl, zd = zws - .15, zs = zd - (S.style === 'van' || S.style === 'truck' ? .7 : S.ws + .5); const ys = yb + .25;
+    IB(W * .84, .22, .35, 0, S.belt - .02, zd, 0x1a1a1a); const wh = new T.TorusGeometry(.17, .022, 5, 14); wh.rotateX(-.35); wh.translate(W * .22, S.belt + .08, zd - .25); iparts.push(tint(wh, 0x111111));
+    for (const sd of [-1, 1]) { IB(.48, .14, .5, sd * W * .22, ys, zs, ic); IB(.48, .62, .12, sd * W * .22, ys + .38, zs - .27, ic, -.15); IB(.26, .16, .1, sd * W * .22, ys + .78, zs - .32, ic); }
+    if (S.style !== 'truck' && L > 4) { IB(W * .8, .14, .5, 0, ys, zs - .95, ic); IB(W * .8, .58, .12, 0, ys + .36, zs - 1.2, ic, -.12); } IB(.2, .25, .6, 0, ys - .02, zs + .05, 0x1a1a1a); }
+  // 문 자리: 앞문 (앞바퀴 뒤 ~ B필러)
+  const zH = S.style === 'van' || S.style === 'truck' ? zF - .45 : zF - S.hl + .05, dl = S.style === 'sports' ? 1.25 : S.style === 'truck' ? 1.15 : S.style === 'van' ? 1 : S.style === 'hatch' && type === 'compact' ? .95 : 1.1;
+  const door = (S.style === 'bus') ? null : { zH, dl, y0: yb + .06, belt: S.belt, top: S.style === 'truck' ? S.roof - .12 : S.style === 'van' ? S.belt + .75 : S.roof - .1, ws: S.style === 'van' || S.style === 'truck' ? .1 : S.ws, gx: S.style === 'van' || S.style === 'truck' ? W / 2 - .02 : W * .4 + .05 };
+  return { geo: mergeGeos(parts), glass: gparts.length ? mergeGeos(gparts.map(g => g.index ? g.toNonIndexed() : g)) : null, inside: iparts.length ? mergeGeos(iparts.map(g => g.index ? g.toNonIndexed() : g)) : null, S, door };
 }
+const CARGLASS = new T.MeshPhongMaterial({ color: 0x223038, transparent: true, opacity: .48, shininess: 140, specular: 0xcccccc, depthWrite: false, side: T.DoubleSide });
+// 앞문 한 짝: 경첩(앞쪽)을 축으로 열려요. side +1 = 운전석(왼쪽, +x)
+function doorMesh(D, W, color, side) { const piv = new T.Group(); piv.position.set(side * (W / 2 - .01), 0, D.zH); const P = [];
+  const panel = new T.BoxGeometry(.05, D.belt - D.y0, D.dl); panel.translate(side * .02, (D.belt + D.y0) / 2, -D.dl / 2); P.push(tint(panel, color));
+  const gl = D.top - D.belt; const fr = new T.Shape(); fr.moveTo(0, 0); fr.lineTo(-D.dl + .08, 0); fr.lineTo(-D.dl + .12, gl); fr.lineTo(-D.ws * .8 - .02, gl); fr.lineTo(-.02, .04); fr.closePath(); const fg = new T.ShapeGeometry(fr); fg.rotateY(-Math.PI / 2); const glass = tint(fg, 0x1d2a33); glass.translate(side * (D.gx - (W / 2 - .01)), D.belt, 0); P.push(glass);
+  const g2 = null;
+  const topb = new T.BoxGeometry(.04, .04, D.dl - D.ws * .8); topb.translate(side * (D.gx - (W / 2 - .01)), D.top + .01, -(D.dl + D.ws * .8) / 2 + .04); P.push(tint(topb, color));
+  const h = new T.BoxGeometry(.03, .03, .16); h.translate(side * .055, D.belt - .12, -D.dl + .25); P.push(tint(h, 0xc9ced3)); // 손잡이
+  const inner = new T.BoxGeometry(.02, D.belt - D.y0 - .1, D.dl - .1); inner.translate(-side * .01, (D.belt + D.y0) / 2, -D.dl / 2); P.push(tint(inner, 0x2a2a2a)); // 문 안쪽
+  const G2 = [glass]; const op = P.filter(g => !G2.includes(g)); const m = new T.Mesh(mergeGeos(op.map(g => g.index ? g.toNonIndexed() : g)), new T.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x444444, side: T.DoubleSide })); m.castShadow = true; piv.add(m); piv.add(new T.Mesh(mergeGeos([glass.index ? glass.toNonIndexed() : glass]), CARGLASS)); return piv; }
 function carModel(type, color) {
   const CTS = CT[type], parts = [];
   let m, grp = new T.Group(); const W = CTS.wid;
-  if (CTS.bike) { const B = (w, h, d, x, y, z, c) => parts.push(boxGeo(w, h, d, x, y, z, c)); const dark = 0x151515;
+  if (CTS.sport) { const P2 = []; const E = (rx, ry, rz, x, y, z, c, rot) => { const g = new T.SphereGeometry(1, 14, 10); g.scale(rx, ry, rz); if (rot) g.rotateX(rot); g.translate(x, y, z); P2.push(tint(g, c)); }; const Bx = (w, h, d, x, y, z, c, rot) => { const g = new T.BoxGeometry(w, h, d); if (rot) g.rotateX(rot); g.translate(x, y, z); P2.push(tint(g, c)); };
+      const Cy = (r1, r2, h, x, y, z, c, rz, rx) => { const g = new T.CylinderGeometry(r1, r2, h, 14); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); P2.push(tint(g, c)); }; const dk = 0x141414, sil = 0xb8bec4;
+      E(.2, .2, .62, 0, .78, .55, color, -.35); E(.26, .2, .42, 0, .62, .3, color); Bx(.05, .32, .5, .21, .62, .32, color); Bx(.05, .32, .5, -.21, .62, .32, color); // 앞 카울 · 옆 카울
+      E(.2, .14, .34, 0, .95, .08, color); E(.15, .06, .4, 0, .92, -.35, 0x1a1a1a); E(.13, .1, .3, 0, .95, -.62, color, .3); // 탱크 · 안장 · 꼬리
+      const ws = new T.SphereGeometry(.2, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2); ws.scale(.9, 1, .5); ws.rotateX(-1); ws.translate(0, 1.02, .66); P2.push(tint(ws, 0x2a3a44)); // 바람막이
+      Bx(.24, .22, .4, 0, .48, .1, 0x5a5f66); Cy(.08, .08, .26, 0, .4, .2, sil, Math.PI / 2); for (const i of [-1, 0, 1]) Bx(.26, .02, .3, 0, .5 + i * .05, .1, 0x777777); // 엔진
+      Cy(.05, .06, .55, .16, .5, -.52, sil, 0, Math.PI / 2 + .35); Cy(.065, .065, .14, .16, .58, -.78, 0x333333, 0, Math.PI / 2 + .35); // 배기구
+      for (const sd of [-1, 1]) { Cy(.022, .022, .62, sd * .09, .52, .78, sil, 0, -.45); } Bx(.5, .03, .03, 0, .98, .5, dk); for (const sd of [-1, 1]) Cy(.018, .018, .1, sd * .25, .98, .5, 0x333333, Math.PI / 2); // 포크 · 핸들
+      Bx(.18, .09, .04, 0, .84, .86, 0xfff6d8); Bx(.14, .05, .04, 0, .88, -.8, 0xb3141a); Bx(.14, .09, .02, 0, .7, -.82, 0xf2f2f2); Cy(.03, .03, .55, 0, .42, -.42, dk, 0, Math.PI / 2 - .3); // 등 · 번호판 · 스윙암
+      for (const z of [-.68, .72]) { const t = new T.TorusGeometry(.26, .065, 8, 18); t.rotateY(Math.PI / 2); t.translate(0, .32, z); P2.push(tint(t, dk)); const r = new T.CylinderGeometry(.21, .21, .06, 16); r.rotateZ(Math.PI / 2); r.translate(0, .32, z); P2.push(tint(r, 0x2a2a2a)); for (let i = 0; i < 6; i++) { const sp = new T.BoxGeometry(.02, .19, .035); sp.translate(0, .1, 0); sp.rotateX(i / 6 * Math.PI * 2); sp.translate(.035, .32, z); P2.push(tint(sp, sil)); } const dsk = new T.CylinderGeometry(.15, .15, .01, 16); dsk.rotateZ(Math.PI / 2); dsk.translate(.06, .32, z); P2.push(tint(dsk, 0x9a9a9a)); }
+      m = new T.Mesh(mergeGeos(P2.map(g => g.index ? g.toNonIndexed() : g)), new T.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x555555 })); }
+  else if (CTS.bike) { const B = (w, h, d, x, y, z, c) => parts.push(boxGeo(w, h, d, x, y, z, c)); const dark = 0x151515;
     const sh = new T.SphereGeometry(.32, 10, 8); sh.scale(.75, .7, 1.6); sh.translate(0, .62, -.05); parts.push(tint(sh, color)); B(.3, .1, .62, 0, .9, -.18, dark); const fr = new T.SphereGeometry(.2, 8, 6); fr.scale(1, 1.6, .8); fr.translate(0, .78, .55); parts.push(tint(fr, color));
     B(.06, .55, .06, 0, 1.05, .62, 0x888888); B(.62, .04, .04, 0, 1.32, .62, dark); B(.18, .1, .06, 0, 1.12, .72, 0xfff6d8); B(.5, .45, .45, 0, 1.1, -.62, 0xd61f2b); B(.52, .06, .47, 0, 1.34, -.62, 0xaa1820);
     for (const z of [-.68, .66]) { const w = new T.CylinderGeometry(.27, .27, .12, 14); w.rotateZ(Math.PI / 2); w.translate(0, .27, z); parts.push(tint(w, dark)); const h = new T.CylinderGeometry(.13, .13, .13, 8); h.rotateZ(Math.PI / 2); h.translate(0, .27, z); parts.push(tint(h, 0xaaaaaa)); }
     m = new T.Mesh(mergeGeos(parts), new T.MeshPhongMaterial({ vertexColors: true, shininess: 60 })); }
-  else { const { geo, S } = carGeo(type, color); m = new T.Mesh(geo, new T.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x444444 }));
+  else { const { geo, S, door, glass, inside } = carGeo(type, color); if (glass) grp.add(new T.Mesh(glass, CARGLASS)); if (inside) grp.add(new T.Mesh(inside, new T.MeshLambertMaterial({ vertexColors: true }))); m = new T.Mesh(geo, new T.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x444444 }));
+    if (door) { grp.doors = {}; for (const sd of [1, -1]) { const dp = doorMesh(door, W, color, sd); grp.add(dp); grp.doors[sd] = dp; }
+      // 문 열면 보이는 실내: 어두운 문틀 · 시트 · 핸들
+      const ins = []; for (const sd of [1, -1]) { const o = new T.BoxGeometry(.02, door.belt - door.y0 - .06, door.dl - .06); o.translate(sd * (W / 2 + .006), (door.belt + door.y0) / 2, door.zH - door.dl / 2); ins.push(tint(o, 0x161616)); }
+      const im = new T.Mesh(mergeGeos(ins.map(g => g.index ? g.toNonIndexed() : g)), new T.MeshLambertMaterial({ vertexColors: true })); grp.add(im); grp.doorInfo = door; }
     if (CTS.police) { const lb = new T.Mesh(mergeGeos([boxGeo(W * .62, .1, .28, 0, 0, 0, 0x222222), boxGeo(W * .28, .14, .26, -W * .15, .1, 0, 0xff2020), boxGeo(W * .28, .14, .26, W * .15, .1, 0, 0x2050ff)]), new T.MeshLambertMaterial({ vertexColors: true, emissive: 0x220000 })); lb.position.set(0, S.roof + .04, -.2); grp.add(lb);
       const st = mergeGeos([-1, 1].flatMap(s => [boxGeo(.02, .16, S.L * .85, s * (W / 2 + .005), S.belt - .22, 0, 0xc6f01e), boxGeo(.02, .06, S.L * .85, s * (W / 2 + .006), S.belt - .38, 0, 0xffffff)])); grp.add(new T.Mesh(st, new T.MeshLambertMaterial({ vertexColors: true })));
       for (const s of [-1, 1]) { const t = textPlane('pol', '경찰 POLICE', '#1b2a4a', '#ffffff', 1.7, .32); t.rotation.y = s * Math.PI / 2; t.position.set(s * (W / 2 + .03), S.belt - .02, -.3); grp.add(t); } }
@@ -101,7 +140,7 @@ function carModel(type, color) {
       for (const s of [-1, 1]) { const t3 = textPlane('taxi2', '개인택시', color === 0xf08a24 ? '#f08a24' : '#e8e8e4', '#1a3f8f', 1.2, .26); t3.rotation.y = s * Math.PI / 2; t3.position.set(s * (W / 2 + .03), S.belt - .2, -.2); grp.add(t3); } }
     if (CTS.bus) { const t = textPlane('bus' + color, color === 0x3fa34d ? '3216 잠실' : '362 잠실역', '#111', '#ffcc33', 1.8, .34); t.position.set(0, S.roof - .25, S.L / 2 + .02); grp.add(t); for (const s of [-1, 1]) { const t2 = textPlane('bus2' + color, color === 0x3fa34d ? '3216 송파 ↔ 잠실' : '362 잠실역 ↔ 가락시장', '#111', '#ffcc33', 2.6, .3); t2.rotation.y = s * Math.PI / 2; t2.position.set(s * (W / 2 + .03), S.roof - .25, 1); grp.add(t2); } } }
   m.castShadow = true; grp.add(m);
-  if (CTS.bike) { const t = textPlane('baedal', '배달', '#d61f2b', '#fff', .46, .2); t.position.set(0, 1.1, -.86); t.rotation.y = Math.PI; grp.add(t); }
+  if (CTS.bike && !CTS.sport) { const t = textPlane('baedal', '배달', '#d61f2b', '#fff', .46, .2); t.position.set(0, 1.1, -.86); t.rotation.y = Math.PI; grp.add(t); }
   scene.add(grp); return { g: grp, body: m };
 }
 function spawnCar(type, x, z, yaw, opt) {
@@ -110,7 +149,9 @@ function spawnCar(type, x, z, yaw, opt) {
   CARS.push(c); placeCar(c); return c;
 }
 function removeCar(c) { scene.remove(c.g); c.body.geometry.dispose(); c.gone = true; if (c.eng) c.eng.stop(); if (c.sir) c.sir.stop(); if (c.drv && !c.drv.isPlayer && !c.drv.mission) removeChar(c.drv); for (const p of c.pas) if (!p.isPlayer && !p.mission) removeChar(p); const i = CARS.indexOf(c); if (i >= 0) CARS.splice(i, 1); }
-function placeCar(c) { c.g.position.set(c.x, c.y, c.z); c.g.rotation.set(c.pitch, c.yaw, c.roll, 'YXZ'); }
+function placeCar(c) { c.g.position.set(c.x, c.y, c.z); c.g.rotation.set(c.pitch, c.yaw, c.roll, 'YXZ');
+  const D = c.g.doors; if (D) { c.dOpen = c.dOpen || { 1: 0, '-1': 0 }; for (const sd of [1, -1]) { if (c.doorT && c.doorT[sd] > 0) { c.doorT[sd] -= 1 / 60; c.dOpen[sd] = Math.min(1, c.dOpen[sd] + .12); } else if (!c.holdDoor || !c.holdDoor[sd]) c.dOpen[sd] = Math.max(0, c.dOpen[sd] - .07); D[sd].rotation.y = -sd * 1.1 * Math.sin(c.dOpen[sd] * Math.PI / 2); } } }
+function pulseDoor(c, sd, t) { if (!c.g.doors) return; (c.doorT || (c.doorT = {}))[sd] = t || .8; sfx('door', c.x, c.z, .6); }
 // 차의 충돌 원 2개 (앞 · 뒤)
 function carCircles(c) { const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), h = Math.max(0, c.half); return [[c.x + fx * h, c.z + fz * h], [c.x - fx * h, c.z - fz * h]]; }
 
@@ -170,7 +211,7 @@ function lanePoint(e, d, s, lane) { const [rx, rz] = laneRight(e, d); const lo =
 function spawnTraffic(px, pz) {
   for (let t = 0; t < 10; t++) { const e = MAP.edges[Math.floor(Math.random() * MAP.edges.length)]; if (e.r.w < 10) continue; const d = Math.random() < .5 ? 1 : -1, lane = rint(0, LANES(e.r).length - 1); const m0 = nodeMargin(d > 0 ? e.a : e.b, e), m1 = nodeMargin(d > 0 ? e.b : e.a, e); if (e.L - m0 - m1 < 10) continue; const s = rnd(m0, e.L - m1);
     const [x, z] = lanePoint(e, d, s, lane); const dd = Math.hypot(x - px, z - pz); if (dd < 70 || dd > 230) continue; if (CARS.some(c => Math.hypot(c.x - x, c.z - z) < 12)) continue;
-    const r = Math.random(); const type = e.r.name === '송파대로' && r < .12 ? 'bus' : r < .2 ? 'taxi' : r < .45 ? 'sedan' : r < .58 ? 'compact' : r < .7 ? 'suv' : r < .78 ? 'van' : r < .85 ? 'truck' : r < .9 ? 'sports' : e.r.w < 20 && r < .97 ? 'scooter' : 'sedan';
+    const r = Math.random(); const type = e.r.name === '송파대로' && r < .12 ? 'bus' : r < .2 ? 'taxi' : r < .45 ? 'sedan' : r < .58 ? 'compact' : r < .7 ? 'suv' : r < .78 ? 'van' : r < .85 ? 'truck' : r < .9 ? 'sports' : e.r.w < 20 && r < .95 ? 'scooter' : r < .97 ? 'bike' : 'sedan';
     const yaw = Math.atan2(e.dx * d, e.dz * d); const c = spawnCar(type, x, z, yaw, { ai: 'traffic', e, d, s, lane, tv: (e.r.w >= 26 ? 15 : e.r.w >= 16 ? 12 : 8) * rnd(.85, 1.1) });
     const drv = makeChar(pedSpec()); drv.inCar = c; c.drv = drv; drv.an.mode = type === 'scooter' ? 'drive' : 'drive'; return c; }
 }
@@ -219,6 +260,7 @@ function updateCars(dt, P) {
   updateLightColors();
   for (let i = CARS.length - 1; i >= 0; i--) { const c = CARS[i]; const d = Math.hypot(c.x - P.x, c.z - P.z);
     if (!c.mission && c !== P.car && (d > 280 || (c.wreck && d > 120))) { removeCar(c); continue; }
+    if (c.dOpen && (c.dOpen[1] > 0 || c.dOpen[-1] > 0 || (c.doorT && (c.doorT[1] > 0 || c.doorT[-1] > 0)))) placeCar(c);
     c.g.visible = d < 420;
     if (c.fire > 0) { c.fire -= dt; if (Math.random() < .6) FX.fire(c.x + rnd(-.5, .5), 1.2, c.z + rnd(-.5, .5)); if (c.fire <= 0) explodeCar(c); }
     else if (!c.wreck && c.hp < c.S.hp * .35 && Math.random() < .3) FX.smoke(c.x + Math.sin(c.yaw) * c.S.len * .4, 1.1, c.z + Math.cos(c.yaw) * c.S.len * .4, .8);
@@ -245,5 +287,5 @@ function collideCars(a, b) {
       if (imp > 4) { carDamage(a, imp * 1.3, 'car'); carDamage(b, imp * 1.3, 'car'); if (a === PLAYER.car || b === PLAYER.car) { shake(Math.min(1, imp / 20)); const o = a === PLAYER.car ? b : a; if (o.S.police) crime('hitcop', o.x, o.z); } } }
     placeCar(a); placeCar(b); return; }
 }
-function seatChar(c, ch) { const S = c.S, i = c.pas.indexOf(ch), sx = S.bike ? 0 : ch === c.drv ? -S.wid * .22 : S.wid * .22, sz = S.bike ? -.1 : i > 0 ? -1 : (S.bus ? S.len / 2 - 1.2 : .15); const cs = Math.cos(c.yaw), sn = Math.sin(c.yaw);
-  ch.x = c.x + cs * sx + sn * sz; ch.z = c.z - sn * sx + cs * sz; ch.y = c.y + (S.bike ? .45 : S.bus ? .55 : c.type === 'sports' ? -.1 : c.type === 'suv' || c.type === 'van' || c.type === 'truck' ? .2 : .1); ch.yaw = c.yaw; ch.an.mode = ch === c.drv ? 'drive' : 'passenger'; ch.an.steer = c.steer; animChar(ch, 1 / 60); placeChar(ch); ch.g.rotation.x = c.pitch; ch.g.rotation.z = c.roll; ch.g.visible = c.g.visible; }
+function seatChar(c, ch) { const S = c.S, i = c.pas.indexOf(ch), sx = S.bike ? 0 : ch === c.drv ? S.wid * .22 : -S.wid * .22, sz = S.bike ? -.1 : i > 0 ? -1 : (S.bus ? S.len / 2 - 1.2 : .15); const cs = Math.cos(c.yaw), sn = Math.sin(c.yaw);
+  ch.x = c.x + cs * sx + sn * sz; ch.z = c.z - sn * sx + cs * sz; ch.y = c.y + (S.bike ? .45 : S.bus ? .55 : c.type === 'sports' ? -.1 : c.type === 'suv' || c.type === 'van' || c.type === 'truck' ? .2 : .1); ch.yaw = c.yaw; ch.an.mode = ch === c.drv ? (S.bike ? 'ride' : 'drive') : 'passenger'; ch.an.steer = c.steer; animChar(ch, 1 / 60); placeChar(ch); ch.g.rotation.x = c.pitch; ch.g.rotation.z = c.roll; ch.g.visible = c.g.visible; }

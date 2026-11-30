@@ -133,7 +133,7 @@ function enterCar(c) {
   $('veh').textContent = c.S.n; $('veh').style.opacity = 1; UI.vehT = 3; IN.held.aim = false; document.getElementById('bAim') && $('bAim').classList.remove('on');
   if (!Radio.active && !c.S.bike && !c.S.police) Radio.start(); if (!c.S.bike) { $('radio').innerHTML = Radio.cur.n + (Radio.cur.g ? `<small>${Radio.cur.g}</small>` : ''); $('radio').style.opacity = 1; UI.radioT = 2.5; }
 }
-function exitCar() { const P = PLAYER, c = P.inCar; const sp = Math.abs(c.v); leaveCarNow(); Radio.stop(); sfx('door', c.x, c.z, .8);
+function exitCar() { const P = PLAYER, c = P.inCar; const sp = Math.abs(c.v); if (sp < 4 && c.g.doors && !c.S.bike) { P.seq = { k: 'out', car: c, t: 0, sd: 1 }; c.v = 0; if (c.eng) c.eng.set(.15, .1, c.x, c.z, .05); return; } leaveCarNow(); Radio.stop(); sfx('door', c.x, c.z, .8);
   if (sp > 9) { // 달리는 차에서 뛰어내리기
     hurtPlayer(Math.min(30, sp * .8), null, 'fall'); P.vx = Math.sin(c.yaw) * sp * .4 - Math.cos(c.yaw) * 3; P.vz = Math.cos(c.yaw) * sp * .4 + Math.sin(c.yaw) * 3; P.an.mode = 'hit'; P.an.t = 0; } }
 function carUpdate(P, dt) {
@@ -152,6 +152,38 @@ function carUpdate(P, dt) {
   if ((c.wreck || c.sink > 1.2) && !P.dead) { leaveCarNow(); Radio.stop(); }
 }
 function nextRadio() { const s = Radio.nextSt(); if (!Radio.active && !s.off) Radio.start(); $('radio').innerHTML = s.n + (s.g ? `<small>${s.g}</small>` : ''); $('radio').style.opacity = 1; UI.radioT = 2.5; sfx('click'); }
+
+
+/* ---------- 차 타기 동작: 문으로 걸어가기 → 문 열기 → (운전자 끌어내기) → 올라타기 → 문 닫기 ---------- */
+function carLocal(c, lx, lz) { const cs = Math.cos(c.yaw), sn = Math.sin(c.yaw); return [c.x + cs * lx + sn * lz, c.z - sn * lx + cs * lz]; }
+function startEnter(c) { const P = PLAYER; if (c.locked) { toastHelp('잠긴 차예요'); return; }
+  if (!c.g.doors || c.S.bike || c.S.bus) { enterCar(c); return; }
+  const D = c.g.doorInfo, sd = 1; const [dx, dz] = carLocal(c, sd * (c.S.wid / 2 + .55), D.zH - D.dl * .75); P.seq = { k: 'go', car: c, t: 0, sd, dx, dz, jack: c.drv && !c.drv.isPlayer && !c.drv.dead ? c.drv : null }; }
+function seqUpdate(P, dt) { const S = P.seq, c = S.car; S.t += dt; const A = P.an;
+  if (c.gone || c.wreck) { P.seq = null; return; }
+  if (S.k === 'go') { const [dx, dz] = carLocal(c, S.sd * (c.S.wid / 2 + .55), c.g.doorInfo.zH - c.g.doorInfo.dl * .75); const ex = dx - P.x, ez = dz - P.z, d = Math.hypot(ex, ez);
+    if (Math.abs(c.v) > 4 && !S.jack) { P.seq = null; return; } if (S.jack && Math.abs(c.v) > 1) { c.v *= .9; }
+    if (d < .2 || S.t > 3) { P.x = dx; P.z = dz; S.k = 'open'; S.t = 0; c.holdDoor = { [S.sd]: 1 }; if (S.jack) { c.ai = 'stopped'; c.stopT = 99; } }
+    else { const sp = Math.min(d / dt, 4.8); P.yaw += wrapA(Math.atan2(ex, ez) - P.yaw) * Math.min(1, dt * 12); P.x += ex / d * sp * dt; P.z += ez / d * sp * dt; A.mode = 'idle'; A.sp = sp; } }
+  else { const face = c.yaw - S.sd * Math.PI / 2; P.yaw += wrapA(face - P.yaw) * Math.min(1, dt * 14); A.sp = 0; }
+  if (S.k === 'open') { A.mode = 'reach'; c.dOpen[S.sd] = Math.min(1, S.t / .38); if (S.t > .1 && !S.snd) { S.snd = 1; sfx('door', c.x, c.z, .8); } placeCar(c); if (S.t > .4) { S.k = S.jack ? 'jack' : 'in'; S.t = 0; } }
+  else if (S.k === 'jack') { A.mode = 'pull'; A.t = S.t; const d = S.jack; c.dOpen[S.sd] = 1; placeCar(c);
+    if (S.t > .3 && !S.pulled) { S.pulled = 1; sfx('punch', c.x, c.z, .7); jackDriver(c, d, S.sd); }
+    if (S.t > .95) { S.k = 'in'; S.t = 0; } }
+  else if (S.k === 'in') { A.mode = 'getin'; c.dOpen[S.sd] = 1; const k = Math.min(1, S.t / .45); const [dx, dz] = carLocal(c, S.sd * (c.S.wid / 2 + .55), c.g.doorInfo.zH - c.g.doorInfo.dl * .75); const [sx, sz] = carLocal(c, S.sd * c.S.wid * .22, .15);
+    P.x = lerp(dx, sx, k); P.z = lerp(dz, sz, k); P.y = k * (c.y + .1); P.yaw = c.yaw - S.sd * Math.PI / 2 * (1 - k); placeCar(c);
+    if (S.t > .45) { c.holdDoor = null; c.drv = null; enterCar(c); P.seq = { k: 'close', car: c, t: 0, sd: S.sd }; c.dOpen[S.sd] = 1; c.doorT = { [S.sd]: 0 }; } }
+  else if (S.k === 'close') { seatChar(c, P); if (S.t > .12 && !S.snd) { S.snd = 1; sfx('door', c.x, c.z, 1); } placeCar(c); if (S.t > .35) P.seq = null; return; }
+  else if (S.k === 'out') { seatChar(c, P); c.holdDoor = { [S.sd]: 1 }; c.dOpen[S.sd] = Math.min(1, S.t / .3); placeCar(c); if (S.t > .05 && !S.snd) { S.snd = 1; sfx('door', c.x, c.z, .8); }
+    if (S.t > .35) { leaveCarNow(); Radio.stop(); const [dx, dz] = carLocal(c, S.sd * (c.S.wid / 2 + .6), c.g.doorInfo.zH - c.g.doorInfo.dl * .6); P.x = dx; P.z = dz; P.y = 0; P.yaw = c.yaw + S.sd * Math.PI / 2; c.holdDoor = null; c.doorT = { [S.sd]: .25 }; P.seq = null; sfx('door', c.x, c.z, .8); } return; }
+  animChar(P, dt); placeChar(P); }
+// 운전자를 문 밖으로 끌어내서 바닥에 내동댕이쳐요
+function jackDriver(c, d, sd) { exitToFoot(c, d); c.drv = null; d.g.rotation.set(0, 0, 0); const [ox, oz] = carLocal(c, sd * (c.S.wid / 2 + .9), c.g.doorInfo.zH - c.g.doorInfo.dl * .4); d.x = ox; d.z = oz;
+  const fx = Math.sin(c.yaw - sd * Math.PI / 2 * -1), fz = Math.cos(c.yaw - sd * Math.PI / 2 * -1); d.vx = fx * 4.5; d.vz = fz * 4.5; d.ragT = 1.3; d.knock = true; d.an.mode = 'dead'; d.an.t = 0; d.an.fall = -1;
+  if (d.cop) { crime('hitcop', c.x, c.z); if (!WANTED.cops.includes(d)) WANTED.cops.push(d); d.ped = false; }
+  else if (d.enemy) { }
+  else { Object.assign(d, { ped: true, st: Math.random() < .3 && !d.spec.female ? 'fight' : 'flee', fear: 25, threatX: PLAYER.x, threatZ: PLAYER.z, e: MAP.edges[0], s: 0, side: 1, dir: 1, sp0: 1.3 }); if (!PEDS.includes(d)) PEDS.push(d); bubble(d, d.st === 'fight' ? '야 이 미친놈아!' : pick(['내 차!!', '도둑이야!', '살려주세요!', '아악!'])); sfx('scream', d.x, d.z, .6, d.spec.female ? 1.6 : 1); crime('carjack', c.x, c.z); }
+}
 
 /* ---------- 영웅 바꾸기 (GTA5처럼) ---------- */
 function switchHero(id, quiet, keepOld) {
@@ -307,10 +339,10 @@ function frame(now) {
     if (pressed('pause')) { pauseGame(); return; } if (pressed('map')) { openMap(); return; }
     if (pressed('wepNext') || IN.wheel > 0) { cycleWep(1); } if (pressed('wepPrev') || IN.wheel < 0) cycleWep(-1); IN.wheel = 0;
     if (pressed('sw') && !P.dead) { if (STORY.canSwitch()) switchHero(HERO === 'doyun' ? 'yujin' : 'doyun'); else toastHelp('지금은 교대할 수 없어요'); }
-    if (pressed('car') && !P.dead && !GAME.cut) { if (P.inCar) { if (!STORY.blockExit()) exitCar(); } else { const c = nearestCar(P, 3.2); if (c) enterCar(c); } }
+    if (!INT.active && pressed('car') && !P.dead && !GAME.cut) { if (P.inCar) { if (!STORY.blockExit()) exitCar(); } else { const c = nearestCar(P, 3.2); if (c) startEnter(c); } }
   } else { pressed('atk'); pressed('car'); pressed('jump'); }
-  if (!P.dead) { if (P.inCar) carUpdate(P, dt); else footUpdate(P, dt); } else { animChar(P, dt); if (P.inCar) seatChar(P.inCar, P); }
-  updatePeds(dt, P); updateCars(dt, P); updateEnemies(dt, P); updateWanted(dt, P); updatePickups(dt, P); FX.update(dt); STORY.update(dt);
+  if (!P.dead) { if (P.seq) seqUpdate(P, dt); else if (P.inCar) carUpdate(P, dt); else footUpdate(P, dt); } else { animChar(P, dt); if (P.inCar) seatChar(P.inCar, P); }
+  updateInterior(P, dt); updatePeds(dt, P); if (!INT.active) updateCars(dt, P); updateEnemies(dt, P); if (!INT.active) updateWanted(dt, P); updatePickups(dt, P); FX.update(dt); STORY.update(dt);
   if (flashT > 0) { flashT -= dt; FLASH.intensity = Math.max(0, flashT * 16); }
   // 다른 영웅 (교대 전 자리에 그대로 서 있어요)
   for (const id in HEROES) { const c = HEROES[id]; if (c !== P && c.g.visible) { if (c.ai) c.ai(c, dt, P); else { animChar(c, dt); placeChar(c); } } }
@@ -331,7 +363,7 @@ function boot() {
   if (booted) return; booted = true;
   try { buildMap(); setupLights(); } catch (e) { $('load').textContent = '맵 오류: ' + e.message; throw e; }
   HEROES.doyun = makeHero('doyun'); HEROES.yujin = makeHero('yujin');
-  setPlayer('doyun'); respawnAt(MAP.spawn.home); d3Mats(); HEROES.yujin.x = MAP.spawn.home[0] - 3; HEROES.yujin.z = MAP.spawn.home[1]; placeChar(HEROES.yujin); placePickups(); STORY.init();
+  initDoors(); setPlayer('doyun'); respawnAt(MAP.spawn.home); d3Mats(); HEROES.yujin.x = MAP.spawn.home[0] - 3; HEROES.yujin.z = MAP.spawn.home[1]; placeChar(HEROES.yujin); placePickups(); STORY.init();
   $('ctl').innerHTML = CONTROLS; const sv = SAVE.get(); $('tCont').style.display = sv ? '' : 'none';
   $('tNew').onclick = () => { Audio2.unlock(); SAVE.set(null); STORY.idx = 0; UI.money = UI.shownMoney = 50000; GAME.clock = 10 * 60; startPlay(); STORY.start(0); };
   $('tCont').onclick = () => { Audio2.unlock(); loadGame(SAVE.get()); startPlay(); toastHelp(`이어하기 — 다음 미션: <b>${STORY.nextTitle()}</b>. 지도의 노란 표시로 가세요.`, 6); };

@@ -16,11 +16,21 @@ function placeChar(c) { c.g.position.set(c.x, c.y, c.z); c.g.rotation.y = c.yaw;
 /* ---------- 애니메이션 (매 프레임 뼈 각도를 새로 계산) ---------- */
 const _z = { x: 0, y: 0, z: 0 };
 function resetPose(B) { for (const n of BONES) { B[n].rotation.set(0, 0, 0); } B.hips.position.y = .92; B.hips.position.z = 0; }
+function animDone(c) { }
+// 주먹 쥘 때: 때리기 · 막기 · 총 · 방망이 · 운전 · 오토바이
+const FIST_MODES = new Set(['punch', 'guard', 'aim', 'shoot', 'melee', 'drive', 'ride', 'pull']);
+function setFist(c) { if (!c.hands) return; const m = c.an.mode; const L = FIST_MODES.has(m) || (c.wep && c.wep !== 'fist' && m !== 'dead'), R = L || m === 'carry'; const want = (L ? 1 : 0) + (R ? 2 : 0); if (c._fist === want) return; c._fist = want; c.hands.L[0].visible = !L; c.hands.L[1].visible = L; c.hands.R[0].visible = !R; c.hands.R[1].visible = R; }
 function animChar(c, dt) {
-  const A = c.an, B = c.B; resetPose(B); c.g.rotation.x = 0; c.g.rotation.z = 0; A.t += dt;
+  const A = c.an, B = c.B; resetPose(B); c.g.rotation.x = 0; c.g.rotation.z = 0; A.t += dt; setFist(c);
   const sp = A.sp || 0; const m = A.mode;
   if (m === 'dead') { const k = Math.min(1, A.t / .55); const e = k * k; c.g.rotation.x = -Math.PI / 2 * e * (A.fall || 1); B.hips.position.y = .92 - .78 * e; B.uaL.rotation.z = 1.2 * e; B.uaR.rotation.z = -1.2 * e; B.thL.rotation.x = -.3 * e; B.shL.rotation.x = .5 * e; B.head.rotation.y = .5 * e; c.g.position.y = c.y + .16 * e; return; }
   if (m === 'drive' || m === 'passenger') { B.thL.rotation.x = B.thR.rotation.x = -1.45; B.shL.rotation.x = B.shR.rotation.x = 1.35; B.hips.position.y = .5; B.uaL.rotation.x = B.uaR.rotation.x = m === 'drive' ? -1.05 : -.3; B.faL.rotation.x = B.faR.rotation.x = m === 'drive' ? -.55 : -.9; B.uaL.rotation.z = -.15; B.uaR.rotation.z = .15; B.uaL.rotation.y = (A.steer || 0) * .3; B.uaR.rotation.y = (A.steer || 0) * .3; B.head.rotation.y = (A.look || 0); return; }
+  if (m === 'ride') { B.hips.position.y = .5; B.thL.rotation.x = B.thR.rotation.x = -1.1; B.thL.rotation.z = .12; B.thR.rotation.z = -.12; B.shL.rotation.x = B.shR.rotation.x = 1.75; B.ftL.rotation.x = B.ftR.rotation.x = -.35; B.spine.rotation.x = .45; B.chest.rotation.x = .2; B.head.rotation.x = -.55;
+    B.uaL.rotation.x = B.uaR.rotation.x = -1.05; B.uaL.rotation.z = -.28; B.uaR.rotation.z = .28; B.faL.rotation.x = B.faR.rotation.x = -.45; const st = (A.steer || 0) * .25; B.chest.rotation.y = -st; animDone(c); return; }
+  if (m === 'reach') { B.uaR.rotation.x = -1.25; B.uaR.rotation.z = .15; B.faR.rotation.x = -.35; B.spine.rotation.x = .12; B.uaL.rotation.x = -.2; animDone(c); return; }
+  if (m === 'pull') { const k = Math.min(1, A.t / .3), y = Math.sin(Math.min(1, A.t / .6) * Math.PI); B.hips.position.y = .92 - .16 * k; B.thL.rotation.z = .42 * k; B.thR.rotation.z = -.42 * k; B.thL.rotation.x = -.35 * k; B.thR.rotation.x = .25 * k; B.shL.rotation.x = .6 * k; B.shR.rotation.x = .35 * k;
+    B.spine.rotation.x = -.3 * k * y + .15 * (1 - y); B.spine.rotation.y = -.25 * k; B.uaL.rotation.x = B.uaR.rotation.x = -1.35 + .7 * y; B.uaL.rotation.z = -.3; B.uaR.rotation.z = .3; B.faL.rotation.x = B.faR.rotation.x = -1.1 * y - .2; animDone(c); return; }
+  if (m === 'getin') { B.hips.position.y = .78; B.spine.rotation.x = .45; B.thL.rotation.x = -.9; B.shL.rotation.x = 1.1; B.thR.rotation.x = -.3; B.shR.rotation.x = .5; B.head.rotation.x = .3; B.uaL.rotation.x = B.uaR.rotation.x = -.8; animDone(c); return; }
   if (m === 'swim') { A.ph += dt * 5; c.g.rotation.x = 1.35; B.hips.position.y = .3; const s = Math.sin(A.ph); B.uaL.rotation.x = -Math.PI + Math.sin(A.ph) * 1.2; B.uaR.rotation.x = -Math.PI - Math.sin(A.ph) * 1.2; B.thL.rotation.x = s * .4; B.thR.rotation.x = -s * .4; B.neck.rotation.x = -.9; return; }
   // 이동 사이클 (걷기 · 뛰기)
   const run = sp > 3.2, sprint = sp > 6; A.ph += dt * (sp < .2 ? 0 : run ? sp * 1.65 : sp * 2.35); const s = Math.sin(A.ph), cs = Math.cos(A.ph);
@@ -85,7 +95,7 @@ function spawnPed(px, pz, near) {
 function pedAI(c, dt, P) {
   const A = c.an; tickBubble(c, dt);
   if (c.dead) { A.mode = 'dead'; animChar(c, dt); c.deadT = (c.deadT || 0) + dt; return; }
-  if (c.ragT > 0) { c.ragT -= dt; c.x += c.vx * dt; c.z += c.vz * dt; c.vx *= .9; c.vz *= .9; A.mode = 'hit'; A.sp = 0; animChar(c, dt); placeChar(c); return; }
+  if (c.ragT > 0) { c.ragT -= dt; c.x += c.vx * dt; c.z += c.vz * dt; c.vx *= .9; c.vz *= .9; A.mode = c.knock ? 'dead' : 'hit'; A.sp = 0; if (c.ragT <= 0) c.knock = false; animChar(c, dt); placeChar(c); return; }
   let tx = null, tz = null, spd = c.sp0;
   if (c.st === 'walk') { c.s += c.dir * spd * dt; if (c.s < 0 || c.s > c.e.L) { // 교차로: 다음 길 고르기 (같은 쪽 인도 유지)
       const n = c.s < 0 ? c.e.a : c.e.b; const opts = n.e.filter(e => e !== c.e && e.r.name !== '올림픽대교'); const ne = opts.length ? pick(opts) : c.e;
