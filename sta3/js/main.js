@@ -69,6 +69,20 @@ function hornOff() { if (hornLoop) { hornLoop.set(0); const h = hornLoop; setTim
 function walkToUpdate(P, dt) { const [tx, tz, spd] = P.walkTo; const dx = tx - P.x, dz = tz - P.z, d = Math.hypot(dx, dz); const A = P.an; let sp = 0;
   if (d > .15) { sp = Math.min(spd || 1.5, d / dt); P.yaw += wrapA(Math.atan2(dx, dz) - P.yaw) * Math.min(1, dt * 10); P.x += dx / d * sp * dt; P.z += dz / d * sp * dt; } else if (P.walkFace != null) P.yaw += wrapA(P.walkFace - P.yaw) * Math.min(1, dt * 8);
   A.sp = sp; A.mode = P.forceMode && sp < .2 ? P.forceMode : 'idle'; animChar(P, dt); placeChar(P); }
+// 사람끼리 겹치지 않게 (주인공 기준)
+function sepChars(P) { const L = [...PEDS, ...ENEMIES]; for (const k in STORY.actors) L.push(STORY.actors[k]);
+  for (const c of L) { if (!c || c === P || c.dead || c.inCar || c.gone || !c.g.visible || c.held || c.grabbed || c.noSep) continue; const dx = P.x - c.x, dz = P.z - c.z, d = Math.hypot(dx, dz), m = .58 * Math.max(1, c.sc || 1);
+    if (d < m && d > 1e-4) { const push = (m - d); if (c.bound || c.mission || c.castId) { P.x += dx / d * push; P.z += dz / d * push; } else { P.x += dx / d * push * .5; P.z += dz / d * push * .5; c.x -= dx / d * push * .5; c.z -= dz / d * push * .5; } } } }
+// 멱살 잡고 때리기: 붙어서 공격 → 왼손으로 멱살 → 공격할 때마다 오른손 펀치 → 세 번째에 밀쳐 날려 버림
+function startGrab(P, c) { P.grab = { c, n: 0, idle: 0 }; c.grabbed = true; c.goto = null; P.atkCD = .25; P.forceMode = 'grab'; P.yaw = Math.atan2(c.x - P.x, c.z - P.z); sfx('whoosh', P.x, P.z, .5); if (c.ped && !c.mission) crime('punch', c.x, c.z); }
+function grabPunch(P) { const G = P.grab, c = G.c; G.n++; G.idle = 0; P.an.mode = 'punch'; P.an.t = 0; P.an.side = 0; P.an.kick = false; P.an.dur = .3; P.atkCD = .34; sfx('whoosh', P.x, P.z, .5);
+  setTimeout(() => { if (!P.grab || P.grab.c !== c) return; c.an.mode = 'hit'; c.an.t = 0; c._lm = null; hurtChar(c, 8 * (PLAYER.muscle || 1), P, 'fist'); c.B.head.getWorldPosition(_gv); FX.bloodSpray(_gv.x, _gv.y + .08, _gv.z, Math.sin(P.yaw), Math.cos(P.yaw), 9); shake(.12);
+    if (c.dead || G.n >= 3) releaseGrab(P, true); }, 120); }
+function releaseGrab(P, shove) { const G = P.grab; if (!G) return; const c = G.c; P.grab = null; P.forceMode = null; c.grabbed = false; if (c.dead) return;
+  if (shove) { const v = 6.5; c.vx = Math.sin(P.yaw) * v; c.vz = Math.cos(P.yaw) * v; c.vy = 1.6; c.y = .05; c.ragT = 1.2; c.knock = true; c.an.fall = 1; P.an.mode = 'punch'; P.an.t = 0; P.an.side = 1; P.an.dur = .36; sfx('punch', c.x, c.z, 1); shake(.25); } else { c.ragT = .3; c.vx = Math.sin(P.yaw) * 2; c.vz = Math.cos(P.yaw) * 2; } }
+const _gv = new T.Vector3();
+function grabUpdate(P, dt) { const G = P.grab; if (!G) return; const c = G.c; G.idle += dt; if (c.dead || c.gone || G.idle > 2.6 || P.inCar || P.dead || Math.hypot(c.x - P.x, c.z - P.z) > 2) { releaseGrab(P, false); return; }
+  c.x = P.x + Math.sin(P.yaw) * .56; c.z = P.z + Math.cos(P.yaw) * .56; c.yaw = P.yaw + Math.PI; wallPush(c, .28); if (P.an.mode !== 'punch') P.forceMode = 'grab'; }
 function footUpdate(P, dt) {
   const W = WEP[P.wep]; const gun = !W.melee; P.atkCD -= dt; P.fireCD -= dt; P.comboT -= dt; if (P.reloadT > 0) P.reloadT -= dt;
   const water = isWater(P.x, P.z) && P.y < .5; if (water && !P.swim) { sfx('splash', P.x, P.z, .8); FX.splash(P.x, P.z); } P.swim = water;
@@ -77,7 +91,7 @@ function footUpdate(P, dt) {
   const mx = IN.mx, my = IN.my, mag = Math.min(1, Math.hypot(mx, my)); const fx = Math.sin(CAM.yaw), fz = Math.cos(CAM.yaw), rx = -fz, rz = fx;
   let dx = fx * my + rx * mx, dz = fz * my + rz * mx; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
   const sprint = IN.held.run && !aiming; let spd = mag < .08 ? 0 : P.swim ? (sprint ? 3.4 : 2.3) : aiming ? 2.3 : sprint ? 7.6 : (MOBILE && mag < .6 ? 2 : 4.6);
-  if (P.an.mode === 'punch' && P.an.t < .25 || P.an.mode === 'melee' && P.an.t < .35) spd *= .3;
+  if (P.an.mode === 'punch' && P.an.t < .25 || P.an.mode === 'melee' && P.an.t < .35) spd *= .3; if (P.slow) spd = Math.min(spd, P.slow);
   // 조준 대상
   if (aiming && gun) { if (MOBILE || !IN.locked) { if (!CAM.lock || CAM.lock.dead || CAM.lock.gone || Math.hypot(CAM.lock.x - P.x, CAM.lock.z - P.z) > W.range) CAM.lock = findTarget(P, W.range, 1.6, true); } else CAM.lock = null; } else CAM.lock = null;
   // 바라보는 방향
@@ -91,6 +105,7 @@ function footUpdate(P, dt) {
   else { P.vy -= 16 * dt; P.y += P.vy * dt; if (P.y <= 0) { if (!P.onGround && P.vy < -9) hurtPlayer((-P.vy - 9) * 6, null, 'fall'); if (!P.onGround) sfx('step', P.x, P.z, .8); P.y = 0; P.vy = 0; P.onGround = true; } }
   // 부딪힘: 건물 · 차 · 사람
   pushOut(P, P.r, P.y);
+  grabUpdate(P, dt); sepChars(P);
   for (const c of CARS) { if (Math.abs(c.x - P.x) > 8 || Math.abs(c.z - P.z) > 8) continue; for (const [x, z] of carCircles(c)) { const ddx = P.x - x, ddz = P.z - z, d = Math.hypot(ddx, ddz), m = c.r + P.r; if (d < m && d > 1e-4) { P.x += ddx / d * (m - d); P.z += ddz / d * (m - d); } } }
   // 발소리
   P.stepT = (P.stepT || 0) - dt * Math.hypot(P.vx, P.vz); if (P.onGround && !P.swim && P.stepT <= 0) { P.stepT = 1.35; sfx('step', P.x, P.z, .35); }
@@ -98,8 +113,11 @@ function footUpdate(P, dt) {
   // 공격
   const atkEdge = pressed('atk');
   if (!GAME.cut && !P.swim) {
-    if (!gun) { if (atkEdge && P.atkCD <= 0) { const near = findTarget(P, 2.6, 1.3, true); if (near) P.yaw = Math.atan2(near.x - P.x, near.z - P.z);
-        P.combo = P.comboT > 0 ? (P.combo + 1) % 3 : 0; P.comboT = .75; const kick = !W.bat && P.combo === 2; P.an.mode = W.bat ? 'melee' : 'punch'; P.an.t = 0; P.an.side = P.combo % 2; P.an.kick = kick; P.an.dur = kick ? .45 : .32; P.atkCD = W.bat ? .5 : kick ? .5 : .3; melee(P, kick); } }
+    if (!gun && P.grab) { if (atkEdge && P.atkCD <= 0) grabPunch(P); }
+    else if (!gun) { if (atkEdge && P.atkCD <= 0) { const near = findTarget(P, 2.6, 1.3, true); if (near) P.yaw = Math.atan2(near.x - P.x, near.z - P.z);
+        if (near && !W.bat && !near.dead && !near.inCar && !near.bound && !STORY.punchTarget && Math.hypot(near.x - P.x, near.z - P.z) < 1.15 && Math.hypot(P.vx, P.vz) < 3 && (near.ragT || 0) <= 0 && !(near.getupT > 0)) { startGrab(P, near); }
+        else {
+        P.combo = P.comboT > 0 ? (P.combo + 1) % 3 : 0; P.comboT = .75; const kick = !W.bat && P.combo === 2; P.an.mode = W.bat ? 'melee' : 'punch'; P.an.t = 0; P.an.side = P.combo % 2; P.an.kick = kick; P.an.dur = kick ? .45 : .32; P.atkCD = W.bat ? .5 : kick ? .5 : .3; melee(P, kick); } } }
     else { const want = W.auto ? IN.held.atk : atkEdge; if (want && P.fireCD <= 0 && P.reloadT <= 0) { P.fireCD = W.rate;
         let tgt = CAM.lock; if (!aiming) tgt = findTarget(P, W.range * .8, .9, false); if (tgt) { P.yaw = Math.atan2(tgt.x - P.x, tgt.z - P.z); fireWeapon(P, tgt); }
         else { let yaw = P.yaw, pitch = 0; if (aiming) { const aim = freeAimPoint(P); yaw = aim[0]; pitch = aim[1]; P.yaw = CAM.yaw; } fireWeapon(P, null, yaw, pitch); }
@@ -344,7 +362,7 @@ function frame(now) {
     if (pressed('pause')) { pauseGame(); return; } if (pressed('map')) { openMap(); return; }
     if (pressed('wepNext') || IN.wheel > 0) { cycleWep(1); } if (pressed('wepPrev') || IN.wheel < 0) cycleWep(-1); IN.wheel = 0;
     if (pressed('sw') && !P.dead) { if (STORY.canSwitch()) switchHero(HERO === 'doyun' ? 'yujin' : 'doyun'); else toastHelp('지금은 교대할 수 없어요'); }
-    if (!INT.active && pressed('car') && !P.dead && !GAME.cut) { if (P.inCar) { if (!STORY.blockExit()) exitCar(); } else { const c = nearestCar(P, 3.2); if (c) startEnter(c); } }
+    if (!INT.active && !STORY.useF && pressed('car') && !P.dead && !GAME.cut) { if (P.inCar) { if (!STORY.blockExit()) exitCar(); } else { const c = nearestCar(P, 3.2); if (c) startEnter(c); } }
   } else { pressed('atk'); pressed('car'); pressed('jump'); }
   if (!P.dead) { if (P.seq) seqUpdate(P, dt); else if (P.inCar) carUpdate(P, dt); else if (P.walkTo) walkToUpdate(P, dt); else footUpdate(P, dt); } else { animChar(P, dt); if (P.inCar) seatChar(P.inCar, P); }
   updateInterior(P, dt); updatePeds(dt, P); if (!INT.active) updateCars(dt, P); updateEnemies(dt, P); if (!INT.active) updateWanted(dt, P); updatePickups(dt, P); FX.update(dt); STORY.update(dt);

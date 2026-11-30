@@ -14,6 +14,8 @@ const FX = (() => {
     fire(x, y, z) { spawn(x, y, z, { c: pick([0xff7a1a, 0xffb02e, 0xff4d1a]), s: rnd(.8, 1.6), life: .5, vy: 2.5, grow: -.5, add: 1 }); if (Math.random() < .3) this.smoke(x, y + 1, z, 1.2); },
     explosion(x, y, z) { for (let i = 0; i < 26; i++) spawn(x, y, z, { c: pick([0xffd24a, 0xff7a1a, 0xff3d1a]), s: rnd(1.5, 3.5), life: rnd(.4, .9), vx: rnd(-7, 7), vy: rnd(1, 9), vz: rnd(-7, 7), grow: .6, add: 1 }); for (let i = 0; i < 16; i++) spawn(x, y, z, { c: 0x333333, s: rnd(2, 4), life: rnd(1.5, 3), vx: rnd(-3, 3), vy: rnd(2, 6), vz: rnd(-3, 3), grow: .7, a: .7 }); flash(x, y, z); shake(Math.max(0, 1.2 - Math.hypot(x - camera.position.x, z - camera.position.z) / 60)); },
     blood(x, y, z) { for (let i = 0; i < 6; i++) spawn(x, y, z, { c: 0x8a0d0d, s: rnd(.15, .3), life: .5, vx: rnd(-2, 2), vy: rnd(0, 3), vz: rnd(-2, 2), g: 12 }); },
+    bloodSpray(x, y, z, dx, dz, n) { for (let i = 0; i < (n || 14); i++) { const sp = rnd(1.2, 3.6); spawn(x, y, z, { c: pick([0x7a0606, 0x9a0b0b, 0x5a0303]), s: rnd(.04, .11), life: rnd(.45, .8), vx: dx * sp + rnd(-.8, .8), vy: rnd(.3, 2.4), vz: dz * sp + rnd(-.8, .8), g: 11 }); } },
+    drip(x, y, z, dx, dz) { spawn(x, y, z, { c: pick([0x6a0505, 0x8a0909]), s: rnd(.035, .07), life: .55, vx: dx * rnd(.3, 1) + rnd(-.15, .15), vy: rnd(-.2, .4), vz: dz * rnd(.3, 1) + rnd(-.15, .15), g: 9 }); },
     spark(x, y, z) { for (let i = 0; i < 4; i++) spawn(x, y, z, { c: 0xffe39a, s: .18, life: .18, vx: rnd(-4, 4), vy: rnd(0, 4), vz: rnd(-4, 4), add: 1, g: 10 }); },
     muzzle(x, y, z) { spawn(x, y, z, { c: 0xffd27a, s: .55, life: .05, add: 1 }); },
     splash(x, z) { for (let i = 0; i < 14; i++) spawn(x, WATER_Y + .2, z, { c: 0xdff1ff, s: rnd(.4, .9), life: .7, vx: rnd(-2, 2), vy: rnd(3, 6), vz: rnd(-2, 2), g: 12, a: .8 }); },
@@ -110,11 +112,15 @@ function shotRay(sh, x0, y0, z0, dx, dy, dz, range, dmg, aimT) {
 }
 function reload(sh) { const st = sh.ammo && sh.ammo[sh.wep]; const W = WEP[sh.wep]; if (!st || st.total <= 0 || st.clip >= W.clip) return; const n = Math.min(W.clip - st.clip, st.total); st.clip += n; st.total -= n; sh.reloadT = 1.1; sfx('reload', sh.x, sh.z, .7); }
 // 주먹 · 방망이 (앞쪽 부채꼴 안의 사람)
+const _hv = new T.Vector3();
 function melee(sh, kick) {
   const W = WEP[sh.wep] || WEP.fist; const R = W.bat ? 2.1 : 1.6; let hit = null, best = 9;
   for (const ch of [PLAYER, ...PEDS, ...ENEMIES]) { if (ch === sh || ch.dead || ch.inCar || ch.gone) continue; const dx = ch.x - sh.x, dz = ch.z - sh.z, d = Math.hypot(dx, dz); if (d > R) continue; const a = Math.abs(wrapA(Math.atan2(dx, dz) - sh.yaw)); if (a > 1.0) continue; if (d < best) { best = d; hit = ch; } }
   sfx('whoosh', sh.x, sh.z, .5);
-  if (hit) { const dmg = (W.dmg || 9) * (kick ? 1.6 : 1) * (sh.isPlayer ? (PLAYER.muscle || 1) : 1); setTimeout(() => { if (hit.dead && !hit.isPlayer) return; hurtChar(hit, dmg, sh, W.bat ? 'bat' : 'fist'); if (!hit.isPlayer && !hit.dead) { hit.ragT = kick || W.bat ? .45 : .2; hit.vx = Math.sin(sh.yaw) * (kick ? 7 : 3); hit.vz = Math.cos(sh.yaw) * (kick ? 7 : 3); } }, 110);
+  if (sh.isPlayer && !hit && STORY.punchTarget) { const t = STORY.punchTarget, dx = t.x - sh.x, dz = t.z - sh.z, d = Math.hypot(dx, dz); if (d < 1.5 && Math.abs(wrapA(Math.atan2(dx, dz) - sh.yaw)) < 1.1) { setTimeout(() => STORY.onPunch && STORY.onPunch(t, kick), 120); return t; } }
+  if (hit) { const dmg = (W.dmg || 9) * (kick ? 1.6 : 1) * (sh.isPlayer ? (PLAYER.muscle || 1) : 1); setTimeout(() => { if (hit.dead && !hit.isPlayer) return; hurtChar(hit, dmg, sh, W.bat ? 'bat' : 'fist'); if (!hit.isPlayer && !hit.dead) { const run = sh.isPlayer && Math.hypot(sh.vx || 0, sh.vz || 0) > 5.2, big = run || kick || W.bat; hit.yaw = Math.atan2(sh.x - hit.x, sh.z - hit.z); hit.getupT = 0;
+        const v = run ? 8.5 : kick ? 6.2 : W.bat ? 5 : 2.4; hit.vx = Math.sin(sh.yaw) * v; hit.vz = Math.cos(sh.yaw) * v; hit.ragT = big ? (run ? 1.5 : 1.15) : .42; hit.knock = big; hit.an.fall = 1; if (run) { hit.vy = 3.4; hit.y = Math.max(hit.y || 0, .05); }
+        hit.B.head.getWorldPosition(_hv); FX.bloodSpray(_hv.x, _hv.y + .08, _hv.z, Math.sin(sh.yaw), Math.cos(sh.yaw), big ? 12 : 6); if (big) shake(.2); } else if (hit.dead && !hit.isPlayer) { hit.B.head.getWorldPosition(_hv); FX.bloodSpray(_hv.x, _hv.y, _hv.z, Math.sin(sh.yaw), Math.cos(sh.yaw), 10); } }, 110);
     if (sh.isPlayer && hit.ped && !hit.mission) crime('punch', hit.x, hit.z); }
   return hit;
 }
@@ -153,7 +159,7 @@ function exitToFoot(car, ch) { ch.inCar = null; const sx = car.S.wid / 2 + .7; c
   if (ch.cop) { if (!WANTED.cops.includes(ch)) WANTED.cops.push(ch); } }
 function copFootAI(c, dt, P) {
   tickBubble(c, dt); if (c.dead) { c.an.mode = 'dead'; animChar(c, dt); return; }
-  if (c.ragT > 0) { c.ragT -= dt; c.x += c.vx * dt; c.z += c.vz * dt; c.vx *= .9; c.vz *= .9; c.an.mode = 'hit'; animChar(c, dt); placeChar(c); return; }
+  if (c.ragT > 0 || c.getupT > 0 || c.grabbed) { ragStep(c, dt); return; }
   const dx = P.x - c.x, dz = P.z - c.z, d = Math.hypot(dx, dz); const los = !rayBlocked(c.x, c.z, P.x, P.z, 1.4); let spd = 0;
   if (WANTED.stars === 0) { // 돌아가요
     c.an.mode = 'idle'; c.leaveT = (c.leaveT || 0) + dt; if (c.leaveT > 3) c.gone = true; animChar(c, dt); placeChar(c); return; }
@@ -199,7 +205,7 @@ function spawnEnemy(x, z, wep, opt) {
 }
 function enemyAI(c, dt, P) {
   tickBubble(c, dt); if (c.dead) { c.an.mode = 'dead'; animChar(c, dt); c.deadT = (c.deadT || 0) + dt; return; }
-  if (c.inCar) return; if (c.ragT > 0) { c.ragT -= dt; c.x += c.vx * dt; c.z += c.vz * dt; c.vx *= .9; c.vz *= .9; c.an.mode = 'hit'; animChar(c, dt); placeChar(c); return; }
+  if (c.inCar) return; if (c.ragT > 0 || c.getupT > 0 || c.grabbed) { ragStep(c, dt); return; }
   const tgt = c.target && !c.target.dead ? c.target : P; const dx = tgt.x - c.x, dz = tgt.z - c.z, d = Math.hypot(dx, dz) || 1; let spd = 0;
   if (c.st === 'idle') { c.an.mode = c.idleMode || 'idle'; c.an.sp = 0; if (d < (c.notice || 18) || c.hp < (c.hp0 || 80)) { c.st = 'alert'; bubble(c, pick(['저 새끼다!', '쳐!', '마 사장님 명령이다!', '살려 보내지 마!'])); } animChar(c, dt); placeChar(c); return; }
   if (P.dead || GAME.cut) { c.an.mode = 'idle'; c.an.sp = 0; animChar(c, dt); placeChar(c); return; }
