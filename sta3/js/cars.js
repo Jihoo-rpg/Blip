@@ -223,7 +223,7 @@ function carCircles(c) { const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), h = M
 function driveCar(c, dt, inp) {
   const S = c.S; if (c.wreck) { inp = { thr: 0, brk: 1, steer: 0, hb: 1 }; }
   if (c.sink > 0) { c.sink += dt; c.y = Math.max(-3.4, -c.sink * 1.2); c.v *= .9; c.vs *= .9; c.x += Math.sin(c.yaw) * c.v * dt; c.z += Math.cos(c.yaw) * c.v * dt; placeCar(c); return; }
-  const fwd = inp.thr - (c.v > .5 ? 0 : inp.brk); const max = S.max * (c.hp < S.hp * .3 ? .7 : 1);
+  const canRev = c.drv === PLAYER || inp.rev; const fwd = inp.thr - (c.v > .5 ? 0 : canRev ? inp.brk : 0); if (!canRev && inp.brk && !inp.thr && Math.abs(c.v) < .6) c.v = 0; // AI는 브레이크로 후진하지 않음 const max = S.max * (c.hp < S.hp * .3 ? .7 : 1);
   if (inp.brk && c.v > .5) c.v -= 26 * dt; else if (fwd > 0) c.v += S.acc * fwd * (1 - Math.max(0, c.v) / max) * dt * 1.6; else if (fwd < 0) c.v = Math.max(-11, c.v + S.acc * fwd * dt); else c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), (2 + Math.abs(c.v) * .05) * dt);
   if (inp.hb) c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 9 * dt);
   // 조향: 빠를수록 덜 꺾이고, 핸드브레이크면 미끄러져요
@@ -280,12 +280,14 @@ function spawnTraffic(px, pz) {
     const drv = makeChar(pedSpec()); drv.inCar = c; c.drv = drv; drv.an.mode = type === 'scooter' ? 'drive' : 'drive'; return c; }
 }
 function bez(p0, p1, p2, t) { const u = 1 - t; return [u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]]; }
+// AI 차 멈추기: 브레이크를 계속 밟아도 후진하지 않게 (예전엔 멈춘 차가 혼자 뒤로 달렸어요)
+function aiBrake(c, dt) { if (Math.abs(c.v) < .6) { c.v = 0; c.vs = (c.vs || 0) * .8; placeCar(c); return; } driveCar(c, dt, c.v > 0 ? { thr: 0, brk: 1, steer: 0, hb: 0 } : { thr: 1, brk: 0, steer: 0, hb: 0 }); if (Math.abs(c.v) < .6) c.v = 0; }
 function trafficAI(c, dt, P) {
   // 앞차 · 사람 · 신호 확인해서 목표 속도 정하기
   let tv = c.tv; const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw);
   for (const o of CARS) { if (o === c || o.gone) continue; const dx = o.x - c.x, dz = o.z - c.z; if (Math.abs(dx) > 26 || Math.abs(dz) > 26) continue; const ahead = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx); if (ahead > 0 && ahead < 24 && lat < 2.4) tv = Math.min(tv, Math.max(0, (ahead - 8) * .9)); }
   const tgtP = PLAYER.inCar ? null : PLAYER; if (tgtP && !tgtP.dead) { const dx = tgtP.x - c.x, dz = tgtP.z - c.z, ahead = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx); if (ahead > 0 && ahead < 14 && lat < 1.9) { tv = Math.min(tv, Math.max(0, ahead - 4)); if (ahead < 9) { c.honkT = c.honkT || 1.2; } } }
-  for (const p of PEDS) { if (p.dead || p.inCar) continue; const dx = p.x - c.x, dz = p.z - c.z; if (Math.abs(dx) > 14 || Math.abs(dz) > 14) continue; const ahead = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx); if (ahead > 0 && ahead < 12 && lat < 1.6) tv = Math.min(tv, Math.max(0, ahead - 4)); }
+  for (const p of PEDS) { if (p.dead || p.inCar) continue; const dx = p.x - c.x, dz = p.z - c.z; if (Math.abs(dx) > 20 || Math.abs(dz) > 20) continue; const ahead = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx); if (ahead > -1 && ahead < 18 && lat < 2.4) tv = Math.min(tv, Math.max(0, (ahead - 4.5) * .8)); }
   if (c.seg === 'turn') { /* 교차로 안에서는 멈추지 않아요 */ }
   else { const end = c.d > 0 ? c.e.b : c.e.a; if (end.light) { const green = c.e.r.h ? lightPhase(end) : !lightPhase(end); const toEnd = c.e.L - nodeMargin(end, c.e) - c.s; if ((!green || lightAmber(end)) && toEnd > -1 && toEnd < 30) tv = Math.min(tv, Math.max(0, (toEnd - 1.5) * 1.2)); } }
   c.v += clamp(tv - c.v, -12 * dt, 5 * dt); if (c.v < 0) c.v = 0;
@@ -331,9 +333,9 @@ function updateCars(dt, P) {
     if (c === P.car) continue;
     if (c.kin) { c.kin(c, dt); placeCar(c); }
     else if (c.ai === 'traffic' && c.drv && !c.drv.dead) trafficAI(c, dt, P);
-    else if (c.ai === 'stopped') { driveCar(c, dt, { thr: 0, brk: 1, steer: 0, hb: 0 }); c.stopT -= dt; if (c.stopT <= 0 && c.drv && !c.drv.dead && !c.wreck) { c.ai = 'flee'; } }
+    else if (c.ai === 'stopped') { aiBrake(c, dt); c.stopT -= dt; if (c.stopT <= 0 && c.drv && !c.drv.dead && !c.wreck) { c.ai = 'flee'; } }
     else if (c.ai === 'flee' && c.drv && !c.drv.dead) { const ax = c.x - P.x, az = c.z - P.z; steerTo(c, dt, c.x + ax * 3, c.z + az * 3, { speed: 22 }); }
-    else if (c.ai === 'police' || c.ai === 'chase' || c.ai === 'goto') { if (c.drv && !c.drv.dead && c.aiFn) c.aiFn(c, dt, P); else driveCar(c, dt, { thr: 0, brk: 1, steer: 0, hb: 0 }); }
+    else if (c.ai === 'police' || c.ai === 'chase' || c.ai === 'goto') { if (c.drv && !c.drv.dead && c.aiFn) c.aiFn(c, dt, P); else aiBrake(c, dt); }
     else if (Math.abs(c.v) > .1 || Math.abs(c.vs) > .1 || c.sink) driveCar(c, dt, { thr: 0, brk: 0, steer: 0, hb: 1 });
     // 운전자 · 승객 자리
     for (const ch of [c.drv, ...c.pas]) if (ch && !ch.isPlayer && !ch.dead) seatChar(c, ch); }
