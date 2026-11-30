@@ -48,7 +48,7 @@ function holdWeapon(c, id) { if (c.wepMesh) { c.wepMesh.parent && c.wepMesh.pare
 
 /* ---------- 피해 ---------- */
 const ENEMIES = [];
-function hurtChar(ch, dmg, by, kind) {
+function hurtChar(ch, dmg, by, kind) { if (ch.bound) return;
   if (ch.dead || ch.god) return; if (ch.isPlayer) return hurtPlayer(dmg, by, kind);
   if (ch.armor > 0) { const a = Math.min(ch.armor, dmg * .7); ch.armor -= a; dmg -= a; }
   ch.hp -= dmg; FX.blood(ch.x, 1.3, ch.z); ch.an.mode = 'hit'; ch.an.t = 0;

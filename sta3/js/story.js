@@ -228,7 +228,7 @@ function bloodDecal(x, z, r, a) { const m = new T.Mesh(DECAL_GEO, new T.MeshBasi
 function faceBlood(c, lvl) { if (!c.fb) { c.fb = []; const mk = (w, h, x, y, z, col, op) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false })); m.position.set(x, y, z); m.visible = false; c.B.head.add(m); c.fb.push(m); return m; };
     mk(.018, .07, .008, .07, .125, 0x6a0404, .9); mk(.05, .02, 0, .045, .118, 0x5a0303, .85); mk(.035, .015, .042, .165, .116, 0x7a0707, .9); mk(.045, .035, -.05, .1, .108, 0x4a2a4a, .55); mk(.02, .08, -.01, .03, .12, 0x6a0404, .85); mk(.06, .04, .05, .09, .105, 0x3a1a30, .6); }
   c.fb.forEach((m, i) => m.visible = i < lvl * 2); }
-function beatHit(t, kick) { const P = PLAYER; if (GAME.t - (STORY.lastHit || -9) < .22) return; STORY.lastHit = GAME.t; STORY.hits++; const dx = t.x - P.x, dz = t.z - P.z, d = Math.hypot(dx, dz) || 1; t.act = 'sithit'; t.an.t = 0; t.an.side = STORY.hits % 2;
+function beatHit(t, kick) { const P = PLAYER; if (GAME.t - (STORY.lastHit || -9) < .22 || STORY.hits >= 8) return; STORY.lastHit = GAME.t; STORY.hits++; const dx = t.x - P.x, dz = t.z - P.z, d = Math.hypot(dx, dz) || 1; t.act = 'sithit'; t.an.t = 0; t.an.side = STORY.hits % 2;
   t.B.head.getWorldPosition(_cv); FX.bloodSpray(_cv.x, _cv.y + .1, _cv.z, dx / d, dz / d, kick ? 20 : 13); sfx('punch', t.x, t.z, 1); sfx('grunt', t.x, t.z, .7, 1.25); shake(kick ? .3 : .16);
   for (let i = 0; i < 2 + (kick ? 2 : 0); i++) bloodDecal(t.x + dx / d * rnd(.3, 1.4) + rnd(-.3, .3), t.z + dz / d * rnd(.3, 1.4) + rnd(-.3, .3), rnd(.04, .12));
   faceBlood(t, Math.min(3, 1 + (STORY.hits / 3 | 0))); if (STORY.hits % 3 === 0) setTimeout(() => vomitBlood(t), 450);
@@ -353,7 +353,7 @@ const MISSIONS = [
           ['doyun', '물어봐서? 네가 112에 먼저 전화했잖아. 녹음까지 다 들었어.', () => IC(2.3, 1.6, 2.1, 0, 1.15, -.4)],
           ['doyun', '5년이다, 동식아. 그동안 우리 서우는... 아빠 얼굴도 잊었어.'],
         ], end() { const P = PLAYER; if (STORY.cig) holdIn(P, 'L', STORY.cig, [0, -.08, .03], [1.2, 0, 0]); P.forceMode = null; dropProp(STORY.bagH); } },
-      { t: 'until', start() { const b = who('bae'); STORY.punchTarget = b; STORY.hits = 0; STORY.onPunch = beatHit; }, fn() { setObj(`<b>배동식</b>을 주먹으로 때리세요 <b>[공격]</b> — ${STORY.hits}/8`); return STORY.hits >= 8 && STORY.sayT <= 0 && !STORY.sayQ.length; } },
+      { t: 'until', start() { const b = who('bae'); STORY.punchTarget = b; STORY.hits = 0; STORY.onPunch = beatHit; }, fn(st, dt) { setObj(STORY.hits >= 8 ? '...' : `<b>배동식</b>을 주먹으로 때리세요 <b>[공격]</b> — ${STORY.hits}/8`); const P = PLAYER, b = who('bae'); if (CAM.manualT <= 0) { const want = Math.atan2(b.x - P.x, b.z - P.z) + .85; CAM.yaw += wrapA(want - CAM.yaw) * Math.min(1, dt * 2.5); } return STORY.hits >= 8 && STORY.sayT <= 0 && !STORY.sayQ.length; } },
       { t: 'cut', setup() { STORY.punchTarget = null; },
         lines: [
           ['bae', '콜록... 형... 도, 돈 줄게... 내가 모은 거... 다 줄게...', () => closeup('bae', 1.4, -.3, -.55), () => { vomitBlood(who('bae')); }],
