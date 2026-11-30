@@ -88,7 +88,7 @@ function readMove() { const [kx, ky] = keyMove(); const [jx, jy] = IN.joy(); IN.
 
 /* ---------- 소리 (전부 WebAudio로 합성) ---------- */
 const Audio2 = (() => {
-  let AC = null, master = null, sfxBus = null, musBus = null, noiseB = null, on = localStorage.getItem('sta3_snd') !== '0';
+  let AC = null, master = null, sfxBus = null, musBus = null, noiseB = null, on = (() => { try { return localStorage.getItem('sta3_snd') !== '0'; } catch (e) { return true; } })();
   const L = { x: 0, z: 0 };
   function unlock() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = on ? 0.9 : 0; master.connect(AC.destination); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.connect(master); sfxBus = AC.createGain(); sfxBus.connect(comp); musBus = AC.createGain(); musBus.gain.value = 0.55; musBus.connect(comp);
       const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; noiseB = b; } catch (e) { } }
@@ -148,7 +148,7 @@ const Audio2 = (() => {
   function horn() { if (!AC) return null; const g = AC.createGain(); g.gain.value = 0; const a = AC.createOscillator(), b = AC.createOscillator(); a.type = b.type = 'square'; a.frequency.value = 415; b.frequency.value = 523; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; a.connect(lp); b.connect(lp); lp.connect(g); g.connect(sfxBus); a.start(); b.start();
     return { set(v) { g.gain.setTargetAtTime(on ? v : 0, AC.currentTime, .02); }, stop() { try { a.stop(); b.stop(); } catch (e) { } } };
   }
-  function toggle() { on = !on; localStorage.setItem('sta3_snd', on ? '1' : '0'); if (master) master.gain.value = on ? 0.9 : 0; return on; }
+  function toggle() { on = !on; try { localStorage.setItem('sta3_snd', on ? '1' : '0'); } catch (e) { } if (master) master.gain.value = on ? 0.9 : 0; return on; }
   return { unlock, play, engine, siren, horn, toggle, get on() { return on; }, L, get AC() { return AC; }, get musBus() { return musBus; }, tone: (...a) => tone(...a), noise: (...a) => noise(...a), env };
 })();
 const sfx = (n, x, z, v, p) => Audio2.play(n, x, z, v, p);
