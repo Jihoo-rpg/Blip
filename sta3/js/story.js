@@ -261,7 +261,7 @@ const MISSIONS = [
         ['@모르는 번호', '한도윤 씨? 롯데월드몰 지하주차장 B2로 오세요. 회장님 심부름입니다.', null, () => { PLAYER.forceMode = 'phone'; sfx('phone'); }],
         ['doyun', '회장님...? 구 회장님이?'],
       ], end() { PLAYER.g.visible = true; PLAYER.noHit = false; const g = who('gyo'); if (g) g.g.visible = false; dropProp(STORY.env); const b = STORY.jbus; if (b.z > 100 && (!b.kin || b.arrived)) { b.arrived = false; b.kin = busKin([b.x, b.z], [15, -400], 14); } } },
-      { t: 'until', x: 27.1, z: 112, r: 1.6, text: '길 건너 <b>롯데월드몰 지하주차장</b>으로 들어가세요 (노란 화살표)', fn: () => INT.active && INT.door && INT.door.type === 'garage' },
+      { t: 'until', doors: 1, x: 27.1, z: 112, r: 1.6, text: '길 건너 <b>롯데월드몰 지하주차장</b>으로 들어가세요 (노란 화살표)', fn: () => INT.active && INT.door && INT.door.type === 'garage' },
       { t: 'cut', setup() { const ox = INT.ox, oz = INT.oz; const j = actor('jin', ox - 3.2, oz + 2.85, 0); STORY.bag = propBag(); holdIn(j, 'L', STORY.bag);
           const car = mcar('sedan', ox - 7.5, oz + .8, Math.PI / 2, { color: 0x0d0e10, key: 'jcar' }); STORY.jcar = car; car.ai = null; car.v = 0; },
         lines: [

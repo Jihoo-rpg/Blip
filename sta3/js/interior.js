@@ -178,5 +178,5 @@ function colRemove(o) { const c = COL.cell; for (let i = Math.floor(o.x0 / c); i
 function updateInterior(P, dt) { INT.cool -= dt; updateDoorMarks(P, GAME.t); if (P.inCar || P.dead || GAME.cut || P.seq || GAME.state !== 'play') return;
   if (INT.active) { const e = INT.exit; if (Math.hypot(P.x - e[0], P.z - e[1]) < .8 && INT.cool <= 0) { exitBuilding(); return; }
     let near = null; for (const a of INT.acts) if (Math.hypot(P.x - a.x, P.z - a.z) < 1.3) near = a; if (near) { if (UI.actShown !== near) { UI.actShown = near; toastHelp(near.text, 2.5); } if (pressed('car')) near.fn(); } else UI.actShown = null; return; }
-  if (INT.cool > 0 || (STORY.active && STORY.st && STORY.st.t !== 'goto' && STORY.st.t !== 'until')) return; const sp = Math.hypot(P.vx || 0, P.vz || 0); if (sp < .5) return;
+  if (INT.cool > 0 || (STORY.active && STORY.st && STORY.st.t !== 'goto' && !(STORY.st.t === 'until' && STORY.st.doors))) return; const sp = Math.hypot(P.vx || 0, P.vz || 0); if (sp < .5) return;
   for (const d of DOORS) { if (Math.abs(d.x - P.x) > 1.2 || Math.abs(d.z - P.z) > 1.2) continue; if (Math.hypot(d.x - P.x, d.z - P.z) > .85) continue; const into = -(P.vx * Math.sin(d.ry) + P.vz * Math.cos(d.ry)) / sp; if (into > .55) { enterBuilding(d); return; } } }
