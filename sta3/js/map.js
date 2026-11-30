@@ -485,13 +485,13 @@ function buildMap() {
       if (k < .3) G.props.bench.push([x, z, ry]); else if (k < .62) G.props.bin.push([x, z, ry]); else if (k < .74) G.props.hydrant.push([x, z, 0]); } }
   // ----- 거리 채우기: 먹자골목 테이블 · 포장마차 · 리어카 · X배너 · 맥주상자 / 큰길 정류장 · 표지판 · 따릉이 · 자판기 · 가판대 -----
   const P_ = G.props; const L2W = (x, z, ry, lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
-  const spot = (x, z, yaw, mode, p) => MAP.spots.push({ x, z, yaw, mode, p: p == null ? .75 : p });
+  const spot = (x, z, yaw, mode, p, inside) => MAP.spots.push({ x, z, yaw, mode, p: p == null ? .75 : p, inside: !!inside });
   for (const r of R_) { const L = r.h ? Math.abs(r.x2 - r.x1) : Math.abs(r.z2 - r.z1), s0 = r.h ? Math.min(r.x1, r.x2) : Math.min(r.z1, r.z2);
     for (let s = s0 + 10; s < s0 + L - 10; s += sr(5, 9)) for (const sg of [-1, 1]) { const at = (o) => [r.h ? s : r.x1 + sg * o, r.h ? r.z1 + sg * o : s]; const ry = r.h ? (sg > 0 ? Math.PI : 0) : (sg > 0 ? -Math.PI / 2 : Math.PI / 2);
       const [x, z] = at(r.w / 2 + 3.5); if (nearNode(x, z, 13) || isWater(x, z) || roadAt(x, z, .3)) continue; const a = areaAt(x, z), an = a && a.name || ''; const eat = an.indexOf('먹자') >= 0, town = eat || an === '잠실동' || an === '신천동' || an === '석촌동' || an === '송파동'; const k = srand();
       if (r.w <= 14 && eat) { // 먹자골목
         if (k < .42) { const tc = spick([0xe8742a, 0x2e7dd1, 0x2a9a4a, 0xd63a3a]); P_.table.push([x, z, ry, tc]); addCirc(x, z, .55, .8); for (const [lx, lz, ly] of [[-.72, 0, Math.PI / 2], [.72, 0, -Math.PI / 2]]) { const [sx, sz] = L2W(x, z, ry, lx, lz); spot(sx, sz, ry + ly, 'sit', .62); } }
-        else if (k < .47) { const [tx, tz] = at(r.w / 2 + 3.2); P_.tent.push([tx, tz, ry]); addBox(tx - 1.6, tz - 1.6, tx + 1.6, tz + 1.6, 2.4); for (const lx of [-.9, .2, 1]) { const [sx, sz] = L2W(tx, tz, ry, lx, .25); spot(sx, sz, ry + Math.PI, 'sit', .7); } }
+        else if (k < .47) { const [tx, tz] = at(r.w / 2 + 3.2); P_.tent.push([tx, tz, ry]); addBox(tx - 1.6, tz - 1.6, tx + 1.6, tz + 1.6, 2.4); for (const lx of [-.9, .2, 1]) { const [sx, sz] = L2W(tx, tz, ry, lx, .25); spot(sx, sz, ry + Math.PI, 'sit', .7, true); } }
         else if (k < .52) { P_.cart.push([x, z, ry]); addCirc(x, z, .8, 1); const [vx, vz] = L2W(x, z, ry, 0, -.9); spot(vx, vz, ry, 'idle', .9); const [cx2, cz2] = L2W(x, z, ry, .4, 1.1); spot(cx2, cz2, ry + Math.PI, 'talk', .5); }
         else if (k < .66) { P_.xban.push([x + (r.h ? 0 : sg * .4), z + (r.h ? sg * .4 : 0), ry, spick([0xd61f2b, 0xf39c12, 0x2e86de, 0x8e44ad, 0x27ae60, 0xe056fd])]); }
         else if (k < .74) { P_.crate.push([x + (r.h ? 0 : sg * .3), z + (r.h ? sg * .3 : 0), ry + sr(-.3, .3)]); }
@@ -500,7 +500,7 @@ function buildMap() {
       else if (r.w >= 20 && r.name !== '올림픽대교' && !(r.name === '송파대로' && s < -560) && r.name !== '올림픽대로') { // 큰길
         const [px, pz] = at(r.w / 2 + 1.2); const ii = Math.round(s / 7);
         if (ii % 34 === (sg > 0 ? 3 : 20)) { const [bx, bz] = at(r.w / 2 + 3.6); if (!roadAt(bx, bz, .2)) { P_.shelter.push([bx, bz, ry]); addBox(bx - (r.h ? 2 : .4), bz - (r.h ? .4 : 2), bx + (r.h ? 2 : .4), bz + (r.h ? .4 : 2), 2.6); sign('버스정류장 · ' + (r.name || ''), bx, 2.75, bz, 3.4, .45, ry, '#1f5fa8');
-            for (const [lx, lz, m] of [[-1.1, 1.2, 'idle'], [.3, 1.4, 'phone'], [1.3, 1.1, 'idle'], [-.5, .1, 'sit'], [.8, .1, 'sit'], [-1.8, 1.6, 'talk']]) { const [sx, sz] = L2W(bx, bz, ry, lx, lz); spot(sx, sz, ry + (m === 'talk' ? sr(-2, 2) : 0), m, m === 'sit' ? .5 : .55); } } }
+            for (const [lx, lz, m] of [[-1.1, 1.2, 'idle'], [.3, 1.4, 'phone'], [1.3, 1.1, 'idle'], [-.5, .1, 'sit'], [.8, .1, 'sit'], [-1.8, 1.6, 'talk']]) { const [sx, sz] = L2W(bx, bz, ry, lx, lz); spot(sx, sz, ry + (m === 'talk' ? sr(-2, 2) : 0), m, m === 'sit' ? .5 : .55, true); } } }
         else if (ii % 9 === 4) { P_[srand() < .5 ? 'signp' : 'signr'].push([px, pz, ry]); addCirc(px, pz, .12, 3); }
         else if (ii % 41 === 13 && town) { const [bx, bz] = at(r.w / 2 + 3.6); P_.bike.push([bx, bz, ry]); addBox(bx - (r.h ? 2.4 : .6), bz - (r.h ? .6 : 2.4), bx + (r.h ? 2.4 : .6), bz + (r.h ? .6 : 2.4), 1); }
         else if (ii % 37 === 7 && town) { const [bx, bz] = at(r.w / 2 + 4); P_.vend.push([bx, bz, ry]); addCirc(bx, bz, .7, 2); spot(...L2W(bx, bz, ry, 0, 1.1), ry + Math.PI, 'idle', .3); }

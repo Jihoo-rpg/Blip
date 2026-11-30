@@ -14,7 +14,7 @@ const MOBILE = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/i.
 if (MOBILE) document.body.classList.add('mobile');
 
 // ---------- 화면 ----------
-const renderer = new T.WebGLRenderer({ canvas: $('gl'), antialias: !MOBILE, powerPreference: 'high-performance' });
+const renderer = new T.WebGLRenderer({ canvas: $('gl'), antialias: !MOBILE, powerPreference: 'high-performance', logarithmicDepthBuffer: true });
 renderer.setPixelRatio(Math.min(MOBILE ? 1.5 : 2, devicePixelRatio || 1));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
@@ -29,7 +29,7 @@ sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 10, far: 420 }); sun.shadow.bias = -0.0006;
 scene.add(sun); scene.add(sun.target);
 // 하늘 (그라데이션 돔)
-const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new T.Color(0x3d78c9) }, mid: { value: new T.Color(0xb9d3ea) }, bot: { value: new T.Color(0xe8d9c0) } },
+const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { top: { value: new T.Color(0x3d78c9) }, mid: { value: new T.Color(0xb9d3ea) }, bot: { value: new T.Color(0xe8d9c0) } },
   vertexShader: 'varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 bot; varying vec3 vp; void main(){ float h = vp.y; vec3 c = h > 0.0 ? mix(mid, top, pow(clamp(h*1.6,0.0,1.0),0.7)) : mix(mid, bot, clamp(-h*4.0,0.0,1.0)); gl_FragColor = vec4(c,1.0); }' });
 const sky = new T.Mesh(new T.SphereGeometry(1500, 24, 12), skyMat); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
@@ -138,7 +138,7 @@ const Audio2 = (() => {
   // 계속 나는 소리: 엔진 · 사이렌 · 경적 · 빗소리 등
   function engine() { if (!AC) return null; const g = AC.createGain(); g.gain.value = 0; const o1 = AC.createOscillator(), o2 = AC.createOscillator(); o1.type = 'sawtooth'; o2.type = 'square'; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600; lp.Q.value = 2; o1.connect(lp); o2.connect(lp); lp.connect(g);
     let p = null; if (AC.createStereoPanner) { p = AC.createStereoPanner(); g.connect(p); p.connect(sfxBus); } else g.connect(sfxBus); o1.start(); o2.start();
-    return { set(rpm, thr, x, z, base) { const d = Math.hypot(x - L.x, z - L.z); const v = (base || .16) * (0.55 + thr * 0.6) / (1 + d * d / 500); g.gain.setTargetAtTime(on ? v : 0, AC.currentTime, .05); const f = 38 + rpm * 95; o1.frequency.setTargetAtTime(f, AC.currentTime, .04); o2.frequency.setTargetAtTime(f * .5 + 3, AC.currentTime, .04); lp.frequency.setTargetAtTime(400 + rpm * 900 + thr * 500, AC.currentTime, .05); if (p) p.pan.value = clamp(Math.sin(Math.atan2(x - L.x, -(z - L.z)) - L.yaw), -1, 1) * .6; },
+    return { set(rpm, thr, x, z, base) { if (!isFinite(rpm)) rpm = 0; if (!isFinite(thr)) thr = 0; if (!isFinite(x) || !isFinite(z)) { x = L.x; z = L.z; } const d = Math.hypot(x - L.x, z - L.z); const v = (base || .16) * (0.55 + thr * 0.6) / (1 + d * d / 500); g.gain.setTargetAtTime(on ? v : 0, AC.currentTime, .05); const f = 38 + rpm * 95; o1.frequency.setTargetAtTime(f, AC.currentTime, .04); o2.frequency.setTargetAtTime(f * .5 + 3, AC.currentTime, .04); lp.frequency.setTargetAtTime(400 + rpm * 900 + thr * 500, AC.currentTime, .05); if (p) { const pv = clamp(Math.sin(Math.atan2(x - L.x, -(z - L.z)) - L.yaw), -1, 1) * .6; if (isFinite(pv)) p.pan.value = pv; } },
       stop() { try { g.gain.setTargetAtTime(0, AC.currentTime, .05); o1.stop(AC.currentTime + .3); o2.stop(AC.currentTime + .3); } catch (e) { } } };
   }
   function siren() { if (!AC) return null; const o = AC.createOscillator(); o.type = 'square'; const lf = AC.createOscillator(); lf.type = 'triangle'; lf.frequency.value = 0.45; const lg = AC.createGain(); lg.gain.value = 380; lf.connect(lg); lg.connect(o.frequency); o.frequency.value = 1000;

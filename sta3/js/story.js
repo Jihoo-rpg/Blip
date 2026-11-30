@@ -31,6 +31,7 @@ function actor(id, x, z, yaw, opt) {
 function actorAI(c, dt, P) {
   tickBubble(c, dt); const A = c.an;
   if (c.held) return;
+  if (!c.inCar && !c.bound && c.g.visible) { carPush(c); }
   if (c.dead) { A.mode = 'dead'; animChar(c, dt); return; }
   if (c.inCar) { const car = c.inCar; if (car.gone || car.wreck || (c.follow && P.inCar !== car && car.drv === null)) { const i = car.pas.indexOf(c); if (i >= 0) car.pas.splice(i, 1); exitToFoot(car, c); c.g.rotation.set(0, 0, 0); } else { if (car === P.inCar && !car.drv) seatChar(car, c); return; } }
   if (c.ragT > 0 || c.getupT > 0 || c.grabbed) { ragStep(c, dt); return; }
