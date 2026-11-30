@@ -6,7 +6,7 @@
 const TX = 512;
 const gs = x => Math.exp(-x * x); // 종 모양 (부드러운 볼록)
 const REG = { torso: [0, 0, 256, 256], arm: [256, 0, 384, 256], leg: [384, 0, 512, 256], head: [0, 256, 256, 512], hair: [256, 256, 384, 384], shoe: [448, 256, 512, 320], hat: [256, 384, 384, 512], acc: [384, 384, 512, 512], neck: [384, 320, 448, 384], hand: [384, 256, 448, 320] };
-const HY0 = 1.585, HH = .3; // 머리 아래 · 높이
+const HY0 = 1.6, HH = .265; // 머리 아래 · 높이
 const keys = (K, t) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const a = K[i - 1], b = K[i], u = (t - a[0]) / (b[0] - a[0]), s = u * u * (3 - 2 * u); return a[1] + (b[1] - a[1]) * s; } return K[K.length - 1][1]; };
 // 뼈 무게: 높이 y에 따라 두 뼈 사이를 부드럽게 나눠요
 function wBand(y, bands) { for (let i = 0; i < bands.length; i++) { const [y0, y1, a, b] = bands[i]; if (y >= y0 && y <= y1) { const u = (y - y0) / (y1 - y0 || 1); return b == null ? [[a, 1]] : [[a, 1 - u], [b, u]]; } } return [[bands[bands.length - 1][2], 1]]; }
@@ -48,19 +48,27 @@ function buildBody(S) {
   // 목
   list.push(surf(10, 3, (th, t) => { const y = 1.49 + t * .13; const r = .056 + (1 - t) * .014 + fat * .014 + mus * .01; return { p: [Math.sin(th) * r, y, Math.cos(th) * r * .95 - .008], w: wBand(y, [[0, 1.52, 'chest', 'neck'], [1.52, 1.6, 'neck', 'head'], [1.6, 3, 'head']]) }; }, REG.neck, false, false));
   // 머리 (y 1.58 → 1.93) · 앞쪽에 코 · 턱 · 눈두덩
-  const HX = [[0, .056], [.13, .074], [.3, .085], [.47, .09], [.6, .093], [.74, .09], [.87, .073], [.95, .042], [1, .002]];
-  const HZ = [[0, .06], [.13, .086], [.3, .097], [.47, .101], [.6, .102], [.74, .099], [.87, .082], [.95, .048], [1, .002]];
+  // 머리: 턱 → 광대 → 관자 → 정수리. 앞쪽에 콧대 · 콧방울 · 눈두덩(움푹) · 눈썹뼈 · 광대 · 입술 · 턱끝을 깎아 넣어요
+  const HX = [[0, .03], [.06, .05], [.16, .066], [.3, .074], [.45, .079], [.6, .083], [.72, .082], [.84, .072], [.93, .05], [1, .004]];
+  const HZ = [[0, .05], [.06, .07], [.16, .085], [.3, .093], [.45, .098], [.6, .1], [.72, .098], [.84, .086], [.93, .06], [1, .004]];
   const fp = S.face || {}; const hw = (fp.w || 1) * (1 + fat * .12), hd = (fp.d || 1) * (1 + fat * .06), jaw = fp.jaw || 1, crown = fp.crown || 1;
   const HXf = t => keys(HX, t) * hw * (t < .4 ? lerp(jaw, 1, t / .4) : t > .7 ? lerp(1, crown, (t - .7) / .3) : 1), HZf = t => keys(HZ, t) * hd * (t < .3 ? lerp(.92 + jaw * .08, 1, t / .3) : 1);
-  list.push(surf(20, 18, (th, t) => { const y = HY0 + t * HH; let rx = HXf(t), rz = HZf(t); const c = Math.cos(th), s = Math.sin(th);
-    let f = 0; const nw = .32 * (fp.noseW || 1); const fr = Math.max(0, 1 - Math.abs(th) / nw); f += .024 * (fp.nose || 1) * fr * fr * gs((t - .4 - (fp.noseY || 0)) / (.07 * (fp.noseLen || 1))); // 코
-    f += .009 * (fp.brow || 1) * Math.max(0, 1 - Math.abs(th) / .9) * gs((t - .62) / .05); // 눈썹뼈
-    f += .012 * (fp.chin || 1) * Math.max(0, 1 - Math.abs(th) / .55) * gs((t - .14) / .06) * (F ? .5 : 1); // 턱
-    f += .009 * (fp.cheek || 0) * gs((Math.abs(th) - .62) / .2) * gs((t - .47) / .08); // 광대
-    f -= .006 * (fp.hollow || 0) * gs((Math.abs(th) - .7) / .2) * gs((t - .3) / .07); // 볼 패임
-    const ear = gs((Math.abs(th) - Math.PI / 2) / .16) * gs((t - .52) / .08) * .02 * (fp.ear || 1); // 귀
-    const flat = c > 0 ? 1 - .1 * c * c * (t > .25 && t < .75 ? 1 : 0) : 1; // 얼굴 앞은 살짝 납작하게
-    return { p: [s * (rx + ear), y, c * rz * flat + (c > 0 ? f : 0) - .004], w: [['head', 1]] }; }, REG.head, false, true));
+  const NS = S.cast ? 34 : 26, NK = S.cast ? 30 : 22;
+  list.push(surf(NS, NK, (th, t) => { const y = HY0 + t * HH; let rx = HXf(t), rz = HZf(t); const c = Math.cos(th), s = Math.sin(th), at = Math.abs(th);
+    let f = 0; const nL = fp.noseLen || 1, nY = fp.noseY || 0, nt = t - nY;
+    // 코: 콧대(위는 좁고 낮게) → 코끝(높게) → 아래로 쑥 들어감, 콧방울은 넓게
+    const nH = nt > .6 ? 0 : nt > .41 ? lerp(.024, .006, (nt - .41) / (.19 * nL)) : nt > .35 ? .024 * (nt - .35) / .06 : 0; const nWd = (nt > .45 ? .13 : lerp(.27, .13, (nt - .35) / .1)) * (fp.noseW || 1);
+    f += nH * (fp.nose || 1) * Math.max(0, 1 - (at / nWd) ** 2); if (nt > .345 && nt < .4) f += .007 * gs((at - .2 * (fp.noseW || 1)) / .06); // 콧방울
+    f -= .008 * gs((at - .33) / .12) * gs((t - .565) / .045); // 눈두덩 (움푹)
+    f += .008 * (fp.brow || 1) * Math.max(0, 1 - at / .85) * gs((t - .635) / .04) * (1 - .3 * gs(at / .1)); // 눈썹뼈
+    f += .007 * (1 + (fp.cheek || 0)) * gs((at - .72) / .16) * gs((t - .47) / .07); // 광대
+    f -= .005 * (fp.hollow || 0) * gs((at - .78) / .18) * gs((t - .32) / .07); // 볼 패임
+    f += .006 * gs(at / .32) * gs((t - .295) / .025) + .005 * gs(at / .3) * gs((t - .255) / .022) - .004 * gs(at / .35) * gs((t - .275) / .012); // 윗입술 · 아랫입술 · 입 선
+    f += .011 * (fp.chin || 1) * gs(at / .38) * gs((t - .1) / .05) * (F ? .6 : 1); // 턱끝
+    const jawOut = (F ? .002 : .008) * jaw * gs((at - 1.25) / .3) * gs((t - .22) / .07); // 사각턱
+    const ear = gs((at - Math.PI / 2) / .14) * gs((t - .52) / .085) * .022 * (fp.ear || 1); // 귀
+    const flat = c > 0 ? 1 - .14 * c * c * (t > .2 && t < .78 ? 1 : 0) : 1; // 얼굴 앞은 납작하게
+    return { p: [s * (rx + ear + jawOut), y, c * rz * flat + (c > 0 ? f : 0) - .004], w: [['head', 1]] }; }, REG.head, false, true));
   // 팔 (어깨 → 손끝, 손은 벙어리장갑 모양)
   const AR = [[0, .008], [.06, .014], [.13, .03], [.2, .036], [.29, .041], [.44, .05], [.55, .046], [.63, .052], [.8, .06 + mus * .014 + fat * .014], [.9, .06 + mus * .012], [.96, .05], [1, .03]];
   for (const sg of [1, -1]) { const S_ = sg > 0 ? 'L' : 'R';
@@ -86,7 +94,7 @@ function buildBody(S) {
   if (S.hat === 'cap' || S.hat === 'beanie') { const t0 = S.hat === 'cap' ? .66 : .56; list.push(surf(18, 5, (th, u) => { const t = t0 + (1 - t0) * u; const y = HY0 + t * HH + .006; const k = 1.16; return { p: [Math.sin(th) * HXf(t) * k, y + (S.hat === 'beanie' ? u * .03 : 0), Math.cos(th) * HZf(t) * k - .004], w: [['head', 1]] }; }, REG.hat, false, true));
     if (S.hat === 'cap') list.push(surf(10, 2, (th, u) => { const r = u * .09; return { p: [Math.sin(th) * r * .95, 1.795 - u * .012, .095 + Math.max(0, Math.cos(th)) * r + .005], w: [['head', 1]] }; }, REG.hat, false, false)); }
   if (S.hat === 'fedora') { list.push(surf(14, 2, (th, u) => { const r = .11 + u * .08; return { p: [Math.sin(th) * r, 1.83 + (1 - u) * .01, Math.cos(th) * r * .95], w: [['head', 1]] }; }, REG.hat, false, false)); list.push(surf(14, 3, (th, u) => { const r = .108 - u * .015; return { p: [Math.sin(th) * r, 1.83 + u * .1, Math.cos(th) * r * .95], w: [['head', 1]] }; }, REG.hat, false, true)); }
-  if (S.glasses) list.push(surf(8, 2, (th, u) => { const x = (u - .5) * .15; return { p: [x, 1.754 + Math.sin(th) * .013, .107 + Math.cos(th) * .004], w: [['head', 1]] }; }, REG.acc, false, false));
+
   return mergeBody(list);
 }
 
@@ -152,6 +160,17 @@ function paintBody(S, size) {
     // 볼 · 턱 음영
     const gr = g.createRadialGradient(cx, yT(.5), 10, cx, yT(.5), w * .32); gr.addColorStop(0, 'rgba(255,255,255,.08)'); gr.addColorStop(1, 'rgba(0,0,0,.18)'); g.fillStyle = gr; g.fillRect(x, y, w, h);
     g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x, yT(.12), w, h * .12); // 턱 밑
+    // 사실적인 얼굴 음영: 관자놀이 · 턱선 · 눈두덩 · 코 옆 그림자 · 콧대 하이라이트 · 광대 · 팔자 주름 · 모공
+    { const fp0 = S.face || {}; const eyY0 = .56 + (fp0.eyeY || 0), eg0 = 15 * (fp0.eyeGap || 1);
+      for (const s2 of [-1, 1]) { const jx = cx + s2 * w * .2; const jg = g.createLinearGradient(cx + s2 * w * .1, 0, jx, 0); jg.addColorStop(0, 'rgba(0,0,0,0)'); jg.addColorStop(1, 'rgba(40,20,10,.22)'); g.fillStyle = jg; g.fillRect(Math.min(cx + s2 * w * .1, jx), yT(.75), Math.abs(jx - cx - s2 * w * .1), h * .62);
+        const so = g.createRadialGradient(cx + s2 * eg0, yT(eyY0) - 1, 2, cx + s2 * eg0, yT(eyY0) - 1, 16); so.addColorStop(0, 'rgba(60,30,20,.26)'); so.addColorStop(1, 'rgba(60,30,20,0)'); g.fillStyle = so; g.fillRect(cx + s2 * eg0 - 17, yT(eyY0) - 17, 34, 34);
+        const ck = g.createRadialGradient(cx + s2 * 22, yT(.45), 1, cx + s2 * 22, yT(.45), 13); ck.addColorStop(0, 'rgba(255,240,225,.16)'); ck.addColorStop(1, 'rgba(255,240,225,0)'); g.fillStyle = ck; g.fillRect(cx + s2 * 22 - 14, yT(.45) - 14, 28, 28);
+        const ns = g.createLinearGradient(cx + s2 * 3, 0, cx + s2 * 9, 0); ns.addColorStop(0, 'rgba(70,35,20,0)'); ns.addColorStop(1, 'rgba(70,35,20,.2)'); g.fillStyle = ns; g.fillRect(Math.min(cx + s2 * 3, cx + s2 * 9), yT(.56), 6, h * .18);
+        g.strokeStyle = 'rgba(80,40,25,.16)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx + s2 * 8, yT(.38)); g.quadraticCurveTo(cx + s2 * 14, yT(.3), cx + s2 * 12, yT(.24)); g.stroke(); }
+      const br = g.createLinearGradient(cx - 2, 0, cx + 2, 0); br.addColorStop(0, 'rgba(255,245,235,0)'); br.addColorStop(.5, 'rgba(255,245,235,.25)'); br.addColorStop(1, 'rgba(255,245,235,0)'); g.fillStyle = br; g.fillRect(cx - 2.5, yT(.58), 5, h * .17);
+      g.fillStyle = 'rgba(255,245,235,.18)'; g.beginPath(); g.ellipse(cx, yT(.405), 3.5, 2.5, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,245,235,.1)'; g.beginPath(); g.ellipse(cx, yT(.7), 16, 6, 0, 0, 7); g.fill();
+      g.fillStyle = 'rgba(70,35,20,.14)'; g.fillRect(cx - 1.6, yT(.33), 3.2, h * .035); g.fillStyle = 'rgba(70,35,20,.16)'; g.beginPath(); g.ellipse(cx, yT(.225), 6, 2, 0, 0, 7); g.fill();
+      for (let i = 0; i < 700; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(90,50,30,.06)' : 'rgba(255,240,230,.05)'; g.fillRect(x + Math.random() * w, y + Math.random() * h, 1.2, 1.2); } }
     // 귀 (옆, θ = ±90° → x ± w/4)
     for (const ex of [cx - w / 4, cx + w / 4]) { g.fillStyle = shade(skin, .82); g.beginPath(); g.ellipse(ex, yT(.52), 8, 16, 0, 0, 7); g.fill(); g.strokeStyle = shade(skin, .6); g.lineWidth = 2; g.beginPath(); g.ellipse(ex, yT(.52), 4, 10, 0, 0, 7); g.stroke(); }
     // 수염 자국 · 수염
@@ -208,14 +227,18 @@ function bodyKey(S) { return JSON.stringify(S); }
 function makeChar(spec) {
   const S = Object.assign({ skin: pick(SKIN), hair: pick(HAIRC), hairStyle: 'short', top: pick(CLOTH), topStyle: 'tee', pants: pick(PANTS), shoes: 0x1c1c1c, fat: 0, h: 1 }, spec || {});
   let B = spec && spec.pool != null ? BODY_CACHE.get('pool' + spec.pool) : BODY_CACHE.get(bodyKey(S));
-  if (!B) { const geo = buildBody(S); const map = paintBody(S, S.cast ? 512 : 256); B = { geo, mat: new T.MeshLambertMaterial({ map, skinning: true }) }; BODY_CACHE.set(spec && spec.pool != null ? 'pool' + spec.pool : bodyKey(S), B); }
+  if (!B) { const geo = buildBody(S); const map = paintBody(S, 512); B = { geo, mat: new T.MeshLambertMaterial({ map, skinning: true }) }; BODY_CACHE.set(spec && spec.pool != null ? 'pool' + spec.pool : bodyKey(S), B); }
   const fat = S.fat || 0, F = !!S.female, sh = ((F ? .205 : .235) + fat * .03 + (S.muscle || 0) * .02) * (S.shW || 1);
   const bones = {}; const mk = (n, x, y, z, par) => { const b = new T.Bone(); b.name = n; b.position.set(x, y, z); if (par) bones[par].add(b); bones[n] = b; return b; };
   mk('hips', 0, .92, 0); mk('spine', 0, .12, 0, 'hips'); mk('chest', 0, .24, 0, 'spine'); mk('neck', 0, .22, 0, 'chest'); mk('head', 0, .1, 0, 'neck');
   for (const [s, side] of [[1, 'L'], [-1, 'R']]) { mk('ua' + side, s * sh, .19, 0, 'chest'); mk('fa' + side, 0, -.29, 0, 'ua' + side); mk('ha' + side, 0, -.24, 0, 'fa' + side); const lx = s * (F ? .085 : .092) * (1 + fat * .25) * (S.hipW || 1); mk('th' + side, lx, -.02, 0, 'hips'); mk('sh' + side, 0, -.44, 0, 'th' + side); mk('ft' + side, 0, -.42, 0, 'sh' + side); }
+  if (S.glasses) { const gc = S.glasses === true ? 0x111111 : S.glasses; const P = []; const fz = .098 * ((S.face || {}).d || 1) * (1 + fat * .06) * .9; const ey = HY0 + .56 * HH - 1.6 - .0; const eg = .033 * ((S.face || {}).eyeGap || 1);
+    for (const sd of [-1, 1]) { const r = new T.TorusGeometry(.021, .0028, 4, 14); r.scale(1.15, .85, 1); r.translate(sd * eg, ey, fz); P.push(tint(r, gc)); const ln = new T.CircleGeometry(.02, 12); ln.scale(1.15, .85, 1); ln.translate(sd * eg, ey, fz - .001); P.push(tint(ln, 0x2a3a44)); const tp = new T.BoxGeometry(.003, .003, .1); tp.translate(sd * .068, ey + .004, fz - .05); P.push(tint(tp, gc)); }
+    const br = new T.BoxGeometry(.016, .003, .003); br.translate(0, ey + .004, fz + .002); P.push(tint(br, gc)); var GLS = new T.Mesh(mergeGeos(P.map(g => g.index ? g.toNonIndexed() : g)), new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .85 })); }
   const sm = skinMat(S.skin); const hands = {};
   for (const [side, sg] of [['L', 1], ['R', -1]]) { const o = new T.Mesh(handGeo('open', sg), sm), f = new T.Mesh(handGeo('fist', sg), sm); f.visible = false; o.castShadow = f.castShadow = true; bones['ha' + side].add(o); bones['ha' + side].add(f); hands[side] = [o, f];
     const so = new T.Mesh(soleGeo(F, !!S.sneaker || S.shoes === 0xeeeeee), new T.MeshLambertMaterial({ color: S.sneaker || S.shoes === 0xeeeeee ? 0xf2f2f2 : 0x14100c })); so.castShadow = true; bones['ft' + side].add(so); }
+  if (typeof GLS !== 'undefined' && GLS) bones.head.add(GLS);
   const mesh = new T.SkinnedMesh(B.geo, B.mat); mesh.add(bones.hips); mesh.updateMatrixWorld(true); mesh.bind(new T.Skeleton(BONES.map(n => bones[n]))); mesh.castShadow = true; mesh.frustumCulled = false;
   const g = new T.Group(); g.add(mesh); const sc = (S.h || 1) * (S.kid ? .66 : 1); mesh.scale.setScalar(sc); if (S.kid) bones.head.scale.setScalar(1.22);
   const c = { g, mesh, B: bones, hands, spec: S, sc, x: 0, z: 0, y: 0, yaw: 0, vx: 0, vz: 0, vy: 0, an: { mode: 'idle', ph: 0, t: 0, side: 0, pitch: 0, sp: 0 }, hp: 100, armor: 0, dead: false, r: .38 * sc };

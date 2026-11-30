@@ -16,7 +16,7 @@ function placeChar(c) { c.g.position.set(c.x, c.y, c.z); c.g.rotation.y = c.yaw;
 /* ---------- 애니메이션 (매 프레임 뼈 각도를 새로 계산) ---------- */
 const _z = { x: 0, y: 0, z: 0 };
 function resetPose(B) { for (const n of BONES) { B[n].rotation.set(0, 0, 0); } B.hips.position.y = .92; B.hips.position.z = 0; }
-function animDone(c) { }
+function animDone(c) { if (c.an.mode !== 'ride') groundFeet(c, c.an.mode, 0); }
 // 주먹 쥘 때: 때리기 · 막기 · 총 · 방망이 · 운전 · 오토바이
 const FIST_MODES = new Set(['punch', 'guard', 'aim', 'shoot', 'melee', 'drive', 'ride', 'pull']);
 function setFist(c) { if (!c.hands) return; const m = c.an.mode; const L = FIST_MODES.has(m) || (c.wep && c.wep !== 'fist' && m !== 'dead'), R = L || m === 'carry'; const want = (L ? 1 : 0) + (R ? 2 : 0); if (c._fist === want) return; c._fist = want; c.hands.L[0].visible = !L; c.hands.L[1].visible = L; c.hands.R[0].visible = !R; c.hands.R[1].visible = R; }
@@ -32,13 +32,17 @@ function animChar(c, dt) {
     B.spine.rotation.x = -.3 * k * y + .15 * (1 - y); B.spine.rotation.y = -.25 * k; B.uaL.rotation.x = B.uaR.rotation.x = -1.35 + .7 * y; B.uaL.rotation.z = -.3; B.uaR.rotation.z = .3; B.faL.rotation.x = B.faR.rotation.x = -1.1 * y - .2; animDone(c); return; }
   if (m === 'getin') { B.hips.position.y = .78; B.spine.rotation.x = .45; B.thL.rotation.x = -.9; B.shL.rotation.x = 1.1; B.thR.rotation.x = -.3; B.shR.rotation.x = .5; B.head.rotation.x = .3; B.uaL.rotation.x = B.uaR.rotation.x = -.8; animDone(c); return; }
   if (m === 'swim') { A.ph += dt * 5; c.g.rotation.x = 1.35; B.hips.position.y = .3; const s = Math.sin(A.ph); B.uaL.rotation.x = -Math.PI + Math.sin(A.ph) * 1.2; B.uaR.rotation.x = -Math.PI - Math.sin(A.ph) * 1.2; B.thL.rotation.x = s * .4; B.thR.rotation.x = -s * .4; B.neck.rotation.x = -.9; return; }
-  // 이동 사이클 (걷기 · 뛰기)
-  const run = sp > 3.2, sprint = sp > 6; A.ph += dt * (sp < .2 ? 0 : run ? sp * 1.65 : sp * 2.35); const s = Math.sin(A.ph), cs = Math.cos(A.ph);
-  if (sp > .2) { const amp = sprint ? 1.05 : run ? .85 : .5; B.thL.rotation.x = -s * amp; B.thR.rotation.x = s * amp; B.shL.rotation.x = Math.max(0, cs) * amp * 1.3 + (run ? .25 : .05); B.shR.rotation.x = Math.max(0, -cs) * amp * 1.3 + (run ? .25 : .05);
-    B.ftL.rotation.x = -B.thL.rotation.x * .3; B.ftR.rotation.x = -B.thR.rotation.x * .3;
-    B.uaL.rotation.x = s * amp * .9; B.uaR.rotation.x = -s * amp * .9; if (run) { B.faL.rotation.x = B.faR.rotation.x = -1.2; B.spine.rotation.x = sprint ? .28 : .16; } else { B.faL.rotation.x = B.faR.rotation.x = -.15; }
-    B.hips.position.y = .92 - Math.abs(cs) * (run ? .07 : .03); B.hips.rotation.y = s * .12; B.chest.rotation.y = -s * .18; }
-  else { const br = Math.sin(A.t * 2) * .02; B.chest.rotation.x = br; B.uaL.rotation.z = .08; B.uaR.rotation.z = -.08; B.faL.rotation.x = B.faR.rotation.x = -.12; if (c.fidget) B.head.rotation.y = Math.sin(A.t * .4 + c.x) * .5; }
+  // 이동 사이클 (걷기 · 뛰기): 다리를 앞으로 보낼 때 무릎을 굽히고, 디딜 땐 펴요. 발은 땅과 평평하게, 팔은 반대로
+  const run = sp > 3.2, sprint = sp > 6; const stride = run ? (sprint ? 3.3 : 2.7) : 1.45; A.ph += dt * (sp < .2 ? 0 : Math.PI * 2 * sp / stride);
+  if (sp > .2) { const k = run ? (sprint ? 1 : .85) : clamp(sp / 1.5, .45, 1.1), A1 = (run ? .72 : .4) * k;
+    for (const [S_, off] of [['L', 0], ['R', Math.PI]]) { const ph = A.ph + off, sn = Math.sin(ph), cs = Math.cos(ph);
+      const th = -sn * A1 - (run ? .12 : .02), knee = (run ? 1.45 : .78) * k * Math.pow(Math.max(0, cs), 1.4) + (run ? .3 : .06) + (sn < 0 ? -sn * .08 : 0);
+      B['th' + S_].rotation.x = th; B['sh' + S_].rotation.x = knee; B['ft' + S_].rotation.x = -(th + knee) * .85 + (sn > .6 && !run ? (sn - .6) * .5 : 0); }
+    const s = Math.sin(A.ph), aw = (run ? .55 : .42) * k; B.uaL.rotation.x = s * aw; B.uaR.rotation.x = -s * aw; B.uaL.rotation.z = run ? .14 : .07; B.uaR.rotation.z = run ? -.14 : -.07;
+    B.faL.rotation.x = run ? -1.35 : -.18 - Math.max(0, -B.uaL.rotation.x) * .5; B.faR.rotation.x = run ? -1.35 : -.18 - Math.max(0, -B.uaR.rotation.x) * .5;
+    B.hips.rotation.y = s * (run ? .14 : .1); B.chest.rotation.y = -s * (run ? .2 : .14); B.hips.rotation.z = Math.cos(A.ph) * .035; B.head.rotation.y = s * .03; B.spine.rotation.x = sprint ? .3 : run ? .17 : .04; B.head.rotation.x = run ? -.12 : 0; }
+  else { const t = A.t, br = Math.sin(t * 1.9) * .018; B.chest.rotation.x = br; B.spine.rotation.x = .02; B.hips.rotation.z = Math.sin(t * .45 + c.x) * .025; B.thL.rotation.x = -.04; B.shL.rotation.x = .1; B.ftL.rotation.x = -.06; B.thR.rotation.z = -.04; B.thL.rotation.z = .02;
+    B.uaL.rotation.z = .1; B.uaR.rotation.z = -.1; B.uaL.rotation.x = .03 + br; B.uaR.rotation.x = .03 - br; B.faL.rotation.x = B.faR.rotation.x = -.18; if (c.fidget) B.head.rotation.y = Math.sin(t * .4 + c.x) * .5; }
   if (m === 'jump' || (c.vy && Math.abs(c.vy) > .5 && !c.onGround)) { B.thL.rotation.x = -.9; B.shL.rotation.x = 1.3; B.thR.rotation.x = -.3; B.shR.rotation.x = .6; B.uaL.rotation.z = .9; B.uaR.rotation.z = -.9; }
   // 윗몸 동작 (걷는 중에도 겹쳐요)
   if (m === 'punch') { const k = A.t / (A.dur || .32), e = k < .4 ? k / .4 : 1 - (k - .4) / .6; const side = A.side ? 'L' : 'R', o = A.side ? 'R' : 'L', sg = A.side ? -1 : 1;
@@ -57,7 +61,12 @@ function animChar(c, dt) {
   if (m === 'carry') { B.uaL.rotation.x = B.uaR.rotation.x = -.6; B.faL.rotation.x = B.faR.rotation.x = -1.1; }
   if (m === 'hug') { B.uaL.rotation.x = B.uaR.rotation.x = -1.3; B.uaL.rotation.z = -.6; B.uaR.rotation.z = .6; B.faL.rotation.y = .9; B.faR.rotation.y = -.9; }
   if (m === 'sit') { B.thL.rotation.x = B.thR.rotation.x = -1.5; B.shL.rotation.x = B.shR.rotation.x = 1.5; B.hips.position.y = .48; B.uaL.rotation.x = B.uaR.rotation.x = -.4; B.faL.rotation.x = B.faR.rotation.x = -.8; }
+  groundFeet(c, m, sp);
 }
+// 발 붙이기: 발목이 땅(발목 높이)보다 내려가지 않게, 걸을 땐 디딘 발이 땅에 딱 붙게
+const _fv = new T.Vector3();
+function groundFeet(c, m, sp) { if (m === 'ride' || m === 'getin' || m === 'sit' || m === 'cower' || m === 'dead' || (c.vy && Math.abs(c.vy) > .5 && !c.onGround)) return; const B = c.B; c.mesh.updateMatrixWorld(true);
+  const y0 = c.g.position.y; let lo = 9; for (const f of [B.ftL, B.ftR]) { f.getWorldPosition(_fv); lo = Math.min(lo, _fv.y - y0); } const want = .048 * c.sc; const d = want - lo; if (sp > 3.2 ? d > 0 : Math.abs(d) > .002) B.hips.position.y += d / c.sc; }
 
 /* ---------- 머리 위 말풍선 (짧은 대사) ---------- */
 const BUB = new Map();
