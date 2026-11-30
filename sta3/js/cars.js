@@ -41,8 +41,8 @@ function coachGeo(color, lite) { const S = Object.assign({}, CAR_SHAPE.pbus); co
   const white = color || 0xe9ebee, navy = 0x1b2b55, blue = 0x2f6fd0, dark = 0x121417, chrome = 0xcfd4d9, gl = 0x1d2a33, tint2 = 0x2a3238;
   const ext = (shape, depth, bev, c) => { const g = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: lite ? 2 : 4, curveSegments: lite ? 4 : 10 }); g.rotateY(-Math.PI / 2); g.translate(depth / 2, 0, 0); add(g, c); };
   // 옆모습: 바퀴 아치 · 살짝 기운 앞 유리 · 둥근 지붕 끝
-  const sh = new T.Shape(); sh.moveTo(zR0 + .2, yb); sh.lineTo(zwr - Ra, yb); sh.absarc(zwr, yb - .05, Ra, Math.PI, 0, true); sh.lineTo(zwf - Ra, yb); sh.absarc(zwf, yb - .05, Ra, Math.PI, 0, true);
-  sh.lineTo(zF0 - .25, yb); sh.quadraticCurveTo(zF0 + .05, yb, zF0 + .05, yb + .35); sh.lineTo(zF0 + .02, 1.15); sh.quadraticCurveTo(zF0 - .05, 2.6, zF0 - .32, top0 - .18); sh.quadraticCurveTo(zF0 - .45, top0, zF0 - .9, top0);
+  const sh = new T.Shape(); sh.moveTo(zR0 + .2, yb); sh.lineTo(zwr - Ra, yb); sh.lineTo(zwr - Ra, R); sh.absarc(zwr, R, Ra, Math.PI, 0, true); sh.lineTo(zwr + Ra, yb); sh.lineTo(zwf - Ra, yb); sh.lineTo(zwf - Ra, R); sh.absarc(zwf, R, Ra, Math.PI, 0, true);
+  sh.lineTo(zwf + Ra, yb); sh.lineTo(zF0 - .25, yb); sh.quadraticCurveTo(zF0 + .05, yb, zF0 + .05, yb + .35); sh.lineTo(zF0 + .02, 1.15); sh.quadraticCurveTo(zF0 - .05, 2.6, zF0 - .32, top0 - .18); sh.quadraticCurveTo(zF0 - .45, top0, zF0 - .9, top0);
   sh.lineTo(zR0 + .5, top0); sh.quadraticCurveTo(zR0 + .05, top0, zR0, top0 - .4); sh.lineTo(zR0, yb + .3); sh.quadraticCurveTo(zR0, yb, zR0 + .2, yb); ext(sh, W - .3, .15, white);
   const sx = W / 2 + .004; // 옆면 (둥근 모서리 바깥)
   for (const s of [-1, 1]) { const X = s * sx;
@@ -55,7 +55,7 @@ function coachGeo(color, lite) { const S = Object.assign({}, CAR_SHAPE.pbus); co
     else for (let z = w0 + .2; z < w1; z += .4) B(.012, wy1 - wy0, .03, s * (sx + .04), (wy0 + wy1) / 2, z, 0x9aa1a8);
     // 짐칸 문 (아래) · 반사판 · 바퀴 위 몰딩
     for (const z of [-2.2, -.6, 1]) { B(.012, .5, 1.3, s * (sx + .012), yb + .38, z, 0x14234a); B(.016, .03, .22, s * (sx + .02), yb + .55, z + .45, chrome); }
-    for (const z of [zwf, zwr]) { const a = new T.TorusGeometry(Ra + .02, .035, 4, 14, Math.PI); a.rotateY(Math.PI / 2); a.translate(X, yb - .05, z); add(a, 0x1a1a1a); }
+    for (const z of [zwf, zwr]) { const a = new T.TorusGeometry(Ra + .03, .04, 4, 16, Math.PI); a.rotateY(Math.PI / 2); a.translate(X - s * .02, R, z); add(a, 0x1a1a1a); }
     B(.02, .08, .14, s * (sx + .01), yb + .2, zR + .25, 0xff6a00); B(.02, .08, .14, s * (sx + .01), yb + .2, zF - .6, 0xff9a00); }
   // 오른쪽(보도 쪽, -x) 앞문: 유리 + 철창
   B(.025, top - yb - .55, .95, -sx - .01, (top + yb) / 2 - .2, zF - 1.05, gl); if (!lite) for (let z = zF - 1.45; z < zF - .6; z += .12) B(.012, top - yb - .7, .02, -sx - .03, (top + yb) / 2 - .2, z, 0x9aa1a8); B(.03, top - yb - .5, .05, -sx - .01, (top + yb) / 2 - .2, zF - 1.55, dark); B(.03, top - yb - .5, .05, -sx - .01, (top + yb) / 2 - .2, zF - .55, dark);
@@ -198,9 +198,9 @@ function carModel(type, color) {
       for (const s of [-1, 1]) { const t = textPlane('pol', '경찰 POLICE', '#1b2a4a', '#ffffff', 1.7, .32); t.rotation.y = s * Math.PI / 2; t.position.set(s * (W / 2 + .03), S.belt - .02, -.3); grp.add(t); } }
     if (CTS.taxi) { const sg = new T.Mesh(new T.BoxGeometry(.62, .2, .26), new T.MeshLambertMaterial({ color: 0xf7f2d0, emissive: 0x443300 })); sg.position.set(0, S.roof + .1, -.1); grp.add(sg); const t = textPlane('taxi', '서울 TAXI', '#f7f2d0', '#111111', .6, .17); t.position.set(0, S.roof + .1, .035); grp.add(t); const t2 = t.clone(); t2.rotation.y = Math.PI; t2.position.z = -.235; grp.add(t2);
       for (const s of [-1, 1]) { const t3 = textPlane('taxi2', '개인택시', color === 0xf08a24 ? '#f08a24' : '#e8e8e4', '#1a3f8f', 1.2, .26); t3.rotation.y = s * Math.PI / 2; t3.position.set(s * (W / 2 + .03), S.belt - .2, -.2); grp.add(t3); } }
-    if (CTS.prison) { for (const s of [-1, 1]) { const t = textPlane('pbusSide', '법무부  MINISTRY OF JUSTICE', '#1b2b55', '#ffffff', 4.6, .48); t.rotation.y = s * Math.PI / 2; t.position.set(s * (W / 2 + .03), .92, -.4); grp.add(t);
-        const e = textPlane('pbusNo', '호송 07', '#e9ebee', '#1b2b55', 1.1, .3); e.rotation.y = s * Math.PI / 2; e.position.set(s * (W / 2 + .03), 3.12, 3.2); grp.add(e); }
-      const f = textPlane('pbusF', '법 무 부', '#0a0a0a', '#ffb02e', 1.9, .26); f.position.set(0, S.roof - .34, S.L / 2 - .27); grp.add(f); const r = textPlane('pbusR', '법무부 호송차량', '#e9ebee', '#1b2b55', 1.6, .26); r.position.set(0, 1.85, -S.L / 2 - .05); r.rotation.y = Math.PI; grp.add(r); }
+    if (CTS.prison) { for (const s of [-1, 1]) { // 글씨 대신 둥근 휘장 (모양으로)
+        const E = new T.Group(); const disc = new T.Mesh(new T.CylinderGeometry(.34, .34, .03, 28), new T.MeshPhongMaterial({ color: 0xf2f2f2, shininess: 60 })); disc.rotation.z = Math.PI / 2; E.add(disc); const ring = new T.Mesh(new T.TorusGeometry(.3, .03, 6, 28), new T.MeshPhongMaterial({ color: 0x1b2b55 })); ring.rotation.y = Math.PI / 2; ring.position.x = s * .02; E.add(ring);
+        const st = new T.Mesh(new T.CylinderGeometry(.16, .16, .04, 5), new T.MeshPhongMaterial({ color: 0x2f6fd0 })); st.rotation.z = Math.PI / 2; st.position.x = s * .01; E.add(st); E.position.set(s * (W / 2 + .02), .92, -.9); grp.add(E); } }
     if (CTS.bus && !CTS.prison) { const t = textPlane('bus' + color, color === 0x3fa34d ? '3216 잠실' : '362 잠실역', '#111', '#ffcc33', 1.8, .34); t.position.set(0, S.roof - .25, S.L / 2 + .02); grp.add(t); for (const s of [-1, 1]) { const t2 = textPlane('bus2' + color, color === 0x3fa34d ? '3216 송파 ↔ 잠실' : '362 잠실역 ↔ 가락시장', '#111', '#ffcc33', 2.6, .3); t2.rotation.y = s * Math.PI / 2; t2.position.set(s * (W / 2 + .03), S.roof - .25, 1); grp.add(t2); } } }
   m.castShadow = true; grp.add(m);
   if (CTS.bike && !CTS.sport) { const t = textPlane('baedal', '배달', '#d61f2b', '#fff', .46, .2); t.position.set(0, 1.1, -.86); t.rotation.y = Math.PI; grp.add(t); }
