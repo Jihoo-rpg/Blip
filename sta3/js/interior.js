@@ -63,7 +63,11 @@ function iplane(text, x, y, z, w, h, ry, bg, fg) { // 글씨 대신 모양: 테�
 // 방: 바닥 타일 · 벽 · 걸레받이 · 천장 · 조명 패널. 문은 남쪽(+z) 벽 가운데
 function room(W, D, H, wall, fa, fb, ceil, tile) { tile = tile || 1;
   if (INT.dry) { INT.dry.W = W; INT.dry.D = D; throw 'DRY'; }
-  const F2 = INT.fit; if (F2) { W = Math.max(W, Math.min(F2.W, 28)); D = Math.max(D, Math.min(F2.D, 24)); H = Math.max(H, Math.min(3.6, F2.h - .3)); INT.th = F2.ry; INT.ox = F2.fx - Math.sin(F2.ry) * (D / 2 + .26); INT.oz = F2.fz - Math.cos(F2.ry) * (D / 2 + .26); } for (let x = -W / 2; x < W / 2 - .01; x += tile) for (let z = -D / 2; z < D / 2 - .01; z += tile) ibox(x, -.02, z, Math.min(W / 2, x + tile), 0, Math.min(D / 2, z + tile), (Math.round(x / tile) + Math.round(z / tile)) % 2 ? fa : fb, 4);
+  const F2 = INT.fit; if (F2) { const w0 = W, d0 = D; W = Math.max(W, Math.min(F2.W, 28, w0 * 1.6, w0 + 8)); D = Math.max(D, Math.min(F2.D, 24, d0 * 1.6, d0 + 6)); H = Math.max(H, Math.min(3.6, F2.h - .3)); INT.H = H; INT.th = F2.ry;
+    const place = () => { INT.ox = F2.fx - Math.sin(F2.ry) * (D / 2 + .26); INT.oz = F2.fz - Math.cos(F2.ry) * (D / 2 + .26); };
+    // 다른 건물과 겹치면 겹치지 않을 때까지 줄이기 (방이 옆 건물 속으로 파고들지 않게)
+    const hits = () => { const [a0, b0, a1, b1] = IWbox(-W / 2 - .3, -D / 2 - .3, W / 2 + .3, D / 2 + .3); return BLD.some(B => B !== F2.bld && !(B.x0 <= F2.o.x0 + .01 && B.x1 >= F2.o.x1 - .01 && B.z0 <= F2.o.z0 + .01 && B.z1 >= F2.o.z1 - .01) && B.x1 > a0 && B.x0 < a1 && B.z1 > b0 && B.z0 < b1); };
+    place(); for (let k = 0; k < 40 && hits() && (W > w0 || D > d0); k++) { if (W > w0) W = Math.max(w0, W - 1); if (D > d0) D = Math.max(d0, D - 1); place(); } } for (let x = -W / 2; x < W / 2 - .01; x += tile) for (let z = -D / 2; z < D / 2 - .01; z += tile) ibox(x, -.02, z, Math.min(W / 2, x + tile), .018, Math.min(D / 2, z + tile), (Math.round(x / tile) + Math.round(z / tile)) % 2 ? fa : fb, 4);
   ib(0, 0, -D / 2 - .1, W + .4, H, .2, wall, true); ib(-W / 2 - .1, 0, 0, .2, H, D, wall, true); ib(W / 2 + .1, 0, 0, .2, H, D, wall, true);
   ib(-W / 4 - .7, 0, D / 2 + .1, W / 2 - 1.2, H, .2, wall, true); ib(W / 4 + .7, 0, D / 2 + .1, W / 2 - 1.2, H, .2, wall, true); ib(0, 2.4, D / 2 + .1, 2.8, H - 2.4, .2, wall, true); // 문 있는 벽
   if (!F2) { ib(0, 0, D / 2 + .1, 2.8, 2.4, .2, 0x2a3540, true); ib(.9, 1, D / 2 - .02, .05, .3, .06, 0xc9ced3); } // 문 (밖에서 열고 들어오는 건물은 문틀만)
@@ -72,20 +76,20 @@ function room(W, D, H, wall, fa, fb, ceil, tile) { tile = tile || 1;
   INT.exit = IW(0, D / 2 - .4); INT.spawn = [...IW(0, D / 2 - 1.6), Math.PI + (INT.th || 0)]; INT.W = W; INT.D = D; }
 // 가구
 const F = {
-  table(x, z, c, rot) { ib(x, .7, z, rot ? .8 : 1.2, .05, rot ? 1.2 : .8, c || 0x8a6a4a, true); ib(x, 0, z, .08, .7, .08, 0x333333); },
-  stool(x, z, c) { ib(x, 0, z, .36, .45, .36, c || 0x2e7dd1, true); },
-  chair(x, z, ry, c) { const nx = Math.sin(ry), nz = Math.cos(ry); ib(x, .44, z, .44, .06, .44, c || 0x5a3a2a, true); ib(x - nx * .2, .5, z - nz * .2, Math.abs(nz) > .5 ? .44 : .06, .5, Math.abs(nz) > .5 ? .06 : .44, c || 0x5a3a2a); for (const [a, b] of [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]]) ib(x + a, 0, z + b, .04, .44, .04, 0x333333); },
+  table(x, z, c, rot) { const w = rot ? .8 : 1.2, d = rot ? 1.2 : .8, col = c || 0x8a6a4a; ib(x, .7, z, w, .05, d, ishade(col, 1), true); ib(x, .63, z, w - .08, .07, d - .08, ishade(col, .7)); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) ib(x + a * (w / 2 - .07), 0, z + b * (d / 2 - .07), .05, .63, .05, 0x3a3a3a); },
+  stool(x, z, c) { ib(x, 0, z, .36, .45, .36, c || 0x2e7dd1, true); (INT.seats = INT.seats || []).push([x, z]); },
+  chair(x, z, ry, c) { (INT.seats = INT.seats || []).push([x, z]); const nx = Math.sin(ry), nz = Math.cos(ry); ib(x, .44, z, .44, .06, .44, c || 0x5a3a2a, true); ib(x - nx * .2, .5, z - nz * .2, Math.abs(nz) > .5 ? .44 : .06, .5, Math.abs(nz) > .5 ? .06 : .44, c || 0x5a3a2a); for (const [a, b] of [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]]) ib(x + a, 0, z + b, .04, .44, .04, 0x333333); },
   shelf(x, z, len, ry) { const along = Math.abs(Math.sin(ry)) > .5; const w = along ? .5 : len, d = along ? len : .5; ib(x, 0, z, w, 1.7, d, 0xdedede, true); for (let k = 0; k < 4; k++) { const y = .2 + k * .4; for (let i = 0; i < len / .22 - 1; i++) { const o = -len / 2 + .2 + i * .22; ib(along ? x + .27 : x + o, y, along ? z + o : z + .27, along ? .06 : .16, .26, along ? .16 : .06, pick([0xe74c3c, 0xf1c40f, 0x2e86de, 0x27ae60, 0xffffff, 0xe67e22, 0x8e44ad])); ib(along ? x - .27 : x + o, y, along ? z + o : z - .27, along ? .06 : .16, .26, along ? .16 : .06, pick([0xe74c3c, 0xf1c40f, 0x2e86de, 0x27ae60, 0xffffff, 0xe67e22])); } } },
   fridge(x, z, len) { ib(x, 0, z, len, 2, .7, 0xcfd6dc, true); for (let i = 0; i < len / .7; i++) { ib(x - len / 2 + .35 + i * .7, .1, z + .36, .62, 1.8, .02, 0x9fc5e8); for (let k = 0; k < 5; k++) for (let j = 0; j < 4; j++) ib(x - len / 2 + .12 + i * .7 + j * .15, .2 + k * .36, z + .2, .08, .22, .08, pick([0xd61f2b, 0x2a9a4a, 0xf4c542, 0x2e86de, 0xffffff])); } },
   counter(x, z, len, c) { ib(x, 0, z, len, 1, .7, c || 0x7a5a3a, true); ib(x, 1, z, len + .1, .05, .8, 0xe8e8e8); },
-  sofa(x, z, ry, c) { const al = Math.abs(Math.sin(ry)) > .5; ib(x, 0, z, al ? .9 : 2, .45, al ? 2 : .9, c || 0x3a4a6a, true); ib(x - Math.sin(ry) * .35, .45, z - Math.cos(ry) * .35, al ? .2 : 2, .45, al ? 2 : .2, c || 0x3a4a6a); },
+  sofa(x, z, ry, c) { const al = Math.abs(Math.sin(ry)) > .5; for (let k = -1; k <= 1; k++) (INT.seats = INT.seats || []).push([x + (al ? 0 : k * .7), z + (al ? k * .7 : 0)]); ib(x, 0, z, al ? .9 : 2, .45, al ? 2 : .9, c || 0x3a4a6a, true); ib(x - Math.sin(ry) * .35, .45, z - Math.cos(ry) * .35, al ? .2 : 2, .45, al ? 2 : .2, c || 0x3a4a6a); },
   desk(x, z, ry, pc) { ib(x, .74, z, 1.4, .05, .7, 0xd8d0c0, true); ib(x - .6, 0, z, .05, .74, .65, 0x888888); ib(x + .6, 0, z, .05, .74, .65, 0x888888); if (pc) { ib(x, .79, z - .2, .55, .36, .04, 0x111111); ib(x, .79, z - .2 + .025, .5, .3, .01, pick([0x2e86de, 0x3affd8, 0x1a1a1a, 0x7a4adf])); ib(x, .79, z + .1, .45, .02, .15, 0x222222); } },
   plant(x, z) { ib(x, 0, z, .4, .45, .4, 0x8e5a3a, true); ib(x, .45, z, .6, .7, .6, 0x3f8a3a); },
   bed(x, z, c) { ib(x, 0, z, 1.5, .5, 2.1, 0x6b4a2f, true); ib(x, .5, z + .1, 1.4, .12, 1.8, c || 0xf2f2f2); ib(x, .5, z - .85, 1.3, .15, .4, 0xffffff); ib(x, 0, z - 1.05, 1.5, 1.1, .08, 0x6b4a2f); },
   tv(x, z, ry) { ib(x, 0, z, 1.6, .5, .45, 0x3a2a1a, true); ib(x, .5, z, 1.4, .8, .06, 0x111111); },
 };
 // 실내 사람 (손님 · 직원)
-function iperson(x, z, yaw, mode, spec) { const c = makeChar(spec || pedSpec()); const [wx, wz] = IW(x, z); yaw += INT.th || 0; Object.assign(c, { x: wx, z: wz, yaw, ped: true, st: 'spot', spot: { yaw }, spotMode: mode, fidget: mode !== 'sit', inInt: true, money: rint(1, 20) * 1000 }); c.an.mode = mode; placeChar(c); PEDS.push(c); INT.chars.push(c); return c; }
+function iperson(x, z, yaw, mode, spec) { if (mode === 'sit' && !(INT.seats || []).some(([a, b]) => Math.hypot(a - x, b - z) < .45)) F.chair(x, z, yaw, 0x4a3a2a); const c = makeChar(spec || pedSpec()); const [wx, wz] = IW(x, z); yaw += INT.th || 0; Object.assign(c, { x: wx, z: wz, yaw, ped: true, st: 'spot', spot: { yaw }, spotMode: mode, fidget: mode !== 'sit', inInt: true, money: rint(1, 20) * 1000 }); c.an.mode = mode; placeChar(c); PEDS.push(c); INT.chars.push(c); return c; }
 function iact(x, z, text, fn) { const [wx, wz] = IW(x, z); INT.acts.push({ x: wx, z: wz, text, fn }); }
 const buy = (cost, hp, msg) => () => { if (UI.money < cost) { toastHelp('돈이 부족해요'); sfx('fail'); return; } addMoney(-cost); PLAYER.hp = Math.min(100, PLAYER.hp + hp); sfx('cash'); toastHelp(msg + ` (-${fmtWon(cost)})`, 3); };
 const STAFF = { cast: 1, topStyle: 'tee', top: 0x2e7d32, pants: 0x222222, hairStyle: 'short', hair: 0x1a1512, skin: 0xd9ab84 };
@@ -179,7 +183,7 @@ const INTERIORS = {
 function enterBuilding(door) { const P = PLAYER; if (INT.active || INT.cool > 0) return; teardownInPlace(); INT.cool = 1; INT.door = door; GAME.state = 'dying';
   fade(true); sfx('door'); setTimeout(() => { buildInterior(door); P.x = INT.spawn[0]; P.z = INT.spawn[1]; P.yaw = INT.spawn[2]; P.vx = P.vz = 0; CAM.yaw = P.yaw; CAM.pitch = .35; placeChar(P); INT.active = true; GAME.state = 'play'; fade(false);
     $('area').innerHTML = (door.name || ({ home: '빌라', apt: '아파트 로비', office: '빌딩' })[door.type] || '실내') + '<small>들어왔어요 · 노란 화살표로 나가요</small>'; $('area').style.opacity = 1; UI.areaT = 3; }, 450); }
-function buildInterior(door) { IB = DB(); INT.grp = new T.Group(); INT.boxes = []; INT.chars = []; INT.acts = []; const f = INTERIORS[door.type] || INTERIORS.office; f(door.name);
+function buildInterior(door) { IB = DB(); INT.grp = new T.Group(); INT.boxes = []; INT.chars = []; INT.acts = []; INT.seats = []; const f = INTERIORS[door.type] || INTERIORS.office; f(door.name);
   const m = new T.Mesh(dbGeo(IB), new T.MeshBasicMaterial({ vertexColors: true })); INT.grp.add(m); scene.add(INT.grp); }
 function exitBuilding() { const P = PLAYER, d = INT.door; INT.cool = 1.2; GAME.state = 'dying'; fade(true); sfx('door'); setTimeout(() => { scene.remove(INT.grp); INT.grp.traverse(o => { if (o.geometry && o.isMesh && !o.material.map) o.geometry.dispose(); });
     for (const b of INT.boxes) colRemove(b); for (const c of INT.chars) { removeChar(c); } INT.boxes = []; INT.chars = []; INT.acts = []; INT.active = false;
@@ -191,16 +195,30 @@ function colRemove(o) { const c = COL.cell; for (let i = Math.floor(o.x0 / c); i
    - 문이 열리기 시작하면 그 건물 안(건물 크기 그대로)에 실내를 지어요
    - 건물 벽은 문 자리만 '구멍'(스텐실)으로 뚫려 보여서 밖에서도 안이 보여요
    - 걸어서 나오면 끝, 멀어지면 실내를 치워요 */
+// 큰 건물: 템플릿 바깥 빈 공간을 쓰임에 맞게 채우기 (기둥 · 엘리베이터 · 책상 줄 · 테이블 · 진열대 · 대기 의자)
+function elevator(x, z) { ib(x, 0, z, 1.5, 2.5, .25, 0x8d949b, true); ib(x, .02, z + .13, 1.1, 2.2, .02, 0xb9c0c7); ib(x, .02, z + .145, .02, 2.2, .02, 0x6a7178); ib(x + .95, 1.1, z + .14, .12, .25, .02, 0x333a40); ib(x + .95, 1.15, z + .15, .05, .05, .02, 0xffcc44); ib(x, 2.35, z + .14, .5, .1, .02, 0x111111); }
+function furnish(type, need) { const W = INT.W, D = INT.D, cw = need.W / 2 + .9, cd = need.D / 2 + .9; const free = (x, z, r) => (Math.abs(x) > cw + r || z < -cd - r || z > D / 2 - 1.8 && Math.abs(x) > 2.2) && Math.abs(x) < W / 2 - .6 - r && z > -D / 2 + .6 + r && z < D / 2 - 1.2;
+  if (W < need.W + 2 && D < need.D + 2) return;
+  for (let x = -W / 2 + 5; x < W / 2 - 3; x += 7) for (let z = -D / 2 + 5; z < D / 2 - 3; z += 7) if (free(x, z, .5)) { ib(x, 0, z, .6, INT.H || 3.2, .6, 0xdedad2, true); ib(x, 0, z, .66, .12, .66, 0x8a8478); } // 기둥
+  if (D > need.D + 2.5 && ['office', 'apt', 'hospital', 'police', 'court', 'school'].includes(type)) for (let x = -Math.min(W / 2 - 2, 4.5); x <= Math.min(W / 2 - 2, 4.5) + .01; x += 2.2) elevator(x, -D / 2 + .15); // 뒷벽 엘리베이터
+  const big = type === 'office' || type === 'apt' || type === 'home' || type === 'police' || type === 'court' || type === 'school' || type === 'hospital';
+  const eat = ['rest', 'chicken', 'hof', 'grill', 'snack', 'cafe'].includes(type), shop = ['store', 'pharmacy', 'shop', 'mall'].includes(type);
+  for (let x = -W / 2 + 2.2; x < W / 2 - 1.8; x += eat ? 3.2 : shop ? 3 : 3.4) for (let z = -D / 2 + 2.6; z < D / 2 - 2.5; z += eat ? 2.8 : shop ? 2.4 : 3) { if (!free(x, z, 1.2)) continue;
+    if (eat) { F.table(x, z, 0x6b4a2f); F.chair(x - .75, z, Math.PI / 2, 0x3a2a1a); F.chair(x + .75, z, -Math.PI / 2, 0x3a2a1a); if (Math.random() < .5) iperson(x - .75, z, Math.PI / 2, 'sit'); }
+    else if (shop) F.shelf(x, z, 2.2, 0);
+    else if (big && Math.random() < .75) { F.desk(x, z, 0, true); F.chair(x, z + .6, Math.PI, 0x222222); if (Math.random() < .45) iperson(x, z + .6, Math.PI, 'sit'); }
+    else if (Math.random() < .5) { F.sofa(x, z, 0, 0x4a5a6a); F.plant(x + 1.3, z - .4); } }
+  for (const [x, z] of [[-W / 2 + .8, -D / 2 + .8], [W / 2 - .8, -D / 2 + .8], [-W / 2 + .8, D / 2 - 1.6], [W / 2 - .8, D / 2 - 1.6]]) if (free(x, z, .2)) F.plant(x, z); }
 const REMOTE = { garage: 1, gangoffice: 1, mall: 1 };
 const HOLE_MAT = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: T.AlwaysStencilFunc, stencilZPass: T.ReplaceStencilOp });
 function doorFit(d) { if (d.fx == null) return null; const nx = Math.sin(d.ry), nz = Math.cos(d.ry); const px = d.fx - nx * 1.2, pz = d.fz - nz * 1.2;
-  const o = colNear(px, pz, 1).find(o => !o.circ && o.h > 4 && px > o.x0 && px < o.x1 && pz > o.z0 && pz < o.z1 && !['int', 'int2', 'median'].includes(o.tag)); if (!o) return null;
+  const o = colNear(px, pz, 1).find(o => !o.circ && o.h > 4 && px > o.x0 && px < o.x1 && pz > o.z0 && pz < o.z1 && !['int', 'int2', 'median'].includes(o.tag)); if (!o || o.tag) return null; // 랜드마크(복잡한 건물)는 따로 지은 실내로
   let D, half; if (Math.abs(nz) > .5) { D = nz > 0 ? d.fz - o.z0 : o.z1 - d.fz; half = Math.min(d.fx - o.x0, o.x1 - d.fx); } else { D = nx > 0 ? d.fx - o.x0 : o.x1 - d.fx; half = Math.min(d.fz - o.z0, o.z1 - d.fz); }
   return { o, fx: d.fx, fz: d.fz, ry: d.ry, W: half * 2 - .6, D: D - .6, h: o.h }; }
 function buildInPlace(d) { const fit = doorFit(d); const f = INTERIORS[d.type] || INTERIORS.office; if (!fit) { d.remote = true; return false; }
   INT.dry = {}; try { f(d.name); } catch (e) { if (e !== 'DRY') { INT.dry = null; d.remote = true; return false; } } const need = INT.dry; INT.dry = null;
   if (!need.W || need.W > fit.W || need.D > fit.D) { d.remote = true; return false; }
-  IB = DB(); INT.grp = new T.Group(); INT.boxes = []; INT.chars = []; INT.acts = []; INT.fit = fit; try { f(d.name); } finally { INT.fit = null; }
+  IB = DB(); INT.grp = new T.Group(); INT.boxes = []; INT.chars = []; INT.acts = []; INT.seats = []; INT.fit = fit; try { f(d.name); furnish(d.type, need); } finally { INT.fit = null; }
   INT.grp.add(new T.Mesh(dbGeo(IB), new T.MeshBasicMaterial({ vertexColors: true }))); scene.add(INT.grp);
   // 건물 충돌 상자를 방 모양만큼 비우기
   const o = fit.o; o.off = true; const [r0, s0, r1, s1] = IWbox(-INT.W / 2 - .25, -INT.D / 2 - .25, INT.W / 2 + .25, INT.D / 2 + .25); INT.strips = [];
