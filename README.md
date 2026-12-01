@@ -11,6 +11,7 @@ This is blip company.
 | 🪐 쌍성 궤도 | /Blip/balldance/ | `balldance/index.html` |
 | 🐄 머드락 섬 | /Blip/mudlark/ | `mudlark/index.html` (3D 생존 로그라이크) |
 | 🏀 하프코트 레전드 | /Blip/hoops/ | `hoops/index.html` (3D 1대1 농구 · 로비 · 뽑기) |
+| ⛹️ 스트리트볼 레전드 | /Blip/streetball/ | `streetball/index.html` + `streetball/js/human.js` (사람 캐릭터 1대1 농구) |
 | 💥 차를 부수세요 | /Blip/carcrash/ | `carcrash/index.html` (3D 자동차 파괴 · cannon-es 물리 · 파괴 기계 10개) |
 | 📱 폰 공장 타이쿤 | /Blip/phonetycoon/ | `phonetycoon/index.html` (휴대폰 회사 경영 · 칩 블록 설계 · 3D 시제품 조립 · 광고 영상 만들기) |
 | 🎱 당구 마스터 3D | /Blip/billiards/ | `billiards/index.html` (3D 당구 · 포켓볼/4구/3구 · 회전 물리 · AI · 온라인) |
