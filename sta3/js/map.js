@@ -546,16 +546,16 @@ function buildMap() {
   const add = (arr, m, opt) => { if (!arr.length) return null; const tiles = new Map(); for (const g of arr) { if (!g.boundingSphere) g.computeBoundingSphere(); const s = g.boundingSphere; const k = s.radius > 260 ? 'big' : Math.floor(s.center.x / 320) + ',' + Math.floor(s.center.z / 320); let a = tiles.get(k); if (!a) tiles.set(k, a = []); a.push(g); }
     let mesh = null; for (const a of tiles.values()) { mesh = new T.Mesh(mergeGeos(a), m); mesh.receiveShadow = true; mesh.castShadow = !!(opt && opt.cast); mesh.matrixAutoUpdate = false; mesh.updateMatrix(); scene.add(mesh); } return mesh; };
   add(G.walk, new T.MeshLambertMaterial({ map: TEX.base, vertexColors: true }));
-  add(G.brick, new T.MeshLambertMaterial({ map: TEX.brick, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -.5 }));
-  add(G.slab, new T.MeshLambertMaterial({ map: TEX.slab, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -.8 }));
+  add(G.brick, new T.MeshLambertMaterial({ map: TEX.brick, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -.5, polygonOffsetUnits: -2 }));
+  add(G.slab, new T.MeshLambertMaterial({ map: TEX.slab, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -.8, polygonOffsetUnits: -4 }));
   add(G.cars, new T.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x333333 }), { cast: true });
   buildProps();
-  add(G.road, new T.MeshLambertMaterial({ map: TEX.road, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1 }));
-  add(G.grass, new T.MeshLambertMaterial({ map: TEX.grass, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1.5 }));
-  add(G.lot, new T.MeshLambertMaterial({ map: TEX.lot, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2 }));
-  add(G.track, new T.MeshLambertMaterial({ map: TEX.track, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2 }));
-  add(G.line, new T.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4 }));
-  add(G.yline, new T.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4 }));
+  add(G.road, new T.MeshLambertMaterial({ map: TEX.road, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -6 }));
+  add(G.grass, new T.MeshLambertMaterial({ map: TEX.grass, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -8 }));
+  add(G.lot, new T.MeshLambertMaterial({ map: TEX.lot, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -10 }));
+  add(G.track, new T.MeshLambertMaterial({ map: TEX.track, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -10 }));
+  add(G.line, new T.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -14 }));
+  add(G.yline, new T.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -14 }));
   MAP.wmats = {}; for (const k in G.b) { const [kind, vi] = k.split(':'); const m = facadeTex(kind, +vi); MAP.wmats[k] = m;
     // 창문 그림 상자는 160m 칸마다 따로 — 가까운 칸은 숨기고 입체 건물(map3d.js)로 바꿔요
     const tiles = new Map(); for (const g of G.b[k]) { g.computeBoundingSphere(); const c = g.boundingSphere.center; const tk = Math.floor(c.x / D3.T) + ',' + Math.floor(c.z / D3.T); let a = tiles.get(tk); if (!a) tiles.set(tk, a = []); a.push(g); }

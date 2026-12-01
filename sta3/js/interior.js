@@ -219,7 +219,7 @@ function buildInPlace(d) { const fit = doorFit(d); const f = INTERIORS[d.type] |
   INT.dry = {}; try { f(d.name); } catch (e) { if (e !== 'DRY') { INT.dry = null; d.remote = true; return false; } } const need = INT.dry; INT.dry = null;
   if (!need.W || need.W > fit.W || need.D > fit.D) { d.remote = true; return false; }
   IB = DB(); INT.grp = new T.Group(); INT.boxes = []; INT.chars = []; INT.acts = []; INT.seats = []; INT.fit = fit; try { f(d.name); furnish(d.type, need); } finally { INT.fit = null; }
-  INT.grp.add(new T.Mesh(dbGeo(IB), new T.MeshBasicMaterial({ vertexColors: true }))); scene.add(INT.grp);
+  INT.grp.add(new T.Mesh(dbGeo(IB), new T.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -24 }))); scene.add(INT.grp); // 실내가 바깥 땅(잔디 · 보도)보다 항상 위에 그려지게
   // 건물 충돌 상자를 방 모양만큼 비우기
   const o = fit.o; o.off = true; const [r0, s0, r1, s1] = IWbox(-INT.W / 2 - .25, -INT.D / 2 - .25, INT.W / 2 + .25, INT.D / 2 + .25); INT.strips = [];
   for (const [a, b, c, e] of [[o.x0, o.z0, r0, o.z1], [r1, o.z0, o.x1, o.z1], [r0, o.z0, r1, s0], [r0, s1, r1, o.z1]]) if (c - a > .05 && e - b > .05) INT.strips.push(addBox(a, b, c, e, o.h, 'int2'));

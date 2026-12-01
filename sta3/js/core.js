@@ -14,7 +14,7 @@ const MOBILE = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/i.
 if (MOBILE) document.body.classList.add('mobile');
 
 // ---------- 화면 ----------
-const renderer = new T.WebGLRenderer({ canvas: $('gl'), antialias: !MOBILE, powerPreference: 'high-performance', logarithmicDepthBuffer: true });
+const renderer = new T.WebGLRenderer({ canvas: $('gl'), antialias: !MOBILE, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(MOBILE ? 1.5 : 2, devicePixelRatio || 1));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
