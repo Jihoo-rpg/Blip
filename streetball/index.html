@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="진짜 사람 같은 캐릭터로 하는 3D 1대1 길거리 농구 · 로비에서 캐릭터를 뽑고 스킬과 궁극기로 AI나 친구와 대결">
+<meta name="description" content="진짜 사람 같은 캐릭터로 하는 3D 1대1 길거리 농구 · 로비에서 선수를 뽑고 AI나 친구와 대결">
 <title>스트리트볼 레전드</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -160,9 +160,9 @@ kbd{font-family:var(--body);font-weight:700;font-size:12px;background:var(--pane
 #touch{position:fixed;inset:0;z-index:12;pointer-events:none}
 #stick{position:absolute;left:calc(max(14px,env(safe-area-inset-left,0px)) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);width:130px;height:130px;border-radius:50%;background:rgba(30,24,56,.55);border:2px solid rgba(255,255,255,.18);pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.85)}
-#tbtns{position:absolute;right:calc(max(14px,env(safe-area-inset-right,0px)) + 4px);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,64px);gap:10px;pointer-events:auto}
+#tbtns{position:absolute;right:calc(max(14px,env(safe-area-inset-right,0px)) + 4px);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:grid;grid-template-columns:repeat(2,64px);grid-template-rows:repeat(2,64px);gap:10px;pointer-events:auto}
 #tbtns .slot{width:64px;height:64px;border-radius:50%;touch-action:none}
-#tbtns .slot.main{grid-column:3;grid-row:1/3;width:64px;height:138px;border-radius:32px;background:rgba(255,122,26,.85);border-color:#ffb27a}
+#tbtns .slot.main{grid-column:2;grid-row:1/3;width:64px;height:138px;border-radius:32px;background:rgba(255,122,26,.85);border-color:#ffb27a}
 #tbtns .slot.main b{color:#241003;font-size:16px}
 #lbtns{position:absolute;right:calc(max(14px,env(safe-area-inset-right,0px)) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 70px);display:flex;gap:14px;pointer-events:auto}
 #lbtns .slot{width:74px;height:74px;border-radius:50%;touch-action:none}
@@ -286,10 +286,8 @@ kbd{font-family:var(--body);font-weight:700;font-size:12px;background:var(--pane
   <div id="stick"><div id="knob"></div></div>
   <div id="tbtns">
     <div class="slot" id="tMove"><b>드리블<br>기술</b></div>
-    <div class="slot" id="tSkill"><b>스킬</b></div>
     <div class="slot main" id="tShoot"><b>슛<br>블록</b></div>
     <div class="slot" id="tSteal"><b>스틸</b></div>
-    <div class="slot ult" id="tUlt"><b>궁극기</b><span class="pct"></span></div>
   </div>
   <div id="lbtns">
     <div class="slot" id="tAct"><b>상호<br>작용</b></div>
@@ -332,51 +330,35 @@ const CHARS=[
  {id:'rookie',name:'강태오',title:'근성의 신입 가드',rarity:0,num:7,aura:'#6fb3ff',
   look:{jersey:'#2f6fe0',trim:'#ffffff',shorts:'#1f4fb0',shoe:'#f2f2f2'},
   hs:{skin:0xf1d2b6,hair:0x1a1512,hairStyle:'short',hat:'cap',hatC:0xe8433b,muscle:.25,h:.98,faceAdj:{smile:true}},
-  stats:{spd:6,sht:5,hnd:6,def:5,jmp:5},
-  skill:{name:'허슬',desc:'4초 동안 이동 속도 35% 증가',cd:10},
-  ult:{name:'각성',desc:'8초 동안 모든 능력치 +3'}},
+  stats:{spd:6,sht:5,hnd:6,def:5,jmp:5},},
  {id:'brick',name:'마동철',title:'골밑의 벽돌공',rarity:0,num:44,aura:'#ff8a5c',
   look:{jersey:'#b23a2a',trim:'#ffcf6e',shorts:'#8a2a1e',shoe:'#2a2a2a'},
   hs:{skin:0xc99872,hair:0x1a1512,hairStyle:'buzz',beard:'full',fat:.55,muscle:.9,h:1.03,shW:1.12,chest:1.08,angry:true,socks:'#2a2a2a'},
-  stats:{spd:4,sht:4,hnd:4,def:7,jmp:7},
-  skill:{name:'몸싸움',desc:'2m 안의 상대를 밀쳐내고 0.7초 기절',cd:11},
-  ult:{name:'골밑 지배',desc:'8초 동안 덩크 사거리 증가, 덩크가 막히지 않음, 블록 범위 증가'}},
+  stats:{spd:4,sht:4,hnd:4,def:7,jmp:7},},
  {id:'gale',name:'한서린',title:'바람의 핸들러',rarity:1,num:3,aura:'#7af0de',
   look:{jersey:'#20b3a3',trim:'#e9fffb',shorts:'#13857a',shoe:'#d6fff6'},
   hs:{female:true,skin:0xe8c3a0,hair:0xd9e6ea,hairStyle:'pony',muscle:0,h:.96,shW:.95,hipW:1.04,bust:.8,lip:'#c2525a',armSleeve:'#e9fffb',faceAdj:{smile:false}},
-  stats:{spd:8,sht:5,hnd:8,def:5,jmp:6},
-  skill:{name:'돌풍',desc:'4m 안의 상대를 날려 보내고 0.6초 기절',cd:12},
-  ult:{name:'토네이도',desc:'수비 중이면 어디서든 공을 빼앗음. 공격 중이면 6초 동안 스틸 면역 + 가속'}},
+  stats:{spd:8,sht:5,hnd:8,def:5,jmp:6},},
  {id:'frost',name:'윤설',title:'빙결 슈터',rarity:1,num:21,aura:'#9fdcff',
   look:{jersey:'#cfe6ff',trim:'#3a7bd5',shorts:'#9cc4f2',shoe:'#3a7bd5'},
   hs:{skin:0xf1d2b6,hair:0xdfe9f2,hairStyle:'side',glasses:0xdfe9f2,muscle:.15,h:1.0,numEdge:'rgba(255,255,255,.8)',wrist:'#3a7bd5'},
-  stats:{spd:5,sht:8,hnd:6,def:6,jmp:5},
-  skill:{name:'서리 숨결',desc:'5m 안의 상대를 3초 동안 50% 감속',cd:12},
-  ult:{name:'아이스 에이지',desc:'상대를 3초 동안 얼림. 얼어붙은 상대에게 스틸이 거의 확정'}},
+  stats:{spd:5,sht:8,hnd:6,def:6,jmp:5},},
  {id:'titan',name:'오거산',title:'철벽의 센터',rarity:2,num:55,aura:'#ffd23f',
   look:{jersey:'#5b5f6b',trim:'#ffd23f',shorts:'#3c3f48',shoe:'#ffd23f'},
   hs:{skin:0x8d5a3b,hair:0x111111,hairStyle:'bald',beard:'goatee',muscle:1,h:1.1,shW:1.16,chest:1.1,frown:true},
-  stats:{spd:4,sht:5,hnd:4,def:9,jmp:8},
-  skill:{name:'철벽',desc:'5초 동안 블록 범위와 스틸 확률 증가',cd:12},
-  ult:{name:'거인화',desc:'8초 동안 몸이 1.5배로 커짐. 블록·스틸·덩크 범위 대폭 증가'}},
+  stats:{spd:4,sht:5,hnd:4,def:9,jmp:8},},
  {id:'shadow',name:'류현',title:'그림자 아이솔레이션',rarity:2,num:0,aura:'#c38bff',
   look:{jersey:'#2b2140',trim:'#b56bff',shorts:'#1c1530',shoe:'#b56bff'},
   hs:{skin:0xb07a55,hair:0x120d18,hairStyle:'afro',glasses:0x111111,sun:true,muscle:.45,h:1.02,armSleeve:'#b56bff',socks:'#1c1530'},
-  stats:{spd:7,sht:6,hnd:10,def:5,jmp:6},
-  skill:{name:'잔상',desc:'5초 동안 반투명. 다음 드리블 기술이 확정 앵클 브레이크',cd:13},
-  ult:{name:'섀도우 스텝',desc:'7초 동안 드리블 기술이 순간이동이 되고 근처 수비는 확정 앵클 브레이크'}},
+  stats:{spd:7,sht:6,hnd:10,def:5,jmp:6},},
  {id:'thunder',name:'백라온',title:'번개 덩커',rarity:3,num:1,aura:'#fff06a',
   look:{jersey:'#ffd400',trim:'#1b1b1b',shorts:'#e0b800',shoe:'#1b1b1b'},
   hs:{skin:0x6b4430,hair:0xfff27a,hairStyle:'buzz',muscle:.7,h:1.05,shW:1.06,numEdge:'rgba(255,255,255,.35)',armSleeve:'#1b1b1b',socks:'#1b1b1b',faceAdj:{smile:true}},
-  stats:{spd:9,sht:5,hnd:7,def:6,jmp:10},
-  skill:{name:'번개 대시',desc:'진행 방향으로 순간 돌진. 공을 들고 수비를 지나치면 앵클 브레이크 확률 높음',cd:9},
-  ult:{name:'천둥 강림',desc:'어디서든 림으로 날아가 막을 수 없는 덩크. 3점 라인 밖에서 쓰면 3점'}},
+  stats:{spd:9,sht:5,hnd:7,def:6,jmp:10},},
  {id:'blaze',name:'차이안',title:'불꽃 에이스',rarity:3,num:30,aura:'#ff8a3d',
   look:{jersey:'#ff5a1f',trim:'#ffe08a',shorts:'#d9420f',shoe:'#ffe08a'},
   hs:{skin:0xd9ab84,hair:0x2a160c,hairStyle:'short',headband:0xffe08a,muscle:.4,h:1.0,armSleeve:'#ffe08a',wrist:'#ffe08a',faceAdj:{smile:true}},
-  stats:{spd:7,sht:10,hnd:7,def:5,jmp:6},
-  skill:{name:'점화',desc:'5초 동안 퍼펙트 타이밍 구간 2배 + 슛 성공률 증가',cd:12},
-  ult:{name:'인페르노',desc:'8초 동안 모든 슛이 퍼펙트 판정, 성공하면 +1점'}},
+  stats:{spd:7,sht:10,hnd:7,def:5,jmp:6},},
 ];
 const CH=id=>CHARS.find(c=>c.id===id);
 const DIFF={
@@ -719,8 +701,7 @@ function handle(p,a){
   else if(a.startsWith('move:')){if(holder&&p.state==='free'&&p.moveCd<=0&&canAct(p))startMove(p,a.slice(5));}
   else if(a==='autoMove'){if(holder&&p.state==='free'&&p.moveCd<=0&&canAct(p))startMove(p,autoMoveType(p));}
   else if(a==='steal'){if(!holder&&p.state==='free'&&p.stealCd<=0&&canAct(p))attemptSteal(p);}
-  else if(a==='skill'){if(p.skillCd<=0&&canAct(p))useSkill(p);}
-  else if(a==='ult'){if(p.ult>=100&&canAct(p))useUlt(p);}
+  // 스킬 · 궁극기 없음 (진짜 농구)
 }
 function autoMoveType(p){
   const f=toRimDir(p),i=p.input;const r={x:f.z,z:-f.x};
@@ -842,6 +823,7 @@ function startMove(p,type){
 }
 function breakAnkles(o,by){
   o.state='fall';o.st=0;o.vel.set(0,0,0);o.y=0;
+  {const sd=o.handSide>0?1:-1,f=o.face;o.knock.set(Math.cos(f)*sd*2.3,0,-Math.sin(f)*sd*2.3);} // 옆으로 휘청 밀려남
   popAt('앵클 브레이크!',o.pos,3,'o big');SFX.brk();G.shake=.4;by.ult=Math.min(100,by.ult+20);
   burst(new THREE.Vector3(o.pos.x,.3,o.pos.z),'#d9c3a0',20,2.5,.7,1.5);
 }
@@ -1060,7 +1042,7 @@ function updPlayer(p,dt){
 }
 function separate(){
   const [a,b]=G.players;if(!a||!b)return;
-  const dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z,d=Math.hypot(dx,dz),min=.8*(a.scale+b.scale)/2;
+  const dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z,d=Math.hypot(dx,dz),min=.98*(a.scale+b.scale)/2;
   if(d<min&&d>1e-4&&a.state!=='dunk'&&b.state!=='dunk'){const over=min-d;const nx=dx/d,nz=dz/d;
     // a set defender holds ground against a ball handler driving into them
     const firm=q=>q.state==='free'&&ball.holder&&ball.holder!==q&&!has(q,'frozen');
@@ -1077,7 +1059,10 @@ function animate(p,dt){
   p.walk+=dt*sp*2.3;
   const holder=ball.holder===p,st=p.state,frozen=has(p,'frozen'),air=p.y>.05;
   // 몸 위치 · 방향 먼저 (발 맞추기와 IK가 이걸 기준으로)
-  let tilt=0;if(st==='fall'){const t=p.st;tilt=t<.25?t/.25:t<1?1:Math.max(0,1-(t-1)/.35);tilt=tilt*1.35*(p.handSide>0?1:-1);}
+  // 앵클 브레이크: 옆으로 휘청 → 한쪽 무릎 꿇고 손으로 짚기 → 다시 일어나기
+  const sm=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k);};
+  const fsd=p.handSide>0?1:-1,FL=st==='fall'?sm(0,.22,p.st)*(1-sm(.95,1.35,p.st)):0,FK=st==='fall'?sm(.25,.62,p.st)*(1-sm(.88,1.3,p.st)):0,FL1=FL*(1-FK*.85);
+  let tilt=-fsd*.2*FL1;
   m.body.rotation.z+=(tilt-m.body.rotation.z)*Math.min(1,dt*18);
   m.body.rotation.y=p.spin;m.body.position.y=0;
   m.root.position.set(p.pos.x,p.y,p.pos.z);m.root.rotation.y=p.face;m.root.scale.setScalar(p.scale);
@@ -1098,7 +1083,16 @@ function animate(p,dt){
     if(st==='block'){arm('L',-2.95,.2,.05);arm('R',-2.95,.2,.05);B.spine.rotation.x-=.05;}
     if(st==='dunk'){const dh=p.handSide>0?'L':'R';arm(dh,-2.9,.1,.3);arm(dh==='L'?'R':'L',-.7,.5,.6);}
     if(st==='reach'){arm('L',-1.45,-.1,.12);B.spine.rotation.x+=.3;B.chest.rotation.y-=.25;}
-    if(st==='fall'){arm('L',-.6,1.2,.5);arm('R',-.6,1.2,.5);}
+    if(st==='fall'){const S=fsd>0?'L':'R',O=fsd>0?'R':'L',zs=S==='L'?1:-1,L1=FL1,K=FK;
+      const ths=B['th'+S],shs=B['sh'+S],fts=B['ft'+S],tho=B['th'+O],sho=B['sh'+O],fto=B['ft'+O];
+      // 넘어지는 쪽 다리: 옆으로 크게 디딤 → 무릎 꿇기 / 반대 다리: 버팀 → 앞에 세운 무릎
+      ths.rotation.set(-.12*L1-.08*K,0,zs*.36*L1);shs.rotation.x=.5*L1+1.55*K;fts.rotation.x=-.3*L1+.35*K;
+      tho.rotation.set(.22*L1-1.32*K,0,-zs*.06*L1);sho.rotation.x=.3*L1+1.42*K;fto.rotation.x=-.35*L1-.08*K;
+      B.hips.rotation.z=-fsd*.12*L1;B.spine.rotation.x=.1*L1+.38*K;B.chest.rotation.x=.05+.22*K;B.chest.rotation.z=fsd*.28*L1;B.spine.rotation.y=-fsd*.15*L1;
+      B.head.rotation.set(-.2*K-.1*L1,0,-fsd*.22*L1);
+      // 팔: 균형 잡으려고 휘젓기 (중심 잃는 쪽 팔은 크게 위로)
+      const fl=Math.sin(p.st*14)*.25*L1;B['ua'+S].rotation.set(-.5*L1-.4*K,0,zs*(1.35*L1+.45*K)+fl);B['fa'+S].rotation.x=-.4;
+      B['ua'+O].rotation.set(-1.1*L1-.6*K,0,-zs*(.7*L1)-fl);B['fa'+O].rotation.x=-.7*L1-.3;}
     if(air){ // 공중: 무릎 접고 발끝
       const tuck=st==='dunk'?1:st==='block'?.6:.45;B.thL.rotation.x=-.55*tuck;B.shL.rotation.x=1.25*tuck;B.thR.rotation.x=-.15*tuck;B.shR.rotation.x=.65*tuck;B.ftL.rotation.x=.45;B.ftR.rotation.x=.5;
       if(st==='dunk'){B.thR.rotation.x=.35;B.shR.rotation.x=1.0;}}
@@ -1108,6 +1102,7 @@ function animate(p,dt){
     else{const k=1-Math.exp(-dt*(st==='shoot'||st==='block'||st==='reach'?22:15));HUMAN.BONES.forEach((n,i)=>{_pq2.copy(B[n].quaternion);B[n].quaternion.copy(m._fin[i]).slerp(_pq2,k);});
       B.hips.position.y=m._fy+(B.hips.position.y-m._fy)*Math.min(1,k*1.5);}
     // 4) 공 잡은 손: 진짜로 공에 손이 닿게 (IK)
+    if(st==='fall'&&FK>.05){const O=fsd>0?'R':'L';m.root.updateMatrixWorld(true);B['sh'+O].getWorldPosition(_bt);_lc.copy(_bt);m.root.worldToLocal(_lc);_lc.y+=.1;_lc.z+=.04;m.root.localToWorld(_lc);armIK(c,O,_lc,FK);}
     if(holder&&(st==='free'||st==='move'||st==='shoot'||st==='dunk'||st==='follow')&&!(st==='follow'&&p.released)&&!(st==='shoot'&&p.released)){
       m.root.updateMatrixWorld(true);const bp=ballMesh.position,R=BRAD;
       // 공이 어느 쪽에 있나 (몸 기준)
@@ -1143,12 +1138,10 @@ function aiUpdate(p,dt){
   if(p.state==='shoot'){if(!p.released&&p.meter>=ai.rel)q(p,'shootUp');return;}
   const od=xz(p.pos,o.pos),d=distRim(p.pos.x,p.pos.z);
   const oOff=o.state==='fall'||has(o,'frozen')||has(o,'stun');
-  const shoot=()=>{if(p.char.id==='blaze'&&p.skillCd<=0&&Math.random()<D.skill)useSkill(p);ai.rel=.84+randn()*D.noise;q(p,'shootDown');};
+  const shoot=()=>{ai.rel=.84+randn()*D.noise;q(p,'shootDown');};
   const moves=['cross','behind','spin','stepback'];
   if(hasBall){
     if(p.state!=='free')return;
-    if(tick&&p.ult>=100&&Math.random()<.3*D.skill)aiUlt(p,o,true,od,d);
-    if(tick&&p.skillCd<=0&&Math.random()<.18*D.skill)aiSkill(p,o,true,od,d);
     if(!G.cleared){const L=Math.max(d,.1);toward(RIM.x+(p.pos.x-RIM.x)/L*7.7,Math.max(3.5,RIM.z+(p.pos.z-RIM.z)/L*7.7),true);
       if(tick&&od<1.8&&p.moveCd<=0&&Math.random()<D.move)q(p,'move:'+moves[(Math.random()*4)|0]);return;}
     if(d<dunkRange(p)){toward(RIM.x,RIM.z+.4,true);if(tick&&(od>1.2||Math.random()<.5))q(p,'shootDown');return;}
@@ -1172,8 +1165,6 @@ function aiUpdate(p,dt){
     const hx=o.pos.x,hz=o.pos.z,L=Math.max(.1,distRim(hx,hz));const gap=D.gap;
     const tx=hx+(RIM.x-hx)/L*gap,tz=hz+(RIM.z-hz)/L*gap;
     const dist=toward(tx,tz,od>2.4);if(dist<.4){inp.x*=.3;inp.z*=.3;}
-    if(tick&&p.ult>=100&&Math.random()<.25*D.skill)aiUlt(p,o,false,od,d);
-    if(tick&&p.skillCd<=0&&Math.random()<.12*D.skill)aiSkill(p,o,false,od,distRim(hx,hz));
     if((o.state==='shoot'||o.state==='dunk')&&!ai.blockPlanned){ai.blockPlanned=true;ai.blockAt=G.t+D.react*rand(.8,1.3)+(o.state==='dunk'?0:.12);ai.willBlock=Math.random()<D.block;}
     if(o.state!=='shoot'&&o.state!=='dunk')ai.blockPlanned=false;
     if(ai.blockPlanned&&ai.willBlock&&G.t>=ai.blockAt&&p.state==='free'){
@@ -1283,7 +1274,7 @@ const isTouch=window.matchMedia&&window.matchMedia('(pointer: coarse)').matches;
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
   const bind=(el,down,upA)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();audioOn();const p=playerByCtrl('p1');if(p&&inGame())q(p,down);});
     if(upA)['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{const p=playerByCtrl('p1');if(p&&inGame())q(p,upA);}));};
-  bind($('#tShoot'),'shootDown','shootUp');bind($('#tMove'),'autoMove');bind($('#tSteal'),'steal');bind($('#tSkill'),'skill');bind($('#tUlt'),'ult');
+  bind($('#tShoot'),'shootDown','shootUp');bind($('#tMove'),'autoMove');bind($('#tSteal'),'steal');
   $('#tJump').addEventListener('pointerdown',e=>{e.preventDefault();audioOn();if(G.phase==='lobby'&&!modalOpen())LP.jumpQ=true;});
   $('#tAct').addEventListener('pointerdown',e=>{e.preventDefault();audioOn();if(G.phase==='lobby')interact();});
 })();
@@ -1310,7 +1301,7 @@ function banner(title,sub,color,dur=1.2){
   b.appendChild(inn);clearTimeout(bannerTO);bannerTO=setTimeout(()=>{b.innerHTML='';},dur*1000);
 }
 function abilHTML(p,keysTxt){
-  return `<div class="slot" data-s><kbd>${keysTxt[0]}</kbd><b>${p.char.skill.name}</b></div><div class="slot ult" data-u><kbd>${keysTxt[1]}</kbd><b>${p.char.ult.name}</b><span class="pct"></span></div>`;
+  return '';
 }
 function setupHUD(){
   const [a,b]=G.players;
@@ -1321,12 +1312,11 @@ function setupHUD(){
   $('#ab0').innerHTML=abilHTML(a,mine===0?['Q','R']:['·','·']);$('#ab1').innerHTML=abilHTML(b,G.mode==='ai'?['AI','AI']:G.mode==='online'?(mine===1?['Q','R']:['·','·']):['K','L']);
   $('#ab0').hidden=isTouch&&G.mode==='ai';
   setTouchMode(G.mode==='ai'||G.mode==='online'?'match':'none');
-  {const me=G.mode==='online'?G.players[NET.myTeam]:a;$('#tSkill').querySelector('b').textContent=me.char.skill.name;$('#tUlt').querySelector('b').textContent=me.char.ult.name;}
   $('#help').innerHTML=helpHTML();$('#help').hidden=isTouch;
 }
 function helpHTML(){
-  const p1=`<b>P1</b> 이동 <kbd>WASD</kbd> 질주 <kbd>Shift</kbd><br>슛/블록 <kbd>Space</kbd> 누르고 떼기 · 스틸 <kbd>F</kbd><br>크로스 <kbd>Z</kbd> 비하인드 <kbd>X</kbd> 스핀 <kbd>C</kbd> 스텝백 <kbd>V</kbd><br>스킬 <kbd>Q</kbd> 궁극기 <kbd>R</kbd> · 숨기기 <kbd>H</kbd>`;
-  const p2=`<br><b style="color:var(--p2)">P2</b> 이동 <kbd>방향키</kbd> 질주 <kbd>오른쪽 Shift</kbd><br>슛/블록 <kbd>Enter</kbd> 스틸 <kbd>/</kbd><br>크로스 <kbd>N</kbd> 비하인드 <kbd>M</kbd> 스핀 <kbd>,</kbd> 스텝백 <kbd>.</kbd><br>스킬 <kbd>K</kbd> 궁극기 <kbd>L</kbd>`;
+  const p1=`<b>P1</b> 이동 <kbd>WASD</kbd> 질주 <kbd>Shift</kbd><br>슛/블록 <kbd>Space</kbd> 누르고 떼기 · 스틸 <kbd>F</kbd><br>크로스 <kbd>Z</kbd> 비하인드 <kbd>X</kbd> 스핀 <kbd>C</kbd> 스텝백 <kbd>V</kbd><br>숨기기 <kbd>H</kbd>`;
+  const p2=`<br><b style="color:var(--p2)">P2</b> 이동 <kbd>방향키</kbd> 질주 <kbd>오른쪽 Shift</kbd><br>슛/블록 <kbd>Enter</kbd> 스틸 <kbd>/</kbd><br>크로스 <kbd>N</kbd> 비하인드 <kbd>M</kbd> 스핀 <kbd>,</kbd> 스텝백 <kbd>.</kbd>`;
   return p1+(G.mode==='pvp'?p2:'');
 }
 function toggleHelp(){const h=$('#help');h.hidden=!h.hidden;}
@@ -1343,9 +1333,6 @@ function updHUD(){
   const offP=G.players.find(p=>p.team===G.offense);$('#poss').textContent='공격 · '+plabel(offP);
   $('#clearTag').hidden=!(G.phase==='play'&&!G.cleared&&ball.holder);
   if(!$('#clearTag').hidden){const h=ball.holder;$('#clearTag').textContent=plabel(h)+' 볼 클리어 필요 · 3점 라인 밖으로';}
-  updSlot($('#ab0 [data-s]'),a,false);updSlot($('#ab0 [data-u]'),a,true);
-  updSlot($('#ab1 [data-s]'),b,false);updSlot($('#ab1 [data-u]'),b,true);
-  if(!$('#touch').hidden){const me=G.mode==='online'?G.players[NET.myTeam]:a;updSlot($('#tSkill'),me,false);updSlot($('#tUlt'),me,true);}
   // meter for human shooter
   const sh=(NET.on&&NET.role==='guest')?(NET.localShoot?G.players[NET.myTeam]:null):G.players.find(p=>(p.ctrl==='p1'||p.ctrl==='p2')&&p.state==='shoot'&&!p.released);
   if(sh){meter.hidden=false;const s=toScreen(_v.set(sh.pos.x,1.6*sh.scale,sh.pos.z));meter.style.left=(s.x+46)+'px';meter.style.top=(s.y-60)+'px';
@@ -1555,7 +1542,7 @@ function trashCan(x,z){const g=new THREE.Group();g.position.set(x,0,z);lobby.add
   for(let i=0;i<3;i++)mesh(new THREE.TorusGeometry(.325-i*.012,.012,6,24),MAT.darkSteel,0,.12+i*.38,0,g).rotation.x=Math.PI/2;mesh(new THREE.CylinderGeometry(.34,.34,.06,18),MAT.darkSteel,0,.97,0,g);COLL.push({x,z,r:.45});}
 function fountain(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry||0;lobby.add(g);mesh(new THREE.CylinderGeometry(.2,.24,.9,14),MAT.concrete,0,.45,0,g);mesh(new THREE.CylinderGeometry(.3,.22,.14,16),MAT.steel,0,.95,0,g);tube(.02,.02,0,.98,.1,0,1.06,.15,MAT.chrome,g,6);COLL.push({x,z,r:.4});}
 // 철망 울타리 (기둥 + 위아래 가로대 + 마름모 철망)
-function chainFence(x0,z0,x1,z1,h){const L=Math.hypot(x1-x0,z1-z0),ang=Math.atan2(x1-x0,z1-z0);const g=new THREE.Group();g.position.set(x0,0,z0);g.rotation.y=ang-Math.PI/2;lobby.add(g);
+function chainFence(x0,z0,x1,z1,h){const L=Math.hypot(x1-x0,z1-z0),ang=Math.atan2(x1-x0,z1-z0);for(let d=0;d<=L+.01;d+=.45)COLL.push({x:x0+(x1-x0)*d/L,z:z0+(z1-z0)*d/L,r:.05});const g=new THREE.Group();g.position.set(x0,0,z0);g.rotation.y=ang-Math.PI/2;lobby.add(g);
   const t=texChain([L/.16,h/.16]);const m=new THREE.Mesh(new THREE.PlaneGeometry(L,h),new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.3,side:THREE.DoubleSide,metalness:.6,roughness:.5}));m.position.set(L/2,h/2,0);g.add(m);
   const n=Math.max(1,Math.round(L/3));for(let i=0;i<=n;i++)tube(.04,.04,L*i/n,0,0,L*i/n,h+.05,0,MAT.steel,g,8);tube(.03,.03,0,h,0,L,h,0,MAT.steel,g,8);tube(.025,.025,0,.08,0,L,.08,0,MAT.steel,g,8);}
 // 먼 배경: 아파트 · 빌딩 (창문 텍스처)
@@ -1820,8 +1807,7 @@ function infoHTML(ch){
   const st=Object.keys(n).map(k=>`<span>${n[k]}</span><div class="bar"><i style="width:${ch.stats[k]*10}%"></i></div><b>${ch.stats[k]}</b>`).join('');
   return `<div class="hd" style="--rc:${RARC[ch.rarity]}"><img src="${ch.portrait}" alt="" style="${owned?'':'filter:brightness(0) opacity(.6)'}"><div><div class="label" style="color:${RARC[ch.rarity]}">${RAR[ch.rarity]} · ${ch.title}</div><h3>${owned?ch.name:'???'}</h3>${owned?(save.active===ch.id?'<span class="hint">출전 중</span>':`<span class="hint">${isTouch?'탭':'E'} 눌러 출전</span>`):'<span class="hint" style="color:var(--muted)">뽑기에서 획득</span>'}</div></div>
   <div class="stats">${st}</div>
-  <div class="ab"><span class="k s">스킬</span><b>${ch.skill.name}</b>${ch.skill.desc}</div>
-  <div class="ab"><span class="k u">궁극기</span><b>${ch.ult.name}</b>${ch.ult.desc}</div>`;
+`;
 }
 /* camera drag / zoom in lobby */
 {
@@ -1861,7 +1847,7 @@ async function pull(n){
     $('#gfront').innerHTML=`<span class="newtag ${isNew?'':'dup'}">${isNew?'NEW!':'중복 · 코인 +50'}</span><img src="${ch.portrait}" alt=""><div class="info"><span class="rar">${RAR[ch.rarity]}</span><h3>${ch.name}</h3><small>${ch.title}</small></div>`;
     card.classList.add('flip');SFX.reveal(ch.rarity);
     burst(new THREE.Vector3(-13,4.5,4),RARC[ch.rarity],ch.rarity>=2?50:26,4,1.1,3);
-    $('#gdesc').innerHTML=`<b>스킬 · ${ch.skill.name}</b> ${ch.skill.desc}<br><b>궁극기 · ${ch.ult.name}</b> ${ch.ult.desc}`;
+    $('#gdesc').innerHTML=`<b>${ch.title}</b><br>`+['spd:스피드','sht:슈팅','hnd:핸들링','def:수비','jmp:점프'].map(x=>{const [k,n]=x.split(':');return `${n} ${ch.stats[k]}`;}).join(' · ');
     refreshPedestal(CHARS.indexOf(ch));if(first){buildLobbyAvatar();PED.forEach((q,j)=>refreshPedestal(j));}
     if(i<n-1&&save.tickets>0)await sleep(1900);
   }
@@ -1878,8 +1864,8 @@ function openP2(){
   const render=()=>{$('#p2pick').innerHTML=own.map(c=>`<button data-id="${c.id}" class="${c.id===G.p2id?'on':''}"><img src="${c.portrait}" alt="">${c.name}</button>`).join('');
     $('#p2pick').querySelectorAll('button').forEach(b=>b.onclick=()=>{G.p2id=b.dataset.id;render();});};
   render();
-  const k1=`<b style="color:var(--accent)">P1</b><br>이동 <kbd>WASD</kbd> 질주 <kbd>왼쪽 Shift</kbd><br>슛·블록 <kbd>Space</kbd> · 스틸 <kbd>F</kbd><br>크로스 <kbd>Z</kbd> 비하인드 <kbd>X</kbd> 스핀 <kbd>C</kbd> 스텝백 <kbd>V</kbd><br>스킬 <kbd>Q</kbd> · 궁극기 <kbd>R</kbd>`;
-  const k2=`<b style="color:var(--p2)">P2</b><br>이동 <kbd>방향키</kbd> 질주 <kbd>오른쪽 Shift</kbd><br>슛·블록 <kbd>Enter</kbd> · 스틸 <kbd>/</kbd><br>크로스 <kbd>N</kbd> 비하인드 <kbd>M</kbd> 스핀 <kbd>,</kbd> 스텝백 <kbd>.</kbd><br>스킬 <kbd>K</kbd> · 궁극기 <kbd>L</kbd>`;
+  const k1=`<b style="color:var(--accent)">P1</b><br>이동 <kbd>WASD</kbd> 질주 <kbd>왼쪽 Shift</kbd><br>슛·블록 <kbd>Space</kbd> · 스틸 <kbd>F</kbd><br>크로스 <kbd>Z</kbd> 비하인드 <kbd>X</kbd> 스핀 <kbd>C</kbd> 스텝백 <kbd>V</kbd>`;
+  const k2=`<b style="color:var(--p2)">P2</b><br>이동 <kbd>방향키</kbd> 질주 <kbd>오른쪽 Shift</kbd><br>슛·블록 <kbd>Enter</kbd> · 스틸 <kbd>/</kbd><br>크로스 <kbd>N</kbd> 비하인드 <kbd>M</kbd> 스핀 <kbd>,</kbd> 스텝백 <kbd>.</kbd>`;
   $('#keysBox').innerHTML=`<div>${k1}</div><div>${k2}</div>`;
   $('#p2modal').hidden=false;
 }
