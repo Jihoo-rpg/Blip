@@ -41,10 +41,13 @@ export class CameraRig {
       this.ray.reset(); this.world.raycastClosest(from, to, { collisionFilterMask: G.ENV, skipBackfaces: true }, this.ray);
       let allowed = d; if (this.ray.hasHit) allowed = Math.max(.5, this.ray.distance - .3);
       this.distNow = allowed < this.distNow ? allowed : this.distNow + (allowed - this.distNow) * Math.min(1, dt * 2.5);
-      const D = this.distNow;
+      let D = this.distNow;
+      if (fy < 0) D = Math.min(D, Math.max(.7, (this.target.y - .35) / -fy)); // 아래에서 올려볼 때 땅 밑으로 안 내려가게 거리 줄이기
       this.cam.position.set(this.target.x + fx * D, Math.max(.25, this.target.y + fy * D), this.target.z + fz * D);
       this.cam.lookAt(this.target);
     }
+    // 카메라가 머리에 너무 가까우면 머리를 숨겨 몸을 뚫어 보이지 않게
+    if (this.mode !== 'first') model.setHeadVisible(this.cam.position.distanceTo(new T.Vector3(h.position.x, h.position.y, h.position.z)) > .5);
     if (this.shake > 0) { this.shake -= dt; const a = this.shake * .08 * this.shakeAmt; this.cam.position.x += (Math.random() - .5) * a; this.cam.position.y += (Math.random() - .5) * a; }
   }
 }
