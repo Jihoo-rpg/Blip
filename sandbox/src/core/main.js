@@ -170,6 +170,7 @@ class Game {
     this.tools.update();
     const cp = R.b.chest.position; this.sky.follow(cp.x, cp.z, t);
     this.sfx.setListener(this.camera);
+    if (this.input.isTouch) { const th = !(playing && !this.spawnMenu.open); if (this._touchHidden !== th) { this._touchHidden = th; document.getElementById('touch').hidden = th; } }
     if (playing) this.hud(dt);
     // 자동 저장
     if (playing && this.settings.autosave) { this.autoT += dt; if (this.autoT > 60) { this.autoT = 0; this.saveNow(true); } }
