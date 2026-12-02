@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>흐물 파크</title>
+<meta name="description" content="물리로 움직이는 말랑한 캐릭터로 잡고, 매달리고, 쌓고, 만드는 3D 물리 샌드박스">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10151c;--panel:rgba(18,24,32,.86);--line:rgba(255,255,255,.12);--fg:#f3f1ec;--dim:#a9b0b8;--accent:#ff8a3d;--accent2:#ffd166;--ok:#3ee07a;--bad:#ff5d5d;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:'IBM Plex Sans KR',system-ui,sans-serif}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit}
+.hidden,[hidden]{display:none!important}
+/* 로딩 */
+#load{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#25364a,#0d1218);z-index:50;transition:opacity .5s}
+#load.fade{opacity:0;pointer-events:none}
+.bar{width:min(320px,70vw);height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:18px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+/* 로고 */
+.logo{font-family:'Jua',sans-serif;line-height:.92;text-align:center;user-select:none}
+.logo .a{font-size:clamp(54px,9vw,104px);color:#fff;text-shadow:0 5px 0 #c85a1e,0 10px 22px rgba(0,0,0,.35);letter-spacing:2px}
+.logo .a b{display:inline-block;color:var(--accent2);animation:wob 2.4s ease-in-out infinite}
+.logo .a b:nth-child(2){animation-delay:.2s}.logo .a b:nth-child(3){animation-delay:.4s;color:#fff}.logo .a b:nth-child(4){animation-delay:.6s;color:#fff}
+.logo .s{font-size:clamp(13px,1.6vw,16px);letter-spacing:6px;color:var(--dim);margin-top:10px;font-family:'IBM Plex Sans KR'}
+@keyframes wob{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.logo .a b{animation:none}}
+/* 메인 메뉴 */
+#menu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;padding:0 clamp(18px,7vw,96px);background:linear-gradient(90deg,rgba(10,14,20,.78) 0%,rgba(10,14,20,.35) 46%,rgba(10,14,20,0) 70%)}
+#menu .col{display:flex;flex-direction:column;gap:10px;width:min(340px,86vw)}
+#menu .logo{text-align:left;margin-bottom:26px}#menu .logo .s{text-align:left}
+.mbtn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:12px;padding:13px 18px;text-align:left;font-size:17px;font-weight:600;cursor:pointer;transition:background .15s,transform .15s,border-color .15s;display:flex;justify-content:space-between;align-items:center}
+.mbtn:hover,.mbtn:focus-visible{background:rgba(255,138,61,.18);border-color:rgba(255,138,61,.6);transform:translateX(6px);outline:none}
+.mbtn small{font-weight:400;color:var(--dim);font-size:12px}
+.mbtn.main{background:var(--accent);border-color:var(--accent);color:#1d0f05}
+.mbtn.main small{color:#4a2a12}
+.mbtn:disabled{opacity:.4;cursor:default;transform:none}
+@media (max-height:680px){#menu .logo{margin-bottom:12px}#menu .logo .a{font-size:52px}#menu .col{gap:6px}.mbtn{padding:9px 16px;font-size:15px}}
+/* 패널 */
+.panel{position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw);max-height:88vh;overflow:auto;background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.panel h2{font-family:'Jua';font-weight:400;font-size:28px;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}
+.x{appearance:none;border:0;background:rgba(255,255,255,.08);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:18px}
+.x:hover{background:rgba(255,255,255,.16)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0}.row label{color:var(--dim)}
+.row input[type=range]{width:200px;accent-color:var(--accent)}
+select,input[type=text]{background:#1c2430;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:7px 10px;font:inherit;font-size:14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tab{appearance:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px}.tab.on{background:var(--accent);color:#1d0f05;border-color:var(--accent)}
+.btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:13px}.btn:hover{background:rgba(255,255,255,.15)}.btn.pri{background:var(--accent);color:#1d0f05;border-color:var(--accent)}.btn.danger:hover{background:rgba(255,77,77,.3)}
+.saves{display:flex;flex-direction:column;gap:8px}.save{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.03);flex-wrap:wrap}.save b{font-size:15px}.save span{color:var(--dim);font-size:12px;display:block}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px}.keys kbd{display:inline-block;min-width:26px;text-align:center;background:#273140;border:1px solid #3a4658;border-bottom-width:3px;border-radius:6px;padding:2px 7px;font-family:inherit;font-size:12px;margin-right:3px}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}.sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer}.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+/* 게임 화면 */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+#tip{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);font-size:13px;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:999px;white-space:nowrap}
+#tool{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+.slot{min-width:76px;padding:8px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:12px;text-align:center;cursor:pointer}.slot kbd{display:block;font-size:10px;color:var(--dim);font-family:inherit}.slot.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+#help{position:absolute;left:16px;bottom:16px;font-size:12.5px;line-height:1.75;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;max-width:300px}
+#help kbd{background:#273140;border:1px solid #3a4658;border-radius:5px;padding:0 5px;font-family:inherit;font-size:11px}
+#toast{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:8px 16px;border-radius:999px;font-size:14px;transition:opacity .3s;opacity:0}
+#toast.on{opacity:1}
+#debug{position:absolute;right:12px;top:12px;font:12px/1.6 ui-monospace,monospace;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:8px;white-space:pre}
+#fps{position:absolute;right:12px;top:12px;font:12px ui-monospace,monospace;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:6px}
+#hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;font-size:15px;pointer-events:none}
+/* 생성 메뉴 */
+#spawn{position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);width:min(900px,96vw);height:min(560px,86vh);display:grid;grid-template-columns:150px 1fr 220px;background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#spawn nav{border-right:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:6px}
+#spawn nav button{appearance:none;border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:14px}#spawn nav button.on,#spawn nav button:hover{background:rgba(255,255,255,.08)}
+#spawn .mid{display:flex;flex-direction:column;min-height:0}#spawn .top{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line)}#spawn .top input{flex:1}
+#spawn .grid{flex:1;overflow:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;align-content:start}
+.item{position:relative;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);cursor:pointer;padding:6px;text-align:center;font-size:12.5px}.item:hover{border-color:var(--accent)}
+.item img{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:#1a222d}
+.item .star{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.4);cursor:pointer;font-size:13px;color:#888}.item .star.on{color:var(--accent2)}
+#spawn aside{border-left:1px solid var(--line);padding:14px;font-size:13px;color:var(--dim)}#spawn aside h3{color:var(--fg);margin:0 0 8px;font-size:17px}#spawn aside img{width:100%;border-radius:10px;margin-bottom:10px}
+/* 터치 */
+#touch{position:fixed;inset:0;z-index:12;touch-action:none}
+#touch .stick{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);left:30px;bottom:40px;pointer-events:none;opacity:.6}
+#touch .stick.on{opacity:1}#touch .knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.4)}
+#touch .tb{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,62px);gap:10px}
+#touch .tb button,#touch .top button{width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(20,26,34,.55);font-size:12.5px;font-weight:700;color:#fff}
+#touch .tb button.on{background:var(--accent);color:#1d0f05}
+#touch .top{position:absolute;right:12px;top:12px;display:flex;gap:8px}#touch .top button{width:46px;height:46px;font-size:11px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="load"><div style="text-align:center"><div class="logo"><div class="a"><b>흐</b><b>물</b> <b>파</b><b>크</b></div><div class="s">PHYSICS SANDBOX</div></div><div class="bar"><i id="loadbar"></i></div><div id="loadtxt" style="margin-top:10px;color:var(--dim);font-size:13px">불러오는 중…</div></div></div>
+
+<div id="menu" hidden>
+  <div class="col">
+    <div class="logo"><div class="a"><b>흐</b><b>물</b> <b>파</b><b>크</b></div><div class="s">PHYSICS SANDBOX</div></div>
+    <button class="mbtn main" data-m="continue">이어하기 <small id="contInfo"></small></button>
+    <button class="mbtn" data-m="new">새 월드</button>
+    <button class="mbtn" data-m="load">월드 불러오기</button>
+    <button class="mbtn" data-m="character">캐릭터 꾸미기</button>
+    <button class="mbtn" data-m="settings">설정</button>
+    <button class="mbtn" data-m="controls">조작법</button>
+    <button class="mbtn" data-m="credits">만든 사람</button>
+  </div>
+</div>
+
+<div id="pause" class="panel" hidden style="width:min(380px,92vw)">
+  <h2>일시정지 <button class="x" data-close="pause">✕</button></h2>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <button class="mbtn main" data-p="resume">계속하기</button>
+    <button class="mbtn" data-p="save">지금 저장 <small id="saveInfo"></small></button>
+    <button class="mbtn" data-p="character">캐릭터 꾸미기</button>
+    <button class="mbtn" data-p="settings">설정</button>
+    <button class="mbtn" data-p="controls">조작법</button>
+    <button class="mbtn" data-p="menu">저장하고 메인 메뉴로</button>
+  </div>
+</div>
+
+<div id="panelLoad" class="panel" hidden>
+  <h2>월드 불러오기 <button class="x" data-close="panelLoad">✕</button></h2>
+  <div class="saves" id="saveList"></div>
+  <div style="margin-top:14px;display:flex;gap:8px"><label class="btn">파일에서 가져오기<input type="file" id="importFile" accept=".json" hidden></label></div>
+</div>
+
+<div id="panelNew" class="panel" hidden style="width:min(420px,92vw)">
+  <h2>새 월드 <button class="x" data-close="panelNew">✕</button></h2>
+  <div class="row"><label for="newName">이름</label><input type="text" id="newName" maxlength="24" value="나의 월드"></div>
+  <div style="margin-top:14px;display:flex;justify-content:flex-end"><button class="btn pri" id="newGo">만들기</button></div>
+</div>
+
+<div id="panelChar" class="panel" hidden style="width:min(460px,94vw);left:auto;right:16px;transform:translateY(-50%)">
+  <h2>캐릭터 꾸미기 <button class="x" data-close="panelChar">✕</button></h2>
+  <div id="charRows"></div>
+</div>
+
+<div id="panelSet" class="panel" hidden>
+  <h2>설정 <button class="x" data-close="panelSet">✕</button></h2>
+  <div class="tabs" id="setTabs"><button class="tab on" data-t="g">그래픽</button><button class="tab" data-t="c">조작</button><button class="tab" data-t="s">소리</button><button class="tab" data-t="e">기타</button><button class="tab" data-t="w">월드</button></div>
+  <div id="setBody"></div>
+</div>
+
+<div id="panelKeys" class="panel" hidden>
+  <h2>조작법 <button class="x" data-close="panelKeys">✕</button></h2>
+  <div class="keys">
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>이동 (카메라 방향 기준)</span>
+    <span><kbd>Space</kbd></span><span>점프 (땅에 있을 때만)</span>
+    <span><kbd>Shift</kbd></span><span>빠르게 이동</span>
+    <span><kbd>Ctrl</kbd> / <kbd>C</kbd></span><span>몸 낮추기</span>
+    <span><kbd>마우스</kbd></span><span>시점 돌리기 · 위를 보면 팔도 위로</span>
+    <span><kbd>왼쪽 클릭</kbd></span><span>왼손 뻗기 · 누르고 있으면 잡기 · 떼면 놓기</span>
+    <span><kbd>오른쪽 클릭</kbd></span><span>오른손 뻗기 · 잡기</span>
+    <span><kbd>양쪽 클릭</kbd></span><span>양손 — 벽 잡고 아래를 보면 올라가기</span>
+    <span><kbd>R</kbd></span><span>래그돌 모드 (다시 누르면 일어나기)</span>
+    <span><kbd>V</kbd></span><span>카메라 바꾸기 (3인칭 · 1인칭 · 자유 · 관찰자)</span>
+    <span><kbd>휠</kbd></span><span>카메라 거리 · 물체 놓을 때는 회전</span>
+    <span><kbd>Q</kbd></span><span>물체 생성 메뉴</span>
+    <span><kbd>G</kbd></span><span>보고 있는 물체 고정 · 풀기</span>
+    <span><kbd>X</kbd> / <kbd>Delete</kbd></span><span>보고 있는 물체 삭제</span>
+    <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></span><span>실행 취소 · 다시 실행</span>
+    <span><kbd>H</kbd></span><span>도움말 숨기기</span>
+    <span><kbd>F3</kbd></span><span>디버그 정보</span>
+    <span><kbd>Esc</kbd></span><span>일시정지</span>
+  </div>
+</div>
+
+<div id="panelCredits" class="panel" hidden style="width:min(460px,92vw)">
+  <h2>만든 사람 <button class="x" data-close="panelCredits">✕</button></h2>
+  <p style="color:var(--dim);line-height:1.8;font-size:14px">흐물 파크 — 기획 Jihoo · 개발 Claude<br>물리 엔진 cannon-es (MIT) · 3D 렌더링 three.js (MIT)<br>모든 모델 · 텍스처 · 소리는 코드로 직접 만들었어요.</p>
+</div>
+
+<div id="spawn" hidden>
+  <nav id="spawnCats"></nav>
+  <div class="mid"><div class="top"><input type="text" id="spawnSearch" placeholder="물체 검색"><button class="x" data-close="spawn">✕</button></div><div class="grid" id="spawnGrid"></div></div>
+  <aside id="spawnInfo"><h3>물체를 고르세요</h3>클릭하면 미리보기가 나오고, 초록색일 때 왼쪽 클릭으로 놓아요. 빨간색은 놓을 수 없는 자리예요. 휠로 돌리고 오른쪽 클릭이나 Esc로 취소해요.</aside>
+</div>
+
+<div id="hud" hidden>
+  <div id="cross"></div><div id="tip" hidden></div>
+  <div id="help"></div>
+  <div id="toast"></div>
+  <div id="debug" hidden></div><div id="fps" hidden></div>
+  <div id="hint" hidden>화면을 클릭하면 조작을 시작해요</div>
+</div>
+
+<div id="touch" hidden>
+  <div class="stick"><div class="knob"></div></div>
+  <div class="top"><button data-t="Escape">메뉴</button><button data-t="KeyQ">생성</button><button data-t="KeyV">시점</button><button data-t="KeyR">래그돌</button></div>
+  <div class="tb"><button data-t="L">왼손</button><button data-t="crouch">숙이기</button><button data-t="R">오른손</button><button data-t="KeyG">고정</button><button data-t="jump">점프</button><button data-t="KeyX">삭제</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module" src="src/core/main.js"></script>
+</body>
+</html>
