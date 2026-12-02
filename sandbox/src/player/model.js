@@ -2,7 +2,7 @@
 // 둥근 머리 · 말랑한 몸통 · 캡슐 팔다리 · 둥근 손발. 관절 자리에 둥근 이음새를 넣어 하나로 이어 보이게.
 const T = window.THREE;
 
-export const DEFAULT_LOOK = { skin: '#f2c9a5', top: '#e8743b', bottom: '#33507a', shoes: '#2b2b30', hat: 'none', hatColor: '#d93a3a', glasses: false, face: 'dot' };
+export const DEFAULT_LOOK = { skin: '#f2c9a5', top: '#2f7fd1', bottom: '#3a3f4a', shoes: '#2b2b30', hat: 'none', hatColor: '#d93a3a', glasses: false, face: 'dot' };
 export const HATS = ['none', 'cap', 'beanie', 'hardhat', 'crown'];
 export const FACES = ['dot', 'happy', 'sleepy', 'wide'];
 

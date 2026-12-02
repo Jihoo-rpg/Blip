@@ -294,7 +294,7 @@ export class Ragdoll {
     const cy = I.camYaw, cp = clamp(I.camPitch, -1.25, 1.45);
     const dir = V(Math.sin(cy) * Math.cos(cp), Math.sin(cp), Math.cos(cy) * Math.cos(cp));
     // 난간 위로 올라가는 중: 손을 어깨 바로 아래로 (몸이 손 위로 넘어가게)
-    const g0 = this.grab[S]; if (g0 && g0.heavy && !this.grounded && chest.position.y > hand.position.y + .1 && (I.z > .1 || cp < -.15)) { dir.set(-Math.sin(cy) * .55, -1, -Math.cos(cy) * .55); dir.normalize(); }
+    const g0 = this.grab[S]; if (g0 && g0.heavy && !this.grounded && chest.position.y > hand.position.y + .1 && (I.z > .1 || cp < -.15)) { dir.set(-Math.sin(cy) * .55, -1, -Math.cos(cy) * .55); dir.normalize(); dir.scale(1.45, dir); } // 팔을 쭉 펴서 몸을 밀어 올림
     const side = S === 'L' ? 1 : -1;
     // 어깨 위치 (몸통 기준)
     chest.quaternion.vmult(V(side * .22, .14, 0), _v); _v.vadd(chest.position, _v);
