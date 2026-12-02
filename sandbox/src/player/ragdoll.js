@@ -132,7 +132,7 @@ export class Ragdoll {
   // ---- 매 물리 걸음 ----
   step(dt) {
     const I = this.input, b = this.b, M = this.mass;
-    this.stateT -= dt; this.jumpCd -= dt; this.jumpBuf = I.jump ? .15 : this.jumpBuf - dt; I.jump = false;
+    this.stateT -= dt; this.jumpCd -= dt; this.regrabT = (this.regrabT || 0) - dt; this.jumpBuf = I.jump ? .15 : this.jumpBuf - dt; I.jump = false;
     // 상태별 근력
     let goal = 1;
     if (this.state === 'fallen') { goal = .06; if (this.stateT <= 0) { this.state = 'getup'; this.stateT = 0; } }
@@ -178,7 +178,7 @@ export class Ragdoll {
     // 균형: 골반 · 몸통을 똑바로 (조금씩 흔들리며)
     const t = performance.now() / 1000;
     const sway = .025 * Math.sin(t * 1.7) + .015 * Math.sin(t * 2.9 + 1);
-    const lean = clamp(sp * .05, 0, .22) + (I.crouch ? .25 : 0) + (this.climbing && I.z > .1 ? .85 : 0) + (reaching && this.grounded ? clamp(-(I.camPitch + .25) * 1.15, 0, 1.15) : 0); // 아래를 보며 손 뻗으면 허리를 숙임
+    const lean = clamp(sp * .05, 0, .22) + (I.crouch ? .25 : 0) + (this.climbing && I.z > .1 ? .2 : 0) + (reaching && this.grounded ? clamp(-(I.camPitch + .25) * 1.15, 0, 1.15) : 0); // 아래를 보며 손 뻗으면 허리를 숙임
     if (s > .05) {
       const up = this.grounded || hanging ? 1 : .55;
       yawQuat(this.yaw, _q); eulerQ(lean * .5 + sway * .5, 0, sway * .6, _q2); _q.mult(_q2, _q2);
@@ -216,7 +216,13 @@ export class Ragdoll {
       const up = clamp((gy + (I.z > .1 ? 1.0 : .42) - c.position.y) * 1300 - c.velocity.y * 80, -150, 1250) * s * pullIn;
       _v.set(0, up, 0); c.applyForce(_v);
       if (this.climbing && I.z > .1) for (const k of ['thL', 'thR', 'shL', 'shR', 'ftL', 'ftR']) { const m = b[k].mass; _v.set(fx * m * 9, m * 16, fz * m * 9); _v.scale(s, _v); b[k].applyForce(_v); } // 무릎을 난간 위로 끌어올림
-      if (c.position.y > gy - .05 && (I.z > .1 || I.camPitch < -.15)) { _v.set(fx * 340 * s, 60 * s, fz * 340 * s); c.applyForce(_v); _v.y = 160 * s; b.pelvis.applyForce(_v); }
+      // 난간 넘기: 골반을 손 높이 위로 올리고, 올라오면 앞으로 (다리가 벽 앞면에 걸리지 않게)
+      if (this.climbing && (I.z > .1 || I.camPitch < -.15)) {
+        const pv = b.pelvis;
+        const lift = clamp((gy + .58 - pv.position.y) * 1500 - pv.velocity.y * 90, -100, 1100) * s; _v.set(0, lift, 0); pv.applyForce(_v);
+        const over = clamp((pv.position.y - gy - .05) / .25, 0, 1);
+        _v.set(fx * 230 * s * (.2 + over), 0, fz * 230 * s * (.2 + over)); c.applyForce(_v); pv.applyForce(_v);
+      }
     }
 
     // 걸음 주기 (다리 · 팔 흔들기)
@@ -225,6 +231,16 @@ export class Ragdoll {
     const ph = this.phase, A = .62 * moveAmt;
     const climbing = this.grabTopY() !== null && !this.grounded && b.chest.position.y > this.grabTopY() - .1;
     this.climbing = climbing;
+    // 난간을 넘는 동안만 다리가 모서리에 걸리지 않게 (벽 충돌 잠깐 끔).
+    // 다시 켤 때는 다리가 윗면보다 위로 올라온 부위부터 (벽 속에 낀 채로 켜서 튕겨 나가지 않게)
+    const mantle = climbing && (I.z > .1 || I.camPitch < -.15);
+    if (mantle || this._legsOff) for (const bb of this.bodies) { const hv = Math.hypot(bb.velocity.x, bb.velocity.z); if (hv > 1.6) { bb.velocity.x *= 1.6 / hv; bb.velocity.z *= 1.6 / hv; } } // 넘어가며 튕겨 나가지 않게
+    if (mantle) { this._mantleY = this.grabTopY(); for (const k of ['thL', 'thR', 'shL', 'shR', 'ftL', 'ftR']) b[k].collisionFilterMask = G.PROP; this._legsOff = true; }
+    else if (this._legsOff) {
+      let off = 0; const topY = this._mantleY ?? -9, under = this.grabTopY() !== null || this.grounded;
+      for (const k of ['thL', 'thR', 'shL', 'shR', 'ftL', 'ftR']) { const bb = b[k]; if (bb.collisionFilterMask & G.ENV) continue; if (!under || bb.position.y > topY + .12 || b.pelvis.position.y < topY - .5) bb.collisionFilterMask = G.ENV | G.PROP; else off++; }
+      if (!off) this._legsOff = false;
+    }
     if (climbing) { for (const S of ['L', 'R']) { this.setTarget('th' + S, -1.7, 0, S === 'L' ? .12 : -.12); this.setTarget('sh' + S, 2.3, 0, 0); this.setTarget('ft' + S, -.3, 0, 0); } }
     else if (this.grounded || hanging) {
       if (I.crouch) { for (const S of ['L', 'R']) { this.setTarget('th' + S, -1.05 + (S === 'L' ? -1 : 1) * A * .4 * Math.sin(ph), 0, 0); this.setTarget('sh' + S, 1.75, 0, 0); this.setTarget('ft' + S, -.65, 0, 0); } }
@@ -286,10 +302,12 @@ export class Ragdoll {
     const err = tgt.vsub(hand.position);
     const rel = hand.velocity.vsub(chest.velocity);
     const g = this.grab[S], k = g && g.heavy ? 1700 : 1300;
+    // 난간 위에 올라섰으면 팔이 몸을 뒤로 끌지 않게 힘 빼기 (멀어지면 자연히 놓침)
+    if (g && g.heavy && this.grounded && this.groundY > hand.position.y - .25) { this.release(S); this.regrabT = .6; return; }
     const F = V(err.x * k - rel.x * 70, err.y * k - rel.y * 70, err.z * k - rel.z * 70);
     clampVec(F, g && g.heavy ? 520 : 380); F.scale(this.str, F);
     hand.applyForce(F); chest.applyForce(F.negate());
-    if (!g) this.tryGrab(S); else if (g.c && g.c.pivotA && this.grabStretch(g) > .45) this.release(S);
+    if (!g) { if (!(this.regrabT > 0)) this.tryGrab(S); } else if (g.c && g.c.pivotA && this.grabStretch(g) > .45) this.release(S);
   }
   // 손과 닿아 있는 물체 찾기 → 접촉 지점에 물리 연결 (점 관절)
   tryGrab(S) {

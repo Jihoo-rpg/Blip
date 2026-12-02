@@ -30,6 +30,7 @@
     mudlark: { name: '머드락 섬', icon: '🐄', path: 'mudlark/' },
     hoops: { name: '하프코트 레전드', icon: '🏀', path: 'hoops/' },
     streetball: { name: '스트리트볼 레전드', icon: '⛹️', path: 'streetball/' },
+    sandbox: { name: '흐물 파크', icon: '🧸', path: 'sandbox/' },
     carcrash: { name: '차를 부수세요', icon: '💥', path: 'carcrash/' },
     phonetycoon: { name: '폰 공장 타이쿤', icon: '📱', path: 'phonetycoon/' },
     billiards: { name: '당구 마스터 3D', icon: '🎱', path: 'billiards/' },
