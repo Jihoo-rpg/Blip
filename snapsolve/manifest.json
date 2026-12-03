@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "스냅 풀이 — 캡처 번역 · 풀이",
+  "short_name": "스냅 풀이",
+  "version": "1.0.0",
+  "description": "화면을 드래그해 캡처하거나 이미지 · PPT · PDF를 넣으면 Claude가 번역 · 설명 · 정답 풀이 · 힌트를 알려줘요.",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": { "default_title": "스냅 풀이 열기", "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" } },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["sidePanel", "storage", "scripting", "activeTab", "contextMenus"],
+  "host_permissions": ["<all_urls>", "https://api.anthropic.com/*"],
+  "options_page": "options.html",
+  "commands": {
+    "capture-region": { "suggested_key": { "default": "Alt+Shift+S", "mac": "Alt+Shift+S" }, "description": "영역 드래그해서 캡처" },
+    "capture-full": { "suggested_key": { "default": "Alt+Shift+F", "mac": "Alt+Shift+F" }, "description": "보이는 화면 전체 캡처" }
+  }
+}

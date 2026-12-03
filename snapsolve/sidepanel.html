@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스냅 풀이</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icons/icon32.png" alt=""><b>스냅 풀이</b></div>
+  <div class="tools">
+    <button class="icon" id="histBtn" title="기록">🕘</button>
+    <button class="icon" id="setBtn" title="설정">⚙</button>
+  </div>
+</header>
+
+<section class="capture">
+  <button class="big pri" id="regionBtn"><span class="ic">⬚</span>영역 캡처<small>Alt+Shift+S</small></button>
+  <button class="big" id="fullBtn"><span class="ic">▭</span>화면 전체<small>Alt+Shift+F</small></button>
+  <label class="big" id="fileBtn"><span class="ic">⇪</span>파일 · PPT<small>이미지 · PPTX · PDF</small><input type="file" id="fileIn" accept="image/*,.pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden></label>
+</section>
+
+<section class="modes" id="modes" role="radiogroup" aria-label="방식"></section>
+<section class="opts">
+  <label>번역할 언어 <select id="targetLang"></select></label>
+  <label class="chk"><input type="checkbox" id="showOrig"> 원문 같이 보기</label>
+</section>
+
+<section id="drop" class="drop">
+  <div class="dropmsg">여기에 이미지 · PPT · PDF를 끌어다 놓거나 <b>Ctrl+V</b>로 붙여 넣어도 돼요</div>
+  <div id="preview" class="preview" hidden></div>
+</section>
+
+<div id="slideBar" class="slidebar" hidden><span id="slideInfo"></span><label>슬라이드 <input type="text" id="slideRange" placeholder="예: 1-5, 8"></label></div>
+
+<div id="status" class="status" hidden></div>
+<main id="thread" class="thread"></main>
+
+<footer class="ask">
+  <div class="quick" id="quick" hidden>
+    <button data-q="정답이랑 풀이를 알려줘">정답 보기</button>
+    <button data-q="더 쉽게, 초등학생도 이해하게 다시 설명해줘">더 쉽게</button>
+    <button data-q="비슷한 연습 문제 3개를 만들어줘 (정답은 맨 아래에)">비슷한 문제</button>
+    <button data-q="핵심만 3줄로 요약해줘">3줄 요약</button>
+  </div>
+  <form id="askForm"><textarea id="askIn" rows="1" placeholder="이어서 질문하기 (Enter 보내기 · Shift+Enter 줄바꿈)"></textarea><button type="submit" id="sendBtn" class="send" title="보내기">↑</button><button type="button" id="stopBtn" class="send stop" title="멈추기" hidden>■</button></form>
+</footer>
+
+<dialog id="hist"><div class="dlg"><h3>최근 기록 <button class="icon" id="histClose">✕</button></h3><div id="histList"></div><button id="histClear" class="ghost">기록 모두 지우기</button></div></dialog>
+<script type="module" src="sidepanel.js"></script>
+</body>
+</html>

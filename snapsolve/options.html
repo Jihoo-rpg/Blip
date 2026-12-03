@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>스냅 풀이 설정</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+body{height:auto;overflow:auto;display:block}
+.wrap{max-width:640px;margin:0 auto;padding:28px 20px 60px}
+h1{display:flex;align-items:center;gap:10px;font-size:22px;margin:0 0 4px}h1 img{width:36px;height:36px}
+.sub{color:var(--dim);margin:0 0 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 18px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px}
+.row{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.row label{font-weight:700;font-size:13px}
+.row .help{font-size:12px;color:var(--dim)}
+input[type=password],input[type=text],select{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%}
+.inline{display:flex;gap:8px}.inline input{flex:1}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:700;white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.msgline{font-size:13px;min-height:20px;margin-top:6px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+ol{padding-left:20px;margin:6px 0;font-size:13.5px}ol li{margin:4px 0}
+a{color:var(--accent2)}
+kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:12px}
+.chk{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><img src="icons/icon128.png" alt="">스냅 풀이 설정</h1>
+  <p class="sub">캡처한 화면 · PPT · PDF를 Claude가 읽고 번역 · 설명 · 정답 · 힌트를 알려 줘요.</p>
+
+  <div class="card">
+    <h2>1. Anthropic API 키</h2>
+    <ol>
+      <li><a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>에 로그인해서 <b>API Keys → Create Key</b>를 눌러요.</li>
+      <li>결제 정보(Billing)를 등록해야 키가 작동해요. 쓴 만큼만 요금이 나가요.</li>
+      <li>만든 키(<code>sk-ant-</code>로 시작)를 아래에 붙여 넣고 <b>저장 · 확인</b>을 눌러요.</li>
+    </ol>
+    <div class="row">
+      <div class="inline"><input type="password" id="key" placeholder="sk-ant-..." autocomplete="off" spellcheck="false"><button class="btn" id="show" type="button">보기</button><button class="btn pri" id="save" type="button">저장 · 확인</button></div>
+      <div class="msgline" id="keyMsg"></div>
+      <div class="help">키는 이 브라우저(chrome.storage.local)에만 저장되고, Anthropic 서버로 요청을 보낼 때만 쓰여요.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. 답변 설정</h2>
+    <div class="row"><label for="model">모델</label><select id="model"></select><div class="help">어려운 수학 · 과학 문제는 Opus가 가장 정확해요. 평소엔 Sonnet이면 충분해요.</div></div>
+    <div class="row"><label for="answerLang">설명 · 풀이를 쓸 언어</label><select id="answerLang"></select></div>
+    <div class="row"><label for="targetLang">번역할 언어 (기본값)</label><select id="targetLang"></select></div>
+    <label class="chk"><input type="checkbox" id="autoRun"> 캡처하면 바로 시작</label>
+  </div>
+
+  <div class="card">
+    <h2>쓰는 법</h2>
+    <ol>
+      <li>툴바의 스냅 풀이 아이콘을 누르면 오른쪽에 패널이 열려요. (안 보이면 퍼즐 🧩 아이콘에서 고정)</li>
+      <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> → 풀이할 부분을 드래그. 그냥 클릭하면 화면 전체.</li>
+      <li>PPT는 <b>.pptx</b>, 그 외 이미지 · PDF를 패널에 끌어다 놓거나 <b>파일 · PPT</b> 버튼으로 열어요. 이미지는 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣어도 돼요.</li>
+      <li>방식: <b>번역</b> 빠짐없는 번역 · <b>설명</b> 쉽게 풀어 설명 · <b>정답</b> 정답과 풀이 과정 · <b>힌트</b> 정답 없이 단계별 도움</li>
+      <li>답 아래 칸에 이어서 질문하면 같은 화면을 두고 계속 대화해요.</li>
+      <li>페이지에서 오른쪽 클릭 → 「스냅 풀이」로 이미지나 선택한 글도 바로 보낼 수 있어요.</li>
+    </ol>
+    <p class="help" style="color:var(--dim);font-size:12px">단축키는 <a href="#" id="shortcuts">chrome://extensions/shortcuts</a>에서 바꿀 수 있어요. 캡처한 화면은 답을 만들기 위해서만 Anthropic API로 보내져요. 시험 규정이 있는 곳에서는 규칙을 지켜 주세요.</p>
+  </div>
+</div>
+<script type="module" src="options.js"></script>
+</body>
+</html>
