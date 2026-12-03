@@ -47,10 +47,27 @@ function prospect(c, n) {
 const C = window.CAREER = {
   TITLE_WINS, WEIGHTS, STYLE_KEYS, SKINS, HAIRS, HSTYLES, BEARDS, SHORTS, TRIMS, hex, randomLook, statsFor,
   data: null,
-  load() { try { this.data = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { this.data = null; } return this.data; },
+  // ---- 저장: 슬롯 3개 (이 기기에 자동 저장) + 백업 코드 (다른 기기로 옮기기) ----
+  slot: (() => { try { return +localStorage.getItem(KEY + '.slot') || 1; } catch (e) { return 1; } })(),
+  key(n) { n = n || this.slot; return n === 1 ? KEY : KEY + '.s' + n; },
+  setSlot(n) { this.slot = n; try { localStorage.setItem(KEY + '.slot', n); } catch (e) { } this.data = null; return this.load(); },
+  peek(n) { try { return JSON.parse(localStorage.getItem(this.key(n)) || 'null'); } catch (e) { return null; } },
+  load() { try { this.data = JSON.parse(localStorage.getItem(this.key()) || 'null'); } catch (e) { this.data = null; } return this.data; },
   rules() { return this.data && this.data.me.style === 'boxer' ? 'boxing' : 'kick'; },
-  save() { try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) { } },
-  wipe() { try { localStorage.removeItem(KEY); } catch (e) { } this.data = null; },
+  save() { if (!this.data) return false; this.data.savedAt = Date.now(); try { localStorage.setItem(this.key(), JSON.stringify(this.data)); return true; } catch (e) { return false; } },
+  wipe(n) { try { localStorage.removeItem(this.key(n)); } catch (e) { } if (!n || n === this.slot) this.data = null; },
+  // 경기 도중 상태 (창을 닫아도 이어서)
+  saveLive(snap) { if (!this.data) return; this.data.live = snap; this.save(); },
+  clearLive() { if (this.data && this.data.live) { delete this.data.live; this.save(); } },
+  // 백업 코드: 저장 전체를 글자로
+  exportCode(d) { const raw = JSON.stringify(d || this.data); const b = btoa(unescape(encodeURIComponent(raw))); return 'CK1-' + b; },
+  importCode(code, n) {
+    code = String(code || '').trim().replace(/\s+/g, ''); if (code.startsWith('CK1-')) code = code.slice(4);
+    let d; try { d = JSON.parse(decodeURIComponent(escape(atob(code)))); } catch (e) { return '코드가 올바르지 않아요'; }
+    if (!d || !d.me || !d.roster || !d.me.record) return '케이지 킹스 저장 코드가 아니에요';
+    try { localStorage.setItem(this.key(n), JSON.stringify(d)); } catch (e) { return '저장 공간이 부족해요'; }
+    this.setSlot(n || this.slot); return null;
+  },
   // 새 선수
   create(o) {
     const seed = Math.floor(Math.random() * 1e9);

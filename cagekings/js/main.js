@@ -157,6 +157,7 @@ function endFight(F, winner, method, detail) {
   F.phase = 'end'; F.phT = 0;
   const rs = scoreRound(F); F.rStats.push(rs);
   F.result = { winner, method, detail: detail || '', round: F.round, time: F.roundLen - F.time, cards: null, stats: { p: F.p.stats, o: F.o.stats } };
+  if (F.opts.onResult) setTimeout(() => F.opts.onResult(F.result), 0); // 결과는 바로 저장 (결과 화면에서 창을 닫아도 남게)
   SFX.bell(3);
   F.celebrate = () => { HUD.count(null); const W = winner === 'p' ? F.p : F.o; if (winner !== 'draw' && W.state !== 'ko') { W.state = 'win'; W.stT = 0; W._from = MOVES.clone(W.pose); } };
   if (method === 'KO' && F.koT != null && F.rec.length > 20) { F.replayPending = true; return; } // KO 장면 슬로모션 다시 보기 후 결과
@@ -223,6 +224,25 @@ function frame(dtReal) {
   HUD.update(F, dtReal);
   if (!G.noRender) renderer.render(scene, camera);
 }
+// ---------- 경기 도중 저장 · 이어하기 ----------
+G.snapshot = function (F) {
+  F = F || G.fight; if (!F || (F.phase !== 'fight' && F.phase !== 'break')) return null;
+  const fs = (f) => ({ x: f.x, z: f.z, yaw: f.yaw, south: f.south, hp: Object.assign({}, f.hp), limb: Object.assign({}, f.limb), broken: Object.assign({}, f.broken), stam: f.stam, stats: Object.assign({}, f.stats), cut: f.cut, downs: f.downs, nose: !!f._nose, sw: f._sw ? Object.assign({}, f._sw) : null, state: f.state === 'down' ? 'down' : 'stand', downT: f.downT, stT: f.stT });
+  return { round: F.round, time: F.time, phase: F.phase, rStats: F.rStats, base: F.base, log: F.log, p: fs(F.p), o: fs(F.o), t: Date.now() };
+};
+G.restore = function (F, S) {
+  F.round = S.round; F.time = Math.max(1, S.time); F.rStats = S.rStats || []; F.base = S.base; F.log = S.log || [];
+  for (const [f, d] of [[F.p, S.p], [F.o, S.o]]) {
+    Object.assign(f, { x: d.x, z: d.z, yaw: d.yaw, south: d.south, stam: d.stam, cut: d.cut, downs: d.downs });
+    Object.assign(f.hp, d.hp); Object.assign(f.limb, d.limb); Object.assign(f.broken, d.broken); Object.assign(f.stats, d.stats);
+    GORE.restore(f, d);
+    if (d.state === 'down') { f.state = 'down'; f.stT = d.stT; f.downT = d.downT; f._kf = MOVES.clone(f.pose); F.count = { f, n: 0 }; }
+  }
+  if (S.phase === 'break') { F.round = S.round + 1; F.time = F.roundLen; }
+  if (S.phase === 'break' || !F.base) F.base = { p: Object.assign({}, F.p.stats), o: Object.assign({}, F.o.stats) };
+  F.phase = 'fight'; F.phT = 0; F.resumed = true;
+  HUD.pop('이어서! 라운드 ' + F.round, 'big', 1.2);
+};
 // ---------- KO 다시 보기 ----------
 function snapF(f) { const g = f.c.g; return { px: g.position.x, py: g.position.y, pz: g.position.z, rx: g.rotation.x, ry: g.rotation.y, rz: g.rotation.z, pose: MOVES.clone(f.pose), hy: f.c.B.hips.position.y }; }
 function applySnap(f, s) { const g = f.c.g; g.position.set(s.px, s.py, s.pz); g.rotation.set(s.rx, s.ry, s.rz, 'YXZ'); POSE.applyPose(f.c, s.pose, false); f.c.B.hips.position.y = s.hy; }

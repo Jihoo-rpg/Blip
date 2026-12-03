@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s), esc = (s) => HUD.esc(s);
 const C = CAREER, G = GAME, ui = $('#ui');
 const STAT_NAMES = { striking: '펀치', kicking: '킥', power: '파워', speed: '스피드', chin: '맷집', cardio: '체력' };
-let preview = null, camA = 0, previewInfo = null;
+let UI_toast = null, preview = null, camA = 0, previewInfo = null;
 
 // ---- 메뉴 배경: 옥타곤 안의 내 선수 ----
 function setPreview(info) {
@@ -38,8 +38,9 @@ function title() {
   show('title', `<div class="ttl">
     <div class="logo"><div class="crown"><i></i><i></i><i></i></div><h1 class="disp">케이지 킹스</h1><div class="en">CAGE KINGS</div></div>
     <div class="menu">
-      ${d ? `<button class="big" data-go="hub">커리어 이어하기<small>${esc(d.me.name)} · ${rec(d.me.record)} · ${C.rankName(d.champ ? 0 : d.rank)} · 다음 CK ${d.event}</small></button>` : ''}
-      <button class="${d ? '' : 'big'}" data-go="create">${d ? '새 커리어' : '커리어 시작'}<small>내 선수를 만들고 CK 1부터</small></button>
+      ${d && d.live ? `<button class="big" data-go="resume">경기 이어하기<small>${esc(d.me.name)} vs ${esc(d.next.opp.name)} · CK ${d.event} · ${d.live.round}라운드</small></button>` : ''}
+      ${d ? `<button class="${d.live ? '' : 'big'}" data-go="hub">커리어 이어하기<small>슬롯 ${C.slot} · ${esc(d.me.name)} · ${rec(d.me.record)} · ${C.rankName(d.champ ? 0 : d.rank)} · 다음 CK ${d.event}</small></button>` : `<button class="big" data-go="create">커리어 시작<small>내 선수를 만들고 CK 1부터</small></button>`}
+      <button data-go="slots">저장 슬롯 · 백업<small>새 커리어 · 불러오기 · 다른 기기로 옮기기</small></button>
       <button data-go="quick">빠른 대결<small>아무 상대와 한 판</small></button>
       <button data-go="controls">조작법</button>
       <button data-go="settings">설정</button>
@@ -48,6 +49,50 @@ function title() {
   </div>`);
   bind();
 }
+// ---- 저장 슬롯 ----
+function ago(t) { if (!t) return ''; const m = (Date.now() - t) / 60000 | 0; return m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? (m / 60 | 0) + '시간 전' : (m / 1440 | 0) + '일 전'; }
+function slots() {
+  const cards = [1, 2, 3].map(n => {
+    const d = C.peek(n), cur = n === C.slot;
+    if (!d) return `<div class="slot ${cur ? 'cur' : ''}"><div class="sn">슬롯 ${n}</div><div class="se">비어 있음</div><div class="sb2"><button class="gold" data-new="${n}">새 커리어</button><button data-imp="${n}">백업 코드 불러오기</button></div></div>`;
+    const me = d.me, r = me.record;
+    return `<div class="slot ${cur ? 'cur' : ''}"><div class="sn">슬롯 ${n}${cur ? ' · 사용 중' : ''}</div>
+      <div class="sm"><b>${esc(me.name)}</b> ${me.nick ? '“' + esc(me.nick) + '”' : ''}<br>${C.WEIGHTS[me.weight][0]} · ${me.style === 'boxer' ? '복싱' : '킥복싱'} · ${r.w}승 ${r.l}패${r.d ? ' ' + r.d + '무' : ''} · ${d.champ ? '챔피언' : C.rankName(d.rank)}<br><small>다음 CK ${d.event}${d.live ? ' · 경기 중 저장됨' : ''} · ${ago(d.savedAt)} 저장</small></div>
+      <div class="sb2"><button class="gold" data-load="${n}">불러오기</button><button data-exp="${n}">백업 코드</button><button class="ghost" data-del="${n}">지우기</button></div></div>`;
+  }).join('');
+  show('slots', `<div class="panel left wide"><h2 class="disp">저장 슬롯</h2>
+    <div class="hint" style="margin-top:0">커리어는 경기가 끝날 때마다, 경기 중에도 몇 초마다 이 기기에 자동 저장돼요. 휴대폰 ↔ 맥으로 옮길 땐 <b>백업 코드</b>를 복사해서 다른 기기에서 불러오세요.</div>
+    <div class="slots">${cards}</div><div class="btns"><button data-go="title" class="ghost">뒤로</button></div></div>`);
+  ui.querySelectorAll('[data-load]').forEach(b => b.onclick = () => { C.setSlot(+b.dataset.load); hub(); });
+  ui.querySelectorAll('[data-new]').forEach(b => b.onclick = () => { C.setSlot(+b.dataset.new); create(); });
+  ui.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (b.dataset.sure) { C.wipe(+b.dataset.del); slots(); } else { b.dataset.sure = 1; b.textContent = '정말 지우기?'; b.classList.add('warn'); } });
+  ui.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => backupOut(+b.dataset.exp));
+  ui.querySelectorAll('[data-imp]').forEach(b => b.onclick = () => backupIn(+b.dataset.imp));
+  bind();
+}
+function backupOut(n) {
+  const sd = C.peek(n), code = C.exportCode(sd), me = sd.me;
+  show('backup', `<div class="panel left wide"><h2 class="disp">백업 코드 — 슬롯 ${n}</h2>
+    <div class="hint" style="margin-top:0">${esc(me.name)}의 커리어 전체예요. 복사해서 메모나 카톡에 보내 두고, 다른 기기에서 <b>저장 슬롯 → 백업 코드 불러오기</b>에 붙여 넣으세요.</div>
+    <textarea id="code" readonly>${code}</textarea>
+    <div class="btns"><button class="gold" id="cp">코드 복사</button><button id="dl">파일로 받기</button><button data-go="slots" class="ghost">뒤로</button></div></div>`);
+  $('#cp').onclick = async () => { const t = $('#code'); t.select(); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) { } } toast(ok ? '복사했어요' : '코드를 길게 눌러 직접 복사하세요'); };
+  $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' })); a.download = `cagekings_${me.name}_${me.record.w}승.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  bind();
+}
+function backupIn(n) {
+  show('backup', `<div class="panel left wide"><h2 class="disp">백업 코드 불러오기 — 슬롯 ${n}</h2>
+    <div class="hint" style="margin-top:0">CK1- 로 시작하는 코드를 붙여 넣거나 받아 둔 파일을 고르세요.${C.peek(n) ? ' <b style="color:#ff8a8a">이 슬롯의 지금 커리어는 덮어써져요.</b>' : ''}</div>
+    <textarea id="code" placeholder="CK1-..."></textarea>
+    <label class="file">파일 고르기<input type="file" id="fl" accept=".txt,text/plain"></label>
+    <div class="btns"><button class="gold" id="go">불러오기</button><button data-go="slots" class="ghost">뒤로</button></div><div class="err" id="er"></div></div>`);
+  $('#fl').onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then(t => $('#code').value = t.trim()); };
+  $('#go').onclick = () => { const err = C.importCode($('#code').value, n); if (err) { $('#er').textContent = err; return; } toast('불러왔어요'); hub(); };
+  bind();
+}
+let toastT = 0;
+function toast(t) { let e = $('#toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; document.body.appendChild(e); } e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1600); }
+UI_toast = toast;
 // ---- 선수 만들기 ----
 const draft = { name: '', nick: '', weight: 3, style: 'kick', stance: 'orth', look: { skin: C.SKINS[2], hair: C.HAIRS[0], hairStyle: 'buzz', beard: null, shorts: C.SHORTS[0], trim: '#ffffff', glove: 0x151515, muscle: .8, h: 1 } };
 function swatches(key, list, cur, fmt) { return list.map((v, i) => `<button class="sw ${v === cur ? 'on' : ''}" data-set="${key}" data-i="${i}" style="background:${fmt ? fmt(v) : C.hex(v)}"></button>`).join(''); }
@@ -108,7 +153,7 @@ function hub(after) {
       <div class="rankb ${d.champ ? 'champ' : ''}">${d.champ ? `챔피언 · 방어 ${d.defenses}회` : d.rank === 99 ? '랭킹 밖 · 신인' : '체급 랭킹 #' + d.rank}</div>
       ${d.champ ? '' : `<div class="tshot">${me.record.w >= C.TITLE_WINS ? (d.rank <= 3 ? '챔피언 도전 자격 획득!' : '20승 달성 — 랭킹 3위 안에 들면 챔피언 도전') : `챔피언 도전까지 <b>${C.TITLE_WINS - me.record.w}승</b> 남음`}<i style="width:${Math.min(100, me.record.w / C.TITLE_WINS * 100)}%"></i></div>`}
       ${after ? `<div class="after ${after.res}">${after.res === 'W' ? '승리' : after.res === 'L' ? '패배' : '무승부'} · 훈련 포인트 +${after.gain}${after.msg ? '<br>' + esc(after.msg) : ''}</div>` : ''}
-      <div class="btns col"><button data-go="train">훈련 <small>${me.points}포인트</small></button><button data-go="title" class="ghost">메인 메뉴</button></div>
+      <div class="btns col"><button data-go="train">훈련 <small>${me.points}포인트</small></button><button id="sv">저장하기 <small>슬롯 ${C.slot} · ${ago(d.savedAt)} 자동 저장됨</small></button><button data-go="slots">저장 슬롯 · 백업</button><button data-go="title" class="ghost">메인 메뉴</button></div>
     </div>
     <div class="panel card-next">
       <div class="evt disp">CK ${d.event}</div>
@@ -123,6 +168,7 @@ function hub(after) {
     </div>
   </div>`);
   $('#fight').onclick = () => startCareerFight();
+  $('#sv').onclick = () => { toast(C.save() ? `저장했어요 (슬롯 ${C.slot})` : '저장하지 못했어요 — 저장 공간을 확인하세요'); hub(after); };
   bind();
 }
 function scout(o) {
@@ -168,14 +214,23 @@ function controls() {
 }
 $('#help').innerHTML = HELP;
 // ---- 경기 시작 ----
-function startCareerFight() {
+let liveTimer = 0;
+function startCareerFight(resume) {
   const d = C.load(), me = d.me, n = d.next, s = getSettings();
   hide(); setPreview(null);
   const lv = Math.max(.15, Math.min(.95, .35 + (n.opp.rank === 99 ? 0 : (16 - n.opp.rank) * .025) + (n.title ? .1 : 0) + (s.diff || 0)));
-  G.startFight(C.info(me), C.info(n.opp), { event: 'CK ' + d.event, weight: C.WEIGHTS[me.weight][0], title: n.title, career: true, rules: C.rules(), rounds: n.title ? 5 : 3, roundLen: s.roundLen || 120, aiLevel: lv,
-    onEnd: (R) => { const a = C.finish(R); G.fight.dispose(); G.fight = null; $('#hud').innerHTML = ''; TOUCH.show(false); hub(a); } });
+  let after = null;
+  const F = G.startFight(C.info(me), C.info(n.opp), { event: 'CK ' + d.event, weight: C.WEIGHTS[me.weight][0], title: n.title, career: true, rules: C.rules(), rounds: n.title ? 5 : 3, roundLen: s.roundLen || 120, aiLevel: lv,
+    onResult: (R) => { clearInterval(liveTimer); if (C.data.live) delete C.data.live; after = C.finish(R); },
+    onEnd: () => { G.fight.dispose(); G.fight = null; $('#hud').innerHTML = ''; TOUCH.show(false); hub(after); } });
+  if (resume && d.live) G.restore(F, d.live);
+  // 경기 중 자동 저장 (3초마다 · 창 닫을 때)
+  clearInterval(liveTimer);
+  liveTimer = setInterval(() => { if (G.fight !== F) return clearInterval(liveTimer); const sn = G.snapshot(F); if (sn) C.saveLive(sn); }, 3000);
   TOUCH.show(true, C.rules());
 }
+function saveLiveNow() { const F = G.fight; if (F && F.opts.career && F.phase !== 'end') { const sn = G.snapshot(F); if (sn) C.saveLive(sn); } }
+addEventListener('pagehide', saveLiveNow); document.addEventListener('visibilitychange', () => { if (document.hidden) saveLiveNow(); });
 function quick() {
   show('quick', `<div class="panel left"><h2 class="disp">빠른 대결</h2><div class="btns col"><button class="gold" data-q="boxing">복싱<small>주먹만 · 3라운드</small></button><button class="gold" data-q="kick">킥복싱<small>주먹 + 발 + 니킥 · 3라운드</small></button><button data-go="title" class="ghost">뒤로</button></div></div>`);
   ui.querySelectorAll('[data-q]').forEach(b => b.onclick = () => quickStart(b.dataset.q));
@@ -198,13 +253,15 @@ G.togglePause = () => {
   let p = $('#pause');
   if (!G.paused) { if (p) p.remove(); return; }
   p = document.createElement('div'); p.id = 'pause';
-  p.innerHTML = `<div class="panel"><h2 class="disp">일시정지</h2><div class="btns col"><button id="pz1" class="gold">계속하기</button><button id="pz2">조작법</button><button id="pz3" class="ghost">기권하고 나가기</button></div></div>`;
+  const car = G.fight && G.fight.opts.career;
+  p.innerHTML = `<div class="panel"><h2 class="disp">일시정지</h2><div class="btns col"><button id="pz1" class="gold">계속하기</button>${car ? '<button id="pz4">저장하고 나가기<small>나중에 이 라운드부터 이어서</small></button>' : ''}<button id="pz2">조작법</button><button id="pz3" class="ghost">기권하고 나가기</button></div></div>`;
   document.body.appendChild(p);
   $('#pz1').onclick = () => G.togglePause();
   $('#pz2').onclick = () => $('#help').classList.toggle('on');
+  if (car) $('#pz4').onclick = () => { const sn = G.snapshot(); if (sn) C.saveLive(sn); clearInterval(liveTimer); G.togglePause(); G.fight.dispose(); G.fight = null; $('#hud').innerHTML = ''; TOUCH.show(false); toast('저장했어요'); title(); };
   $('#pz3').onclick = () => { G.togglePause(); const F = G.fight; if (F && F.phase !== 'end') { G.endFight(F, 'o', 'TKO', '기권'); } };
 };
-const GO = { title, create, hub: () => hub(), train, settings, controls, quick };
+const GO = { title, create, hub: () => hub(), train, settings, controls, quick, slots, resume: () => startCareerFight(true) };
 function bind() { ui.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { SFX.init(); GO[b.dataset.go](); }); }
 window.UI = { title, hub, create };
 })();

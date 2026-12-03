@@ -149,5 +149,7 @@ function reset() { for (const o of mgs) scene && scene.remove(o.m); mgs.length =
 // 새 경기: 매트 핏자국 지우기 (원래 그림으로)
 let matOrig = null;
 function cleanMat() { if (!matCv) return; const g = matCv.getContext('2d'); if (!matOrig) { matOrig = document.createElement('canvas'); matOrig.width = matCv.width; matOrig.height = matCv.height; matOrig.getContext('2d').drawImage(matCv, 0, 0); } else { g.drawImage(matOrig, 0, 0); matTex.needsUpdate = true; } }
-window.GORE = { setup, hit, update, reset, cleanMat, spawn, mouthguard, burst };
+// 저장된 상처 다시 그리기 (경기 이어하기)
+function restore(f, d) { for (let i = 0; i < (d.cut || 0); i++) face(f, 'cut'); if (d.nose) face(f, 'nose'); if (d.sw) { for (const sd of ['L', 'R']) if (d.sw[sd] > 0) swell(f, sd, d.sw[sd] * 70); } }
+window.GORE = { restore, setup, hit, update, reset, cleanMat, spawn, mouthguard, burst };
 })();
