@@ -43,11 +43,11 @@ class Fighter {
   }
   get stance() { return this.south ? MSTANCE : STANCE; }
   // 이 선수가 지금 기술을 쓸 수 있나
-  canAct() { return (this.state === 'stand') && !this.move && this.stam > 4; }
+  canAct() { return this.state === 'stand' && !this.ground && !this.move && this.stam > 4; }
   // ---- 기술 시작 ----
   attack(name) {
     const m = M[name]; if (!m) return false;
-    if (this.state !== 'stand') return false;
+    if (this.state !== 'stand' || this.ground) return false;
     if (this.move) { if (this.move.t > this.move.def.dur * .55 && !this.queue) this.queue = name; return false; } // 콤보 예약
     if (this.stam < m.st * .6) { this.onEvent && this.onEvent('tired', this); return false; }
     const spd = .75 + this.st.speed / 200 + (this.stam / 100) * .1; // 빠른 선수일수록

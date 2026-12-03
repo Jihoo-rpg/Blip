@@ -98,6 +98,7 @@ G.startFight = function (pInfo, oInfo, opts = {}) {
   return F;
 };
 function resetPositions(F) {
+  F.refInit = false; F.refSide = null;
   const p = F.p, o = F.o;
   p.x = -1.9; p.z = 0; p.yaw = Math.PI / 2; o.x = 1.9; o.z = 0; o.yaw = -Math.PI / 2;
   for (const f of [p, o]) { f.vx = f.vz = 0; f.move = null; f.state = 'stand'; f.stT = 0; f.ground = null; f._from = null; f.react.head = f.react.body = f.react.leg = 0; }
@@ -207,12 +208,23 @@ function roundEnd(F) {
 }
 // 심판: 두 선수 옆에서 같이 움직임
 function refUpdate(F, dt) {
-  const r = G.ref, p = F.p, o = F.o, mx = (p.x + o.x) / 2, mz = (p.z + o.z) / 2, dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1;
-  let tx = mx - dz / d * 1.9, tz = mz + dx / d * 1.9; const rr = Math.hypot(tx, tz), lim = ARENA.AP - .6; if (rr > lim) { tx = mx + dz / d * 1.9; tz = mz - dx / d * 1.9; }
-  const rx = clamp(tx, -lim, lim), rz = clamp(tz, -lim, lim);
-  const g = r.g; const k = Math.min(1, dt * 1.5); g.position.x += (rx - g.position.x) * k; g.position.z += (rz - g.position.z) * k; g.position.y = ARENA.STAGE;
+  const r = G.ref, p = F.p, o = F.o, GR = F.grap;
+  const mx = GR ? GR.cx : (p.x + o.x) / 2, mz = GR ? GR.cz : (p.z + o.z) / 2, lim = ARENA.AP - .6;
+  let tx, tz;
+  if (GR && GR.kind !== 'clinch') { // 바닥: 카메라 반대편에서 지켜봄
+    const cx = camera.position.x - mx, cz = camera.position.z - mz, d = Math.hypot(cx, cz) || 1; tx = mx - cx / d * 1.9; tz = mz - cz / d * 1.9;
+  } else { // 서서: 두 선수 옆 (넓은 쪽)
+    const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1, R = 2.3;
+    const ax = mx - dz / d * R, az = mz + dx / d * R, bx = mx + dz / d * R, bz = mz - dx / d * R;
+    const pick = Math.hypot(ax, az) < Math.hypot(bx, bz) ? 0 : 1; F.refSide = F.refSide ?? pick; if (Math.hypot(F.refSide ? bx : ax, F.refSide ? bz : az) > lim + .3) F.refSide = pick;
+    tx = F.refSide ? bx : ax; tz = F.refSide ? bz : az;
+  }
+  const rr = Math.hypot(tx, tz); if (rr > lim) { tx *= lim / rr; tz *= lim / rr; }
+  const g = r.g; if (F.refInit !== true) { g.position.set(tx, ARENA.STAGE, tz); F.refInit = true; }
+  const k = Math.min(1, dt * 1.8), ox = g.position.x, oz = g.position.z; g.position.x += (tx - ox) * k; g.position.z += (tz - oz) * k; g.position.y = ARENA.STAGE;
+  const sp = dt > 0 ? Math.hypot(g.position.x - ox, g.position.z - oz) / dt : 0;
   g.rotation.y = Math.atan2(mx - g.position.x, mz - g.position.z);
-  r.an.mode = 'idle'; HUMAN.animChar(r, dt);
+  r.an.mode = 'idle'; r.an.sp = sp > .3 ? Math.min(2, sp) : 0; HUMAN.animChar(r, dt);
 }
 function cameraUpdate(F, dt, dtReal) {
   const p = F.p, o = F.o; G.shake *= Math.pow(.02, dtReal); G.flash *= Math.pow(.05, dtReal);
@@ -229,8 +241,15 @@ function cameraUpdate(F, dt, dtReal) {
   // 그라운드 · 서브미션: 중계 카메라 (옆에서 내려다봄)
   const GR = F.grap;
   if (GR && GR.kind !== 'clinch' && GR.kind !== 'shoot' && F.phase !== 'end') {
-    p.hideHead(false); GR.camA = (GR.camA ?? (GR.yaw + Math.PI / 2)) + dtReal * .08 + G.look.yaw * dtReal * 2; G.look.yaw *= Math.pow(.25, dtReal);
-    const R = 2.5, h = GR.kind === 'sub' ? 1.15 : 1.45; _e.set(GR.cx + Math.sin(GR.camA) * R, ARENA.STAGE + h, GR.cz + Math.cos(GR.camA) * R);
+    p.hideHead(false);
+    // 옥타곤 가운데 쪽에서 바라봄 (케이지 · 심판에 가리지 않게), 천천히 좌우로 흔들림
+    // 두 몸이 겹치지 않게 옆에서 (가운데에 더 가까운 쪽)
+    const s1 = GR.yaw + Math.PI / 2, s2 = GR.yaw - Math.PI / 2, d1 = Math.hypot(GR.cx + Math.sin(s1) * 2.4, GR.cz + Math.cos(s1) * 2.4), d2 = Math.hypot(GR.cx + Math.sin(s2) * 2.4, GR.cz + Math.cos(s2) * 2.4);
+    if (GR.camSide == null || Math.abs(d1 - d2) > 1.2) GR.camSide = d1 < d2 ? 1 : -1;
+    const toC = GR.yaw + GR.camSide * Math.PI / 2 + (GR.pos === 'side' ? GR.camSide * .5 : 0);
+    GR.camT = (GR.camT || 0) + dtReal; const want = toC + Math.sin(GR.camT * .35) * .35 + G.look.yaw;
+    if (GR.camA == null) GR.camA = want; let dA = want - GR.camA; dA = Math.atan2(Math.sin(dA), Math.cos(dA)); GR.camA += dA * Math.min(1, dtReal * 1.5);
+    const R = 2.1, h = GR.kind === 'sub' ? 1.05 : 1.3; _e.set(GR.cx + Math.sin(GR.camA) * R, ARENA.STAGE + h, GR.cz + Math.cos(GR.camA) * R);
     const r = Math.hypot(_e.x, _e.z), lim = ARENA.AP - .2; if (r > lim) { _e.x *= lim / r; _e.z *= lim / r; }
     camera.position.lerp(_e, Math.min(1, dtReal * 3)); camera.position.x += jit(); camera.position.y += jit();
     camera.lookAt(GR.cx, ARENA.STAGE + .38, GR.cz); return;
