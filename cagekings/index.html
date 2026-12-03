@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>케이지 킹스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#d3192b;--blue:#1f5fd1;--gold:#e2b343;--ink:#05060a;--paper:#f2f0ea}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:'IBM Plex Sans KR',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.disp{font-family:'Black Han Sans',sans-serif;font-weight:400;letter-spacing:.01em}
+button{font:inherit;cursor:pointer}
+/* ---------- 경기 HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#top{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:0;width:min(980px,96vw);transition:opacity .4s}
+#top.hide{opacity:0}
+.plate{flex:1;background:linear-gradient(180deg,rgba(10,10,14,.92),rgba(20,20,26,.86));padding:7px 12px 8px;position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:10px;align-items:center}
+.plate.p{border-left:5px solid var(--red);clip-path:polygon(0 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px))}
+.plate.o{border-right:5px solid var(--blue);grid-template-columns:auto 1fr;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.plate .nm{display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
+.plate.o .nm{justify-content:flex-end;grid-column:2}
+.plate .nm b{font-family:'Black Han Sans';font-weight:400;font-size:clamp(15px,2.2vw,22px);letter-spacing:.02em;text-overflow:ellipsis;overflow:hidden}
+.plate .nm em{font-style:normal;font-size:12px;opacity:.6;font-variant-numeric:tabular-nums}
+.flag{width:10px;height:10px;transform:rotate(45deg);flex:none}.flag.red{background:var(--red)}.flag.blue{background:var(--blue)}
+.bar{position:relative;height:6px;background:rgba(255,255,255,.08);margin-top:5px;grid-row:2}
+.plate.o .bar{grid-column:2}
+.bar b{position:absolute;inset:0;background:rgba(255,255,255,.14);transform-origin:left}
+.bar i{position:absolute;inset:0;background:linear-gradient(90deg,#f3d36b,#e2b343);transform-origin:left;z-index:1}
+.plate.o .bar i,.plate.o .bar b{transform-origin:right}
+.dm{grid-row:1/3;width:22px;height:44px}
+.plate.o .dm{grid-column:1;grid-row:1/3}
+.dm svg{width:100%;height:100%}.dm svg *{fill:#eee;transition:fill .3s}
+.clock{background:#0b0b10;min-width:108px;text-align:center;padding:4px 10px;border-bottom:3px solid var(--gold)}
+.clock .rd{font-size:11px;letter-spacing:.2em;opacity:.7}
+.clock .tm{font-family:'Black Han Sans';font-size:28px;line-height:1.05;font-variant-numeric:tabular-nums}
+.clock .ev{font-size:10px;color:var(--gold);letter-spacing:.15em}
+#pop{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.6);font-family:'Black Han Sans';font-size:clamp(30px,7vw,72px);opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8);white-space:nowrap}
+#pop.on{animation:pop .9s ease-out forwards}
+#pop.good{color:#ffe08a}#pop.bad{color:#ff5a5a}#pop.big{font-size:clamp(48px,11vw,120px);color:#fff;letter-spacing:.04em}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+#vig{position:absolute;inset:0}#vig i{position:absolute;inset:0}
+#vig .dk{background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.85) 100%)}#vig .rd{background:radial-gradient(ellipse at center,transparent 35%,rgba(190,0,0,.8) 100%);opacity:0}
+#hitm{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:0;pointer-events:none}
+#hitm::before,#hitm::after{content:'';position:absolute;left:50%;top:0;width:2px;height:100%;background:#fff;margin-left:-1px;transform:rotate(45deg)}
+#hitm::after{transform:rotate(-45deg)}
+#hitm.on{animation:hm .25s ease-out}#hitm.big::before,#hitm.big::after{background:#ffd34d;width:3px}
+@keyframes hm{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.4)}}
+#intro{position:absolute;inset:auto 0 9% 0;text-align:center;opacity:0;transition:opacity .5s;text-shadow:0 2px 20px #000}
+#intro.on{opacity:1}
+#intro .ev{font-size:13px;letter-spacing:.35em;color:var(--gold)}
+#intro .vs{display:flex;justify-content:center;align-items:center;gap:4vw;margin:8px 0}
+#intro .vs>div{display:flex;flex-direction:column;min-width:28vw}
+#intro .vs .a{align-items:flex-end;text-align:right}#intro .vs .b{align-items:flex-start;text-align:left}
+#intro small{font-size:11px;letter-spacing:.25em;opacity:.7}
+#intro .a small{color:#ff6b6b}#intro .b small{color:#7aa6ff}
+#intro b{font-family:'Black Han Sans';font-weight:400;font-size:clamp(26px,5vw,54px);line-height:1}
+#intro span{font-size:14px;color:var(--gold);min-height:1em}
+#intro em{font-style:normal;font-size:12px;opacity:.75}
+#intro .x{font-family:'Black Han Sans';font-size:clamp(24px,4vw,40px);color:var(--gold)}
+#intro .wc{font-size:12px;letter-spacing:.2em;opacity:.7}
+#brk,#res{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);pointer-events:auto}
+#brk.on,#res.on{display:flex}
+.card{background:linear-gradient(180deg,#121218,#0b0b0f);width:min(460px,92vw);padding:20px 22px 22px;border-top:4px solid var(--gold);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.card .h{font-family:'Black Han Sans';font-size:28px;text-align:center}
+.card.win{border-top-color:var(--gold)}.card.win .h{color:var(--gold)}
+.card.lose{border-top-color:#666}.card.lose .h{color:#aaa}
+.card .m{font-family:'Black Han Sans';font-size:clamp(40px,9vw,64px);text-align:center;line-height:1.1}
+.card .det{text-align:center;opacity:.75;font-size:13px}
+.card .cards{display:flex;justify-content:center;gap:14px;margin:10px 0 4px}
+.card .cards div{text-align:center}.card .cards small{display:block;font-size:10px;opacity:.6;letter-spacing:.1em}.card .cards b{font-variant-numeric:tabular-nums}
+.card .who{display:flex;justify-content:space-between;margin:14px 0 4px;font-size:13px}
+.card .who .red{color:#ff6b6b}.card .who .blue{color:#7aa6ff}
+.card .row{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;font-size:13px;padding:5px 0;position:relative;border-bottom:1px solid rgba(255,255,255,.06)}
+.card .row b{font-variant-numeric:tabular-nums}.card .row b:last-of-type{text-align:right}
+.card .row span{text-align:center;opacity:.7}
+.card .row .cmp{grid-column:1/4;height:3px;background:var(--blue);margin-top:4px}.card .row .cmp i{display:block;height:100%;background:var(--red)}
+.card .tip{margin-top:12px;font-size:13px;color:#ffe9a8;line-height:1.5}
+.card .cnt{margin-top:8px;font-size:11px;opacity:.5;text-align:center}
+.card button{display:block;width:100%;margin-top:16px;padding:12px;background:var(--gold);color:#111;border:0;font-family:'Black Han Sans';font-size:18px}
+#grapUI{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);text-align:center;width:min(640px,94vw)}
+#grapUI kbd{display:inline-block;min-width:20px;padding:1px 5px;margin-right:5px;background:#f2f0ea;color:#111;border-radius:3px;font:700 11px/15px ui-monospace,monospace}
+.gpos{display:inline-block;font-family:'Black Han Sans';font-size:20px;padding:3px 14px;background:rgba(0,0,0,.65);border-bottom:3px solid var(--gold)}
+.gpos.bot{border-bottom-color:#ff6b6b}
+.gkeys{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin-top:8px;font-size:13px;text-shadow:0 1px 4px #000}
+.gkeys span{background:rgba(0,0,0,.5);padding:3px 8px}
+.gtip{font-size:14px;margin-top:6px;text-shadow:0 1px 4px #000}
+.gsub{background:rgba(0,0,0,.7);padding:10px 14px}
+.gname{font-family:'Black Han Sans';font-size:24px;color:#ffd34d}
+.gbars{display:grid;gap:6px;margin-top:6px}
+.gb{position:relative;height:16px;background:rgba(255,255,255,.1)}.gb i{position:absolute;left:0;top:0;bottom:0}.gb span{position:relative;font-size:11px;line-height:16px}
+.gb.lock i{background:#d3192b}.gb.esc i{background:#3c8cff}
+#help{position:fixed;right:12px;bottom:12px;z-index:6;background:rgba(8,8,12,.9);padding:12px 14px;font-size:12px;line-height:1.7;display:none;max-width:360px;border-left:3px solid var(--gold)}
+#help.on{display:block}
+#help h4{margin:0 0 4px;font-family:'Black Han Sans';font-weight:400;font-size:15px;color:var(--gold)}
+#help kbd{display:inline-block;min-width:18px;padding:0 4px;background:#222;border:1px solid #444;border-radius:3px;font:11px/16px ui-monospace,monospace;text-align:center}
+#help .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<div id="hitm"></div>
+<div id="help"></div>
+<div id="ui"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/human.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/model.js"></script>
+<script src="js/moves.js"></script>
+<script src="js/pose.js"></script>
+<script src="js/fighter.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/ground.js"></script>
+<script src="js/main.js"></script>
+<script>
+// 임시 시작 (경력 화면은 다음 단계)
+const P1 = { name: '김도윤', nick: '태풍', style: 'mma', stance: 'orth', seed: 11, record: { w: 0, l: 0, d: 0 }, stats: FIGHT.STYLE.mma,
+  look: { skin: 0xe0b48e, hair: 0x1a1512, hairStyle: 'buzz', shorts: 0xb3181f, trim: '#ffffff', glove: 0x151515, muscle: .8 } };
+const P2 = { name: '마커스 오카포', nick: '해머', style: 'boxer', stance: 'orth', seed: 23, record: { w: 6, l: 2, d: 0 }, stats: FIGHT.STYLE.boxer,
+  look: { skin: 0x8d5a3b, hair: 0x111111, hairStyle: 'bald', beard: 'goatee', shorts: 0x1f4fb0, trim: '#d4a531', glove: 0x151515, muscle: 1 } };
+GAME.startFight(P1, P2, { event: 'CK 1', weight: '라이트급', rounds: 3, roundLen: 120 });
+if (!/test/.test(location.search)) GAME.run();
+</script>
+</body>
+</html>
