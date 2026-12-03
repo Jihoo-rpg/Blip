@@ -156,7 +156,7 @@ class Fighter {
     const L = this.limb;
     if (blocked) {
       // 막은 팔이 대신 맞음 — 킥을 팔로 계속 막으면 팔이 망가짐
-      this.hurtLimb(arm, dmg * (d.kind === 'kick' ? 1.1 : .32), att);
+      this.hurtLimb(arm, dmg * (d.kind === 'kick' ? .8 : .25), att);
       const leak = this.limb[arm] < 45 ? .12 + (1 - Math.max(0, L[arm]) / 45) * .35 : .1;
       this.hp[zone === 'head' ? 'head' : 'body'] -= dmg * leak;
       this.stam -= d.dmg * .5; att.onEvent && att.onEvent('blocked', att, d, this, at, dmg, side); this.react.head = Math.max(this.react.head, .3); this.push(att, .18 + (d.push || 0) * .5); return;

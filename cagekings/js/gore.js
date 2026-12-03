@@ -35,11 +35,11 @@ function hit(f, zone, dmg, at, dir, stage) {
   for (let i = 0; i < ns; i++) { _v.copy(dir).multiplyScalar(1.2 + Math.random() * 2.2); _v.x += (Math.random() - .5) * 2; _v.y += Math.random() * 1.6; _v.z += (Math.random() - .5) * 2; spawn(at, _v, false); }
   // 피: 얼굴을 세게 맞거나, 이미 찢어진 곳을 또 맞으면
   if (head) {
-    const cutCh = (dmg - 3) / 14 + (100 - f.hp.head) / 260;
+    const cutCh = (dmg - 3) / 16 + (100 - f.hp.head) / 300;
     if (Math.random() < cutCh) { f.cut = Math.min(4, f.cut + 1); face(f, 'cut'); }
     if (dmg > 6 && Math.random() < .45) face(f, 'nose');
     face(f, 'bruise', dmg);
-    if (f.cut > 0 || dmg > 7) {
+    if (f.cut > 0 || dmg > 6 || (f.hp.head < 75 && dmg > 3.5)) {
       const nb = 4 + Math.min(26, (dmg * 1.6 + f.cut * 5) | 0);
       for (let i = 0; i < nb; i++) { _v.copy(dir).multiplyScalar(.8 + Math.random() * 2.6); _v.x += (Math.random() - .5) * 1.6; _v.y += .3 + Math.random() * 1.8; _v.z += (Math.random() - .5) * 1.6; spawn(at, _v, true); }
       f.bleed = Math.min(1, f.bleed + .2 + f.cut * .08);

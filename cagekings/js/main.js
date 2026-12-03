@@ -229,7 +229,7 @@ function refUpdate(F, dt) {
   const dn = F.count && F.count.f.state === 'down' ? F.count.f : null;
   if (dn) { const other = dn === p ? o : p, dx = other.x - dn.x, dz = other.z - dn.z, d = Math.hypot(dx, dz) || 1; tx = dn.x + dx / d * .9 + dz / d * .5; tz = dn.z + dz / d * .9 - dx / d * .5; }
   else {
-    const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1, R = 2.3;
+    const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1, R = 2.9;
     const ax = mx - dz / d * R, az = mz + dx / d * R, bx = mx + dz / d * R, bz = mz - dx / d * R;
     const pick = Math.hypot(ax, az) < Math.hypot(bx, bz) ? 0 : 1; F.refSide = F.refSide ?? pick; if (Math.hypot(F.refSide ? bx : ax, F.refSide ? bz : az) > lim + .3) F.refSide = pick;
     tx = F.refSide ? bx : ax; tz = F.refSide ? bz : az;
