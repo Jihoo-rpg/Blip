@@ -215,7 +215,7 @@ function update(F, dt, pc, oc) {
       if (oc.grab === 'TD') tryShoot(F, o, p, Math.random() < .35); else tryClinch(F, o, p);
     }
     if (!F.grap && p.state === 'down' && o.state === 'stand' && F.ai.wantPounce && F.ai.wantPounce(dt)) pounce(F, o, p);
-    if (!F.grap) return;
+    if (!F.grap) { HUD_grap(F); return; }
   }
   const G = F.grap; G.t += dt; G.cd -= dt;
   if (G.tr) { G.tr.t += dt; if (G.tr.t >= G.tr.dur) { G.base = [G.tr.to[0].pose, G.tr.to[1].pose]; G.tr = null; if (G.after) { G.kind = G.after; G.after = null; SFX.slam(); GAME.shake = Math.max(GAME.shake, .5); } } }
@@ -358,21 +358,22 @@ function HUD_grap(F) {
   const G = F.grap, p = F.p;
   if (!G || G.kind === 'shoot' || G.kind === 'trans') {
     const o = F.o;
-    el.innerHTML = !G && o.state === 'down' && p.state === 'stand' ? `<div class="gtip"><kbd>B</kbd> 덮치기 (파운딩)</div>` : '';
+    el.innerHTML = !G && o.state === 'down' && p.state === 'stand' ? `<div class="gkeys"><span data-code="KeyB"><kbd>B</kbd>덮치기 (파운딩)</span></div>` : '';
     return;
   }
   if (G.kind === 'sub') {
     const S = G.sub, mine = S.att === p;
-    el.innerHTML = `<div class="gsub"><div class="gname">${S.def.name}</div><div class="gbars"><div class="gb lock"><i style="width:${S.lock | 0}%"></i><span>${mine ? '조이기' : '상대 조임'}</span></div><div class="gb esc"><i style="width:${S.esc | 0}%"></i><span>${mine ? '상대 탈출' : '탈출'}</span></div></div><div class="gtip">${mine ? '<kbd>Space</kbd> 연타 — 꽉 조여라!' : '<kbd>Space</kbd> 연타 — 빠져나와!'}</div></div>`;
+    el.innerHTML = `<div class="gsub" data-code="Space"><div class="gname">${S.def.name}</div><div class="gbars"><div class="gb lock"><i style="width:${S.lock | 0}%"></i><span>${mine ? '조이기' : '상대 조임'}</span></div><div class="gb esc"><i style="width:${S.esc | 0}%"></i><span>${mine ? '상대 탈출' : '탈출'}</span></div></div><div class="gtip">${mine ? '<kbd>Space</kbd> 연타 — 꽉 조여라!' : '<kbd>Space</kbd> 연타 — 빠져나와!'}</div></div>`;
     return;
   }
   const role = G.top === p ? 'top' : 'bot', P0 = POS[G.pos];
   let rows = [];
-  if (G.kind === 'clinch') rows = [['J K', '숏 펀치'], ['X L', '니킥'], ['1', '업어치기'], ['2', '밭다리'], ['3', '허리후리기'], ['T', '바디락 태클'], ['S', '떨어지기']];
-  else if (role === 'top') { rows = [['J K', '파운딩']]; if (P0.next) rows.push(['W', POS[P0.next].name + '로 패스']); rows.push(['S', '일어나기']); (SUBS.top[G.pos] || []).forEach((s, i) => rows.push([String(i + 1), s[1]])); }
-  else { rows = [['J K', '아래서 펀치'], ['Space', '막기']]; if (P0.hasGuard) rows.push(['W', '스윕']); rows.push(['S', '탈출']); (SUBS.bot[G.pos] || []).forEach((s, i) => rows.push([String(i + 1), s[1]])); }
+  const D = (i) => 'Digit' + (i + 1);
+  if (G.kind === 'clinch') rows = [['J K', '숏 펀치', 'KeyJ'], ['X L', '니킥', 'KeyX'], ['1', '업어치기', 'Digit1'], ['2', '밭다리', 'Digit2'], ['3', '허리후리기', 'Digit3'], ['T', '바디락 태클', 'KeyT'], ['S', '떨어지기', 'KeyS']];
+  else if (role === 'top') { rows = [['J K', '파운딩', 'KeyJ']]; if (P0.next) rows.push(['W', POS[P0.next].name + '로 패스', 'KeyW']); rows.push(['S', '일어나기', 'KeyS']); (SUBS.top[G.pos] || []).forEach((s, i) => rows.push([String(i + 1), s[1], D(i)])); }
+  else { rows = [['J K', '아래서 펀치', 'KeyJ'], ['Space', '막기', 'Space']]; if (P0.hasGuard) rows.push(['W', '스윕', 'KeyW']); rows.push(['S', '탈출', 'KeyS']); (SUBS.bot[G.pos] || []).forEach((s, i) => rows.push([String(i + 1), s[1], D(i)])); }
   const title = G.kind === 'clinch' ? '클린치' : P0.name + (role === 'top' ? ' · 위' : ' · 아래');
-  el.innerHTML = `<div class="gpos ${role}">${title}</div><div class="gkeys">${rows.map(r => `<span><kbd>${r[0]}</kbd>${r[1]}</span>`).join('')}</div>`;
+  el.innerHTML = `<div class="gpos ${role}">${title}</div><div class="gkeys">${rows.map(r => `<span data-code="${r[2]}"><kbd>${r[0]}</kbd>${r[1]}</span>`).join('')}</div>`;
 }
 let GAME_pop = (...a) => HUD.pop(...a);
 window.GRAP = { update, act, playerKey, playerKeyAny, breakUp, end, POS, SUBS, SUBDEF, PZ, tryShoot, tryClinch, pounce, setPos, make, startTrans, takedown, hud: HUD_grap };

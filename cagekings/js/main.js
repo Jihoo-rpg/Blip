@@ -30,20 +30,11 @@ const KEYMAP = {
 G.KEYMAP = KEYMAP;
 function input() {
   addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT') return;
-    SFX.init();
-    if (G.keys[e.code]) return; G.keys[e.code] = true;
-    if (!G.fight || G.fight.phase !== 'fight') return;
-    const P = G.fight.p;
-    if (KEYMAP[e.code]) { e.preventDefault(); if (P.ground) GRAP.playerKey(G.fight, KEYMAP[e.code]); else P.attack(KEYMAP[e.code]); }
-    if (e.code === 'KeyV') G.view = G.view === 'fp' ? 'tp' : 'fp';
-    if (e.code === 'Tab') { e.preventDefault(); G.fight.switchReq = true; }
-    if (e.code === 'KeyG' || e.code === 'KeyT' || e.code === 'KeyB') G.fight.grabReq = e.code === 'KeyG' ? 'CLINCH' : e.code === 'KeyT' ? 'TD' : 'POUNCE';
-    if (window.GRAP) GRAP.playerKeyAny && GRAP.playerKeyAny(G.fight, e.code);
-    if (e.code === 'Escape' || e.code === 'Backquote') G.togglePause && G.togglePause();
-    if (e.code === 'F1' || e.code === 'Slash') { e.preventDefault(); $('#help').classList.toggle('on'); }
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (KEYMAP[e.code] || e.code === 'Tab' || e.code === 'Space' || e.code === 'F1' || e.code === 'Slash') e.preventDefault();
+    if (e.repeat) return; keyDown(e.code);
   });
-  addEventListener('keyup', (e) => { G.keys[e.code] = false; });
+  addEventListener('keyup', (e) => keyUp(e.code));
   // 마우스: 좌클릭 잽 · 우클릭 스트레이트 · 움직이면 시선 (포인터 잠금)
   const cv = $('#c');
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -55,10 +46,27 @@ function input() {
   });
   addEventListener('mousemove', (e) => { if (document.pointerLockElement === cv) { G.look.yaw -= e.movementX * .0022; G.look.pitch -= e.movementY * .0022; } });
 }
+// 키 누름 (키보드 · 터치 버튼 공통)
+function keyDown(code) {
+  SFX.init();
+  if (G.keys[code]) return; G.keys[code] = true;
+  if (code === 'F1' || code === 'Slash') { $('#help').classList.toggle('on'); return; }
+  if (code === 'Escape') { G.togglePause && G.fight && G.fight.phase !== 'end' && G.togglePause(); return; }
+  if (!G.fight || G.fight.phase !== 'fight' || G.paused) return;
+  const F = G.fight, P = F.p;
+  if (KEYMAP[code]) { if (P.ground) GRAP.playerKey(F, KEYMAP[code]); else P.attack(KEYMAP[code]); }
+  if (code === 'KeyV') G.view = G.view === 'fp' ? 'tp' : 'fp';
+  if (code === 'Tab') F.switchReq = true;
+  if (!F.grap && (code === 'KeyG' || code === 'KeyT' || code === 'KeyB')) F.grabReq = code === 'KeyG' ? 'CLINCH' : code === 'KeyT' ? 'TD' : 'POUNCE';
+  GRAP.playerKeyAny(F, code);
+}
+function keyUp(code) { G.keys[code] = false; }
+G.keyDown = keyDown; G.keyUp = keyUp;
 // 사람 조작 값 (키보드 + 터치)
 function playerCtl() {
   const k = G.keys, t = G.touchCtl || {};
   const ctl = { mx: (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0) + (t.mx || 0), mz: (k.KeyW ? 1 : 0) - (k.KeyS ? 1 : 0) + (t.mz || 0), def: null, dash: k.ShiftLeft || k.ShiftRight || t.dash };
+  if (G.fight.grap && G.fight.grap.kind !== 'shoot') return ctl;
   if (k.Space || t.block) ctl.def = 'block';
   else if (k.KeyQ || t.slipL) ctl.def = 'slipL';
   else if (k.KeyE || t.slipR) ctl.def = 'slipR';
@@ -83,7 +91,7 @@ G.startFight = function (pInfo, oInfo, opts = {}) {
   F.dispose = () => { for (const f of [p, o]) { scene.remove(f.c.g); } };
   resetPositions(F);
   F.roundStart = () => { F.base = snap(F); };
-  G.fight = F; G.look.yaw = 0; G.look.pitch = 0; G.timeScale = 1;
+  G.fight = F; G.look.yaw = 0; G.look.pitch = 0; G.timeScale = 1; G.paused = false; G.ref.g.visible = true; G.view = G.view || 'fp';
   ARENA.drawBoard(A, { a: pInfo.name, b: oInfo.name, round: (opts.event || 'CK') + ' · ' + (opts.title ? '타이틀전' : '메인 이벤트'), time: '' });
   HUD.fightStart(F);
   SFX.init(); SFX.crowd(.5);
@@ -156,7 +164,7 @@ function judgeCards(F) {
 const _e = new T.Vector3(), _q = new T.Quaternion(), _q2 = new T.Quaternion(), _eu = new T.Euler(), _hq = new T.Quaternion(), _flip = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI);
 let last = 0, clock = 0;
 function frame(dtReal) {
-  const F = G.fight; if (!F) return;
+  const F = G.fight; if (!F) { if (G.menuTick && renderer) { G.menuTick(Math.min(.05, dtReal)); } return; }
   if (G.slowT > 0) { G.slowT -= dtReal; if (G.slowT <= 0) G.timeScale = 1; }
   const dt = Math.min(.05, dtReal) * (G.paused ? 0 : G.timeScale); clock += dt;
   F.phT += dt;
@@ -211,8 +219,8 @@ function cameraUpdate(F, dt, dtReal) {
   const sh = G.shake * .05, jit = () => (Math.random() - .5) * sh;
   if (G.camOverride) { const c = G.camOverride; p.hideHead(false); camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); return; }
   if (F.phase === 'intro') { // 입장: 옥타곤을 도는 카메라
-    const t = F.phT, a = -1.2 + t * .35, R = 5.2 - t * .25;
-    camera.position.set(Math.sin(a) * R, ARENA.STAGE + 2.2 - t * .15, Math.cos(a) * R); camera.lookAt(0, ARENA.STAGE + 1.1, 0); p.hideHead(false); return;
+    const t = F.phT, a = -1.1 + t * .3, R = 3.7 - t * .15;
+    camera.position.set(Math.sin(a) * R, ARENA.STAGE + 1.75 - t * .06, Math.cos(a) * R); camera.lookAt(0, ARENA.STAGE + 1.05, 0); p.hideHead(false); return;
   }
   if (F.phase === 'end' && F.phT > 1.4) { // 결과: 승자 쪽
     const W = F.result.winner === 'o' ? o : p, t = F.phT, a = W.yaw + .6 + t * .12;
@@ -228,9 +236,8 @@ function cameraUpdate(F, dt, dtReal) {
     camera.lookAt(GR.cx, ARENA.STAGE + .38, GR.cz); return;
   }
   G.look.yaw *= Math.pow(.25, dtReal); G.look.pitch = clamp(G.look.pitch * Math.pow(.25, dtReal), -.6, .5);
-  if (G.view === 'fp') {
+  if (G.view === 'fp' && !F.grap) {
     p.hideHead(true); p.eye(_e);
-    if (F.grap) { const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw); _e.x -= fx * .32; _e.z -= fz * .32; _e.y += .08; } // 클린치 · 태클: 너무 붙지 않게 살짝 뒤에서
     camera.position.set(_e.x + jit(), _e.y + jit(), _e.z + jit());
     _eu.set(G.look.pitch - .06, p.yaw + G.look.yaw + Math.PI, 0, 'YXZ'); _q.setFromEuler(_eu);
     // 머리 움직임(슬립 · 맞음 · 넘어짐)을 시선에 섞음
@@ -246,7 +253,7 @@ function cameraUpdate(F, dt, dtReal) {
     camera.lookAt((p.x + o.x) / 2, ARENA.STAGE + 1.15 + G.look.pitch, (p.z + o.z) / 2);
   }
 }
-G.frame = frame;
+G.frame = frame; G.setup = setup;
 function loop(t) { requestAnimationFrame(loop); const d = last ? (t - last) / 1000 : 0; last = t; frame(d); }
 G.run = () => requestAnimationFrame(loop);
 })();
