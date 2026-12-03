@@ -1,6 +1,6 @@
 // 커리어: 내 선수 · 전적 · 체급 랭킹 · 상대 명단 · 대회 번호 (CK 1, CK 2 …) · 저장
 (function () {
-const KEY = 'cagekings.career.v1';
+const KEY = 'cagekings.career.v2';
 const WEIGHTS = [
   ['플라이급', 57, .9], ['밴텀급', 61, .94], ['페더급', 66, .97], ['라이트급', 70, 1], ['웰터급', 77, 1.03], ['미들급', 84, 1.06], ['라이트헤비급', 93, 1.09], ['헤비급', 120, 1.12],
 ];
@@ -13,7 +13,7 @@ const HSTYLES = ['buzz', 'short', 'side', 'bald', 'long', 'pony'];
 const BEARDS = [null, null, 'goatee', 'full', 'mustache'];
 const SHORTS = [0xb3181f, 0x1f4fb0, 0x111111, 0xf2f0ea, 0x1d7a3a, 0xd4a531, 0x6a2a8a, 0xe86a1a, 0x2a2a2a, 0x0e6b74];
 const TRIMS = ['#ffffff', '#d4a531', '#111111', '#d3192b', '#1f5fd1'];
-const STYLE_KEYS = ['boxer', 'kick', 'taekwondo', 'wrestler', 'judo', 'bjj', 'mma'];
+const STYLE_KEYS = ['boxer', 'kick'];
 const pick = (a, r = Math.random) => a[Math.floor(r() * a.length)];
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -28,18 +28,18 @@ function randomLook(r) {
   return { skin: pick(SKINS, r), hair: pick(HAIRS, r), hairStyle: pick(HSTYLES, r), beard: pick(BEARDS, r), shorts: pick(SHORTS, r), trim: pick(TRIMS, r), glove: r() < .8 ? 0x151515 : 0x3a0d10, muscle: .55 + r() * .5, fat: r() < .15 ? r() * .4 : 0, h: .96 + r() * .08 };
 }
 // 체급별 상대 명단 15명 (랭킹 1~15) + 챔피언
-function makeRoster(seed, wIdx) {
+function makeRoster(seed, wIdx, lstyle) {
   const r = rng(seed * 31 + wIdx * 977), list = [], used = new Set();
   for (let i = 0; i <= 15; i++) { // 0 = 챔피언
     let name; do { name = pick(FIRST, r) + ' ' + pick(LAST, r); if (r() < .5) { const l = pick(LAST, r); if (l.length === 1) name = l + pick(FIRST, r); } } while (used.has(name)); used.add(name);
-    const style = pick(STYLE_KEYS, r), q = 1.02 - i * .014, w = Math.round(8 + (15 - i) * 1.1 + r() * 5), l = Math.round(1 + r() * 4 + i * .15);
+    const style = lstyle || pick(STYLE_KEYS, r), q = 1.02 - i * .014, w = Math.round(8 + (15 - i) * 1.1 + r() * 5), l = Math.round(1 + r() * 4 + i * .15);
     list.push({ id: 'r' + i, name, nick: r() < .7 ? pick(NICKS, r) : '', style, stance: r() < .25 ? 'south' : 'orth', seed: Math.floor(r() * 1e9), look: randomLook(r), stats: statsFor(style, q, r), record: { w, l, d: r() < .2 ? 1 : 0 }, rank: i });
   }
   return list;
 }
 // 데뷔 전 상대 (랭킹 밖 신인들)
 function prospect(c, n) {
-  const r = rng(c.seed * 7 + n * 131), style = pick(STYLE_KEYS, r);
+  const r = rng(c.seed * 7 + n * 131), style = c.me.style;
   let name = pick(FIRST, r) + ' ' + pick(LAST, r); const l = pick(LAST, r); if (l.length === 1 && r() < .5) name = l + pick(FIRST, r);
   return { id: 'p' + n, name, nick: r() < .4 ? pick(NICKS, r) : '', style, stance: r() < .25 ? 'south' : 'orth', seed: Math.floor(r() * 1e9), look: randomLook(r), stats: statsFor(style, .8 + n * .012, r), record: { w: 3 + Math.floor(r() * 6), l: Math.floor(r() * 3), d: 0 }, rank: 99 };
 }
@@ -47,13 +47,14 @@ const C = window.CAREER = {
   WEIGHTS, STYLE_KEYS, SKINS, HAIRS, HSTYLES, BEARDS, SHORTS, TRIMS, hex, randomLook, statsFor,
   data: null,
   load() { try { this.data = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { this.data = null; } return this.data; },
+  rules() { return this.data && this.data.me.style === 'boxer' ? 'boxing' : 'kick'; },
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) { } },
   wipe() { try { localStorage.removeItem(KEY); } catch (e) { } this.data = null; },
   // 새 선수
   create(o) {
     const seed = Math.floor(Math.random() * 1e9);
     const me = { name: o.name, nick: o.nick, style: o.style, stance: o.stance, weight: o.weight, look: o.look, seed: o.seedLook || 7, stats: statsFor(o.style, .82, () => .5), record: { w: 0, l: 0, d: 0, ko: 0, sub: 0, dec: 0 }, points: 3 };
-    this.data = { v: 1, seed, me, event: 1, rank: 99, champ: false, defenses: 0, history: [], roster: makeRoster(seed, o.weight), next: null, settings: this.data && this.data.settings || { roundLen: 120, diff: 0 } };
+    this.data = { v: 1, seed, me, event: 1, rank: 99, champ: false, defenses: 0, history: [], roster: makeRoster(seed, o.weight, o.style), next: null, settings: this.data && this.data.settings || { roundLen: 120, diff: 0 } };
     this.pickNext(); this.save(); return this.data;
   },
   // 다음 상대 정하기

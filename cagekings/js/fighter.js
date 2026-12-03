@@ -13,14 +13,14 @@ const mp = (p, south) => south ? (p.__m || (p.__m = mirror(p))) : p;
 
 // 스타일별 기본 능력치 (0~100)
 const STYLE = {
-  boxer:     { name: '복서',       striking: 88, kicking: 45, power: 78, speed: 82, chin: 75, cardio: 78, wrestling: 45, tdd: 60, bjj: 35, judo: 35 },
-  kick:      { name: '킥복서',     striking: 76, kicking: 88, power: 76, speed: 76, chin: 70, cardio: 74, wrestling: 42, tdd: 58, bjj: 35, judo: 35 },
-  taekwondo: { name: '태권도',     striking: 62, kicking: 94, power: 70, speed: 88, chin: 62, cardio: 80, wrestling: 35, tdd: 48, bjj: 32, judo: 30 },
-  wrestler:  { name: '레슬러',     striking: 56, kicking: 45, power: 80, speed: 68, chin: 80, cardio: 86, wrestling: 92, tdd: 88, bjj: 60, judo: 62 },
-  judo:      { name: '유도가',     striking: 55, kicking: 45, power: 78, speed: 70, chin: 74, cardio: 78, wrestling: 72, tdd: 80, bjj: 66, judo: 94 },
-  bjj:       { name: '주짓떼로',   striking: 52, kicking: 46, power: 66, speed: 70, chin: 70, cardio: 80, wrestling: 66, tdd: 62, bjj: 95, judo: 60 },
-  mma:       { name: '올라운더',   striking: 74, kicking: 72, power: 74, speed: 74, chin: 74, cardio: 78, wrestling: 72, tdd: 72, bjj: 70, judo: 62 },
+  boxer: { name: '복서',   striking: 88, kicking: 30, power: 80, speed: 84, chin: 76, cardio: 80 },
+  kick:  { name: '킥복서', striking: 76, kicking: 88, power: 78, speed: 78, chin: 72, cardio: 76 },
 };
+// 기술이 쓰는 팔 · 다리 (사우스포면 좌우 바뀜)
+function limbOf(m, south) {
+  let b = m.limb[0]; const sd0 = b.slice(-1); const sd = south ? (sd0 === 'L' ? 'R' : 'L') : sd0;
+  return (/^(ha|fa|ua)/.test(b) ? 'arm' : 'leg') + sd;
+}
 
 class Fighter {
   constructor(scene, info, opts = {}) {
@@ -34,20 +34,24 @@ class Fighter {
     this.defW = { block: 0, slipL: 0, slipR: 0, duck: 0 }; this.defWant = null;
     this.react = { head: 0, body: 0, leg: 0, side: 1 };
     this.hp = { head: 100, body: 100, leg: 100 }; this.stam = 100; this.stamMax = 100;
+    this.limb = { armL: 100, armR: 100, legL: 100, legR: 100 }; this.broken = {}; // 한쪽을 많이 맞으면 부러짐 → 못 씀
+    this.rules = opts.rules || 'kick'; this.cut = 0; this.bleed = 0;
     this.walkPh = 0; this.stepAmt = 0; this.dash = 0;
     this.pose = Z(); this._p2 = Z(); this._p3 = Z();
     this.stats = { landed: 0, thrown: 0, sig: 0, kd: 0, td: 0, tdA: 0, ctrl: 0, subA: 0, dmgDealt: 0, dmgTaken: 0 };
     this.downT = 0; this.downs = 0; this.ko = false; this.mouthRed = 0;
-    this.ground = null; // 그라운드 상태 (ground.js)
     this.onEvent = null;
   }
   get stance() { return this.south ? MSTANCE : STANCE; }
   // 이 선수가 지금 기술을 쓸 수 있나
-  canAct() { return this.state === 'stand' && !this.ground && !this.move && this.stam > 4; }
+  canAct() { return this.state === 'stand' && !this.move && this.stam > 4; }
+  canUse(name) { const m = M[name]; if (!m) return false; if (this.rules === 'boxing' && m.kind === 'kick') return false; if (name === 'elbow') return false; return !this.broken[limbOf(m, this.south)]; }
   // ---- 기술 시작 ----
   attack(name) {
     const m = M[name]; if (!m) return false;
-    if (this.state !== 'stand' || this.ground) return false;
+    if (this.state !== 'stand') return false;
+    if (this.rules === 'boxing' && m.kind === 'kick') { this.onEvent && this.onEvent('foul', this, '복싱은 주먹만!'); return false; }
+    if (this.broken[limbOf(m, this.south)]) { this.onEvent && this.onEvent('foul', this, limbOf(m, this.south).startsWith('arm') ? '그 팔은 부러졌다…' : '그 다리는 못 쓴다…'); return false; }
     if (this.move) { if (this.move.t > this.move.def.dur * .55 && !this.queue) this.queue = name; return false; } // 콤보 예약
     if (this.stam < m.st * .6) { this.onEvent && this.onEvent('tired', this); return false; }
     const spd = .75 + this.st.speed / 200 + (this.stam / 100) * .1; // 빠른 선수일수록
@@ -68,8 +72,7 @@ class Fighter {
     // 맞은 반응 줄어들기
     for (const k of ['head', 'body', 'leg']) this.react[k] = Math.max(0, this.react[k] - dt * 4.5);
     this.mouthRed = Math.max(0, this.mouthRed - dt);
-    if (this.ground) { /* 그래플링: ground.js 가 위치 · 자세를 정함 */ }
-    else if (S === 'stand') this.standUpdate(dt, opp, ctl, arena);
+    if (S === 'stand') this.standUpdate(dt, opp, ctl, arena);
     else if (S === 'stun') { this.stT < 1.4 ? this.standUpdate(dt, opp, { mx: (Math.sin(this.stT * 5) * .4), mz: -.3 }, arena, true) : (this.state = 'stand'); }
     else if (S === 'down') this.downUpdate(dt, opp, arena);
     else if (S === 'ko' || S === 'win' || S === 'idle') { /* 자세 고정 */ }
@@ -109,7 +112,7 @@ class Fighter {
   // ---- 맞히기 판정: 때리는 부위 끝이 상대 몸 부위 구 안에 들어가는지 ----
   tryHit(opp) {
     const m = this.move, d = m.def;
-    if (opp.state === 'down' || opp.state === 'ko' || opp.ground) return;
+    if (opp.state === 'down' || opp.state === 'ko') return;
     let limb = d.limb[0]; if (this.south) limb = limb.endsWith('L') ? limb.slice(0, -1) + 'R' : limb.endsWith('R') ? limb.slice(0, -1) + 'L' : limb;
     const bone = this.c.B[limb]; _v.set(d.limb[1][0], d.limb[1][1], d.limb[1][2]); bone.localToWorld(_v);
     bone.getWorldPosition(_w); // 때리는 부위의 관절 (손목 · 발목 · 무릎 · 팔꿈치)
@@ -141,21 +144,32 @@ class Fighter {
   // ---- 맞음 ----
   takeHit(att, d, zone, at) {
     const blockW = this.defW.block;
-    // 정면에서 온 머리 · 몸통 공격은 가드로 막힘 (다리 · 뒤돌려차기는 못 막음)
-    const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw), toA = Math.atan2(att.x - this.x, att.z - this.z), front = Math.cos(toA - this.yaw) > .3;
-    const blocked = blockW > .55 && front && (zone === 'head' || (zone === 'body' && d.kind !== 'kick' && Math.random() < .6)) && !(d.name === 'lupper' || d.name === 'rupper') ;
+    // 맞은 쪽 (내 몸 기준 왼쪽 / 오른쪽)
+    const lx = Math.cos(this.yaw), lz = -Math.sin(this.yaw), side = ((at.x - this.x) * lx + (at.z - this.z) * lz) > 0 ? 'L' : 'R';
+    const arm = 'arm' + side, leg = 'leg' + side;
+    // 정면에서 온 머리 · 몸통 공격은 가드로 막힘 (그쪽 팔이 부러졌으면 못 막음)
+    const toA = Math.atan2(att.x - this.x, att.z - this.z), front = Math.cos(toA - this.yaw) > .3;
+    const blocked = blockW > .55 && front && !this.broken[arm] && (zone === 'head' || (zone === 'body' && (d.kind === 'kick' ? Math.random() < .7 : Math.random() < .6))) && !(d.name === 'lupper' || d.name === 'rupper');
     const counter = this.move && this.move.t < this.move.def.active[1] ? 1.35 : 1; // 공격하다 맞으면 더 아픔
     const power = (.55 + att.st.power / 140) * (.5 + att.stam / 200) * (d.kind === 'kick' ? (.6 + att.st.kicking / 200) : (.6 + att.st.striking / 200));
     let dmg = .5 * d.dmg * power * counter * (.85 + Math.random() * .3) * (zone === 'head' && d.zone === 'chin' ? 1.25 : 1);
-    if (blocked) { dmg *= .12; this.stam -= d.dmg * .5; att.onEvent && att.onEvent('blocked', att, d, this, at); this.react.head = Math.max(this.react.head, .25); this.push(att, .15 + (d.push || 0) * .5); return; }
+    const L = this.limb;
+    if (blocked) {
+      // 막은 팔이 대신 맞음 — 킥을 팔로 계속 막으면 팔이 망가짐
+      this.hurtLimb(arm, dmg * (d.kind === 'kick' ? 1.1 : .32), att);
+      const leak = this.limb[arm] < 45 ? .12 + (1 - Math.max(0, L[arm]) / 45) * .35 : .1;
+      this.hp[zone === 'head' ? 'head' : 'body'] -= dmg * leak;
+      this.stam -= d.dmg * .5; att.onEvent && att.onEvent('blocked', att, d, this, at, dmg, side); this.react.head = Math.max(this.react.head, .3); this.push(att, .18 + (d.push || 0) * .5); return;
+    }
     att.stats.landed++; if (dmg > 2.5) att.stats.sig++; this.lastHit = d.label;
     att.stats.dmgDealt += dmg; this.stats.dmgTaken += dmg;
-    const R = this.react; R.side = Math.random() < .5 ? -1 : 1;
-    if (zone === 'head') { this.hp.head -= dmg * (1.3 - this.st.chin / 250); R.head = Math.min(1.2, .4 + dmg / 14); this.mouthRed = 1; }
-    else if (zone === 'body') { this.hp.body = Math.max(-20, this.hp.body - dmg); R.body = Math.min(1.2, .35 + dmg / 14); this.stam -= dmg * .6; }
-    else { this.hp.leg = Math.max(-20, this.hp.leg - dmg * 1.1); R.leg = Math.min(1.2, .4 + dmg / 12); }
-    if (this.move && Math.random() < .6) this.move = null; // 맞으면 공격이 끊김
-    this.push(att, .1 + dmg * .012 + (d.push || 0));
+    const R = this.react; R.side = side === 'L' ? -1 : 1; // 맞은 반대쪽으로 고개가 돌아감
+    if (/^(jab|cross|superman|lbody|rbody|teep|sidekick|lupper|rupper)$/.test(d.name)) R.side *= .35;
+    if (zone === 'head') { this.hp.head -= dmg * (1.3 - this.st.chin / 250); R.head = Math.min(1.5, .55 + dmg / 10); this.mouthRed = 1; if (d.kind === 'kick') this.hurtLimb(arm, dmg * .25, att); }
+    else if (zone === 'body') { this.hp.body = Math.max(-20, this.hp.body - dmg); R.body = Math.min(1.4, .45 + dmg / 11); this.stam -= dmg * .6; if (d.kind === 'kick') this.hurtLimb(arm, dmg * .55, att); }
+    else { this.hurtLimb(leg, dmg * 1.6, att); R.leg = Math.min(1.4, .5 + dmg / 10); R.legSide = side; }
+    if (this.move && Math.random() < .7) this.move = null; // 맞으면 공격이 끊김
+    this.push(att, .14 + dmg * .022 + (d.push || 0));
     // 다운 · KO 판정
     const chin = this.st.chin;
     let kd = false, ko = false;
@@ -171,36 +185,32 @@ class Fighter {
       }
       if (kd && (this.downs >= 2 || h < 8) && Math.random() < .55) ko = true;
     } else if (zone === 'body' && this.hp.body < 30 && dmg > 5 && Math.random() < .3) kd = true; // 간 맞고 주저앉음
-    else if (zone === 'leg' && this.hp.leg < 25 && dmg > 4 && Math.random() < .35) kd = true;    // 다리 풀려서 넘어짐
-    att.onEvent && att.onEvent('hit', att, d, this, at, dmg, zone, counter > 1);
+    else if (zone === 'leg' && L[leg] < 25 && dmg > 4 && Math.random() < .4) kd = true;         // 다리 풀려서 넘어짐
+    att.onEvent && att.onEvent('hit', att, d, this, at, dmg, zone, counter > 1, side);
     if (ko) return this.knockOut(att);
     if (kd) return this.knockDown(att, zone);
     if (zone === 'head' && dmg > 5 && this.hp.head < 55 && Math.random() < .35) { this.state = 'stun'; this.stT = 0; this.onEvent && this.onEvent('stun', this); }
   }
-  // 그래플링 중 직접 맞음 (파운딩 · 클린치)
-  takeHitRaw(att, d, zone) {
-    if (this.state === 'ko') return;
-    const power = (.55 + att.st.power / 140) * (.5 + att.stam / 200) * (.6 + att.st.striking / 200);
-    const dmg = .5 * d.dmg * power * (.85 + Math.random() * .3);
-    att.stats.landed++; if (dmg > 2.5) att.stats.sig++; att.stats.dmgDealt += dmg; this.stats.dmgTaken += dmg; this.lastHit = d.label;
-    if (zone === 'head') { this.hp.head -= dmg * (1.3 - this.st.chin / 250); this.react.head = Math.min(1, .4 + dmg / 14); this.mouthRed = 1; }
-    else if (zone === 'body') { this.hp.body = Math.max(-20, this.hp.body - dmg); this.react.body = Math.min(1, .35 + dmg / 14); this.stam -= dmg * .6; }
-    const at = new T.Vector3(0, .1, .05); this.c.B.head.localToWorld(at);
-    att.onEvent && att.onEvent('hit', att, d, this, at, dmg, zone, false);
-    if (this.hp.head <= 0) this.knockOutTKO(att);
+  // 팔 · 다리 데미지 → 0 이 되면 부러짐
+  hurtLimb(k, amt, att) {
+    if (this.broken[k]) return;
+    this.limb[k] -= amt * (1.15 - this.st.chin / 400);
+    this.hp.leg = Math.max(-20, Math.min(this.limb.legL, this.limb.legR));
+    if (this.limb[k] <= 0) { this.limb[k] = 0; this.broken[k] = true; this.onEvent && this.onEvent('break', this, k, att); if (this.move && limbOf(this.move.def, this.south) === k) this.move = null; }
   }
-  knockOutTKO(att) { if (this.state === 'ko' || this.stopped) return; this.stopped = true; att.stats.kd++; this.onEvent && this.onEvent('tko', this, att); }
-  tapped(att, name) { if (this.stopped) return; this.stopped = true; this.onEvent && this.onEvent('sub', this, att, name); }
   push(att, amt) { const dx = this.x - att.x, dz = this.z - att.z, d = Math.hypot(dx, dz) || 1; this.vx += dx / d * amt * 6; this.vz += dz / d * amt * 6; }
   knockDown(att, zone) {
     this._kf = clone(this.pose); this.state = 'down'; this.stT = 0; this.move = null; this.downs++; att.stats.kd++;
-    this.downT = 2.4 + Math.random() * 1.6 + (100 - Math.max(0, this.hp.head)) / 60;
+    // 심판 카운트: 몇 초에 일어나는지 (10 이 넘으면 KO). 사람은 버튼 연타로 빨리 일어남
+    this.downT = 2.6 + (100 - Math.max(0, this.hp.head)) / 15 + Math.random() * 2.4 - this.st.chin / 60 + this.downs * .8;
+    if (this.isPlayer) this.downT = Math.max(this.downT, 4.5);
     this.downZone = zone; this.onEvent && this.onEvent('down', this, att);
   }
   knockOut(att) { this._kf = clone(this.pose); this.state = 'ko'; this.stT = 0; this.move = null; this.ko = true; att.stats.kd++; this.onEvent && this.onEvent('ko', this, att); }
   downUpdate(dt, opp) {
     this.vx *= .9; this.vz *= .9; this.x += this.vx * dt; this.z += this.vz * dt;
-    if (this.stT > this.downT) { this.state = 'stand'; this.stT = 0; this.hp.head = Math.max(this.hp.head, 18); this.onEvent && this.onEvent('up', this); }
+    if (this.stT >= 10) { this.state = 'ko'; this.ko = true; this.stT = 1; this.onEvent && this.onEvent('countout', this); return; }
+    if (this.stT > this.downT && this.downT < 10) { this.state = 'stand'; this.stT = 0; this.hp.head = Math.max(this.hp.head, 18); this.onEvent && this.onEvent('up', this); }
   }
   // ---- 자세 만들기 ----
   compose(dt, opp) {
@@ -209,13 +219,12 @@ class Fighter {
     if (S === 'ko' || S === 'down') {
       const kf = this._kf || base;
       if (S === 'ko') lerp(kf, POSES.KO, sm(Math.min(1, this.stT / .6)), p);
-      else if (this.stT < this.downT - .8) lerp(kf, POSES.DOWN, sm(Math.min(1, this.stT / .5)), p);
+      else if (this.stT < Math.min(9.5, this.downT) - .8 || this.downT >= 10) lerp(kf, POSES.DOWN, sm(Math.min(1, this.stT / .5)), p);
       else lerp(POSES.DOWN, POSES.SITUP, sm(Math.min(1, (this.stT - (this.downT - .8)) / .6)), p);
       this._from = clone(p);
       return;
     }
     if (S === 'win') { lerp(this._from || base, mp(POSES.WIN, this.south), Math.min(1, this.stT / .6), p); return; }
-    if (this.ground) { p = this.pose = this.ground.pose(this) || p; return; }
     // 일어날 때 부드럽게
     if (this._from && this.stT < .45 && S === 'stand') { lerp(this._from, base, this.stT / .45, p); return; }
     this._from = null;
@@ -236,7 +245,24 @@ class Fighter {
     const R = this.react;
     if (R.head > .01) { const h = POSES.HIT_HEAD, k = R.head * Math.sin(Math.min(1, R.head) * Math.PI * .5); for (const b of ['head', 'neck', 'chest', 'spine']) { p[b][0] += h[b][0] * k; p[b][1] += h[b][1] * k * R.side; } }
     if (R.body > .01) { const h = POSES.HIT_BODY, k = R.body; for (const b of ['spine', 'chest', 'head', 'uaL', 'uaR']) p[b][0] += h[b][0] * k; p.hy += h.hy * k; }
-    if (R.leg > .01) { const k = R.leg; const L = this.south ? 'R' : 'L'; p['th' + L][0] += .2 * k; p['sh' + L][0] += .5 * k; p.hy -= .06 * k; p.spine[2] += .15 * k; }
+    if (R.leg > .01) { const k = R.leg; const L = R.legSide || (this.south ? 'R' : 'L'); p['th' + L][0] += .25 * k; p['sh' + L][0] += .7 * k; p.hy -= .09 * k; p.spine[2] += (L === 'L' ? .2 : -.2) * k; }
+    this.limbPose(p);
+  }
+  // 망가진 팔은 축 늘어지고, 망가진 다리는 절뚝거림
+  limbPose(p) {
+    for (const sd of ['L', 'R']) {
+      const a = this.limb['arm' + sd], sg = sd === 'L' ? 1 : -1;
+      const k = this.broken['arm' + sd] ? 1 : a < 50 ? (50 - a) / 50 * .45 : 0;
+      if (k > 0) {
+        const sw = Math.sin(this.walkPh * .5 + (sd === 'L' ? 0 : 2)) * .12 * this.stepAmt + Math.sin(this.stT * 1.7) * .04;
+        const ua = p['ua' + sd], fa = p['fa' + sd], ha = p['ha' + sd];
+        ua[0] += (.08 + sw - ua[0]) * k; ua[1] += (0 - ua[1]) * k; ua[2] += (sg * .14 - ua[2]) * k;
+        fa[0] += (-.18 - fa[0]) * k; fa[1] *= 1 - k; fa[2] *= 1 - k; ha[0] += (.2 - ha[0]) * k;
+        if (this.broken['arm' + sd]) { p.chest[2] += sg * .06; p.spine[2] += sg * .04; } // 다친 쪽으로 어깨가 처짐
+      }
+      const lg = this.limb['leg' + sd];
+      if (this.broken['leg' + sd] || lg < 40) { const kk = this.broken['leg' + sd] ? 1 : (40 - lg) / 40 * .6; p['sh' + sd][0] += .25 * kk; p.hy -= (.03 + Math.abs(Math.sin(this.walkPh)) * .05 * this.stepAmt) * kk; p.spine[2] += sg * .08 * kk; }
+    }
   }
   // 모델 위치 · 방향 (+ 기술의 몸 이동)
   place(arena) {
@@ -244,12 +270,11 @@ class Fighter {
     const ox = fx * (p.rf || 0) + fz * (p.rs || 0), oz = fz * (p.rf || 0) - fx * (p.rs || 0);
     const g = this.c.g; g.position.set(this.x + ox, (arena ? arena.STAGE : 0) + (p.ly || 0), this.z + oz);
     g.rotation.set(p.rx || 0, this.yaw + (p.ry || 0), p.rz || 0, 'YXZ');
-    POSE.applyPose(this.c, p, !this.ground);
+    POSE.applyPose(this.c, p, true);
   }
   // 케이지 · 상대와 겹치지 않게
   static separate(a, b, AP) {
     for (const f of [a, b]) { const r = Math.hypot(f.x, f.z), lim = AP - .42; if (r > lim) { f.x *= lim / r; f.z *= lim / r; } }
-    if (a.ground || b.ground) return;
     const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), m = .78;
     if (d < m && d > 1e-4) { const push = (m - d) / 2; a.x -= dx / d * push; a.z -= dz / d * push; b.x += dx / d * push; b.z += dz / d * push; }
   }
@@ -257,5 +282,5 @@ class Fighter {
   eye(out) { const B = this.c.B; out.set(0, .11, .13); B.head.localToWorld(out); return out; }
   hideHead(h) { this.c.B.head.scale.setScalar(h ? .001 : 1); }
 }
-window.FIGHT = { Fighter, STYLE };
+window.FIGHT = { Fighter, STYLE, limbOf };
 })();

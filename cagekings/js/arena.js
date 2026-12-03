@@ -63,7 +63,7 @@ function buildArena(scene, opt = {}) {
   A.led = led;
   // 매트
   const mat = add(new T.Mesh(new T.ShapeGeometry(octShape(R_OCT + 1.05)), std({ map: matTexture(), roughness: .82 })));
-  mat.rotation.x = -Math.PI / 2; mat.position.y = STAGE + .005; mat.receiveShadow = true;
+  mat.rotation.x = -Math.PI / 2; mat.position.y = STAGE + .005; mat.receiveShadow = true; A.mat = mat;
   // 매트 UV를 위에서 본 텍스처에 맞춤
   { const p = mat.geometry.attributes.position, uv = mat.geometry.attributes.uv, k = R_OCT * 2 + .6; for (let i = 0; i < p.count; i++) uv.setXY(i, .5 + p.getX(i) / k, .5 + p.getY(i) / k); uv.needsUpdate = true; }
   // ---- 케이지: 기둥 8개 (검은 패드) · 철망 · 위 난간 패드 · 아래 패드 ----

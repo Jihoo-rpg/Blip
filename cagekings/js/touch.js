@@ -6,7 +6,8 @@ G.touch = isTouch; G.touchCtl = {};
 // [표시, 키, 종류]  종류: tap = 누르면 한 번, hold = 누르는 동안
 const PUNCH = [['잽', 'KeyJ'], ['스트', 'KeyK'], ['훅', 'KeyU'], ['뒷훅', 'KeyI'], ['어퍼', 'KeyM'], ['바디', 'Semicolon']];
 const KICK = [['로우', 'KeyL'], ['미들', 'KeyP'], ['하이', 'BracketLeft'], ['앞차기', 'KeyR'], ['니킥', 'KeyX']];
-const SPECIAL = [['옆차기', 'KeyY'], ['뒤돌려', 'BracketRight'], ['내려찍기', 'Quote'], ['수퍼맨', 'KeyF'], ['오버핸드', 'KeyO'], ['팔꿈치', 'KeyZ'], ['바디잽', 'KeyH'], ['앞어퍼', 'KeyN']];
+const SPECIAL = [['옆차기', 'KeyY'], ['뒤돌려', 'BracketRight'], ['내려찍기', 'Quote']];
+const PSPECIAL = [['수퍼맨', 'KeyF'], ['오버핸드', 'KeyO'], ['바디잽', 'KeyH'], ['앞어퍼', 'KeyN']];
 let root = null, stick = null, sp = 0;
 function build() {
   root = document.createElement('div'); root.id = 'touch';
@@ -17,7 +18,7 @@ function build() {
     <div class="atk">
       <div class="grp p">${PUNCH.map(([n, k]) => `<button data-k="${k}">${n}</button>`).join('')}</div>
       <div class="grp k">${KICK.map(([n, k]) => `<button data-k="${k}">${n}</button>`).join('')}<button class="sp" data-sp="1">${SPECIAL[0][0]}</button></div>
-      <div class="grp g"><button data-k="KeyG">클린치</button><button data-k="KeyT">태클</button><button data-k="KeyB">덮치기</button></div>
+      <div class="grp g">${PSPECIAL.map(([n, k]) => `<button data-k="${k}">${n}</button>`).join('')}</div>
     </div>`;
   document.body.appendChild(root);
   const prevent = (e) => { e.preventDefault(); };
@@ -50,14 +51,5 @@ function build() {
   $('#c').addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; lid = t.identifier; lx = t.clientX; ly = t.clientY; }, { passive: true });
   $('#c').addEventListener('touchmove', (e) => { for (const t of e.changedTouches) if (t.identifier === lid) { G.look.yaw -= (t.clientX - lx) * .004; G.look.pitch -= (t.clientY - ly) * .004; lx = t.clientX; ly = t.clientY; } }, { passive: true });
 }
-// 바닥 · 클린치 안내 버튼을 누를 수 있게
-document.addEventListener('click', (e) => {
-  const s = e.target.closest('#grapUI [data-code]'); if (!s) return;
-  G.keyDown(s.dataset.code); setTimeout(() => G.keyUp(s.dataset.code), 60);
-});
-document.addEventListener('touchstart', (e) => {
-  const s = e.target.closest && e.target.closest('#grapUI [data-code], #grapUI .gsub'); if (!s) return; e.preventDefault();
-  const c = s.dataset.code || 'Space'; G.keyDown(c); setTimeout(() => G.keyUp(c), 40);
-}, { passive: false });
-window.TOUCH = { show(on) { if (!isTouch) return; if (!root) build(); root.style.display = on ? '' : 'none'; document.body.classList.toggle('touching', on); } };
+window.TOUCH = { show(on, rules) { if (!isTouch) return; if (!root) build(); root.style.display = on ? '' : 'none'; document.body.classList.toggle('touching', on); root.querySelector('.grp.k').style.display = rules === 'boxing' ? 'none' : ''; } };
 })();

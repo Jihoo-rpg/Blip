@@ -15,12 +15,12 @@ H.fightStart = function (F) {
   </div>`));
   hud.appendChild(el(`<div id="pop"></div>`));
   hud.appendChild(el(`<div id="vig"><i class="dk"></i><i class="rd"></i></div>`));
-  hud.appendChild(el(`<div id="grapUI"></div>`));
+  hud.appendChild(el(`<div id="count"></div>`));
   hud.appendChild(el(`<div id="intro"><div class="ev">${esc(F.opts.event || 'CK')} · ${F.opts.title ? '타이틀전' : '메인 이벤트'}</div>
-    <div class="vs"><div class="a"><small>레드 코너</small><b>${esc(F.p.name)}</b><span>${esc(F.p.info.nick ? '“' + F.p.info.nick + '”' : '')}</span><em>${rec(F.p.info)} · ${FIGHT.STYLE[F.p.info.style].name}</em></div>
+    <div class="vs"><div class="a"><small>레드 코너</small><b>${esc(F.p.name)}</b><span>${esc(F.p.info.nick ? '“' + F.p.info.nick + '”' : '')}</span><em>${rec(F.p.info)} · ${(FIGHT.STYLE[F.p.info.style] || FIGHT.STYLE.kick).name}</em></div>
     <div class="x">VS</div>
-    <div class="b"><small>블루 코너</small><b>${esc(F.o.name)}</b><span>${esc(F.o.info.nick ? '“' + F.o.info.nick + '”' : '')}</span><em>${rec(F.o.info)} · ${FIGHT.STYLE[F.o.info.style].name}</em></div></div>
-    <div class="wc">${esc(F.opts.weight || '')} · ${F.rounds}라운드</div></div>`));
+    <div class="b"><small>블루 코너</small><b>${esc(F.o.name)}</b><span>${esc(F.o.info.nick ? '“' + F.o.info.nick + '”' : '')}</span><em>${rec(F.o.info)} · ${(FIGHT.STYLE[F.o.info.style] || FIGHT.STYLE.kick).name}</em></div></div>
+    <div class="wc">${F.rules === 'boxing' ? '복싱' : '킥복싱'}${F.opts.weight ? ' · ' + esc(F.opts.weight) : ''} · ${F.rounds}라운드</div></div>`));
   hud.appendChild(el(`<div id="brk"></div>`));
   hud.appendChild(el(`<div id="res"></div>`));
   H.P = { st: hud.querySelector('.plate.p .st i'), stB: hud.querySelector('.plate.p .st b'), dm: $('#dmP') };
@@ -30,7 +30,8 @@ H.fightStart = function (F) {
 };
 // 몸 실루엣 (머리 · 몸통 · 다리 데미지 색)
 H.dmgSil = function (box) {
-  box.innerHTML = `<svg viewBox="0 0 40 80"><circle class="hd" cx="20" cy="10" r="7.5"/><path class="bd" d="M9 20 Q20 16 31 20 L29 44 Q20 47 11 44 Z"/><path class="lg" d="M11 46 L19 47 L18 76 L12 76 Z M21 47 L29 46 L28 76 L22 76 Z"/></svg>`;
+  // 몸 기준 왼쪽 = 화면 오른쪽 (마주 보는 모습)
+  box.innerHTML = `<svg viewBox="0 0 48 80"><circle class="hd" cx="24" cy="10" r="7.5"/><path class="bd" d="M14 20 Q24 16 34 20 L32 44 Q24 47 16 44 Z"/><path class="aR" d="M13 20 L9 21 L5 42 L9 43 Z"/><path class="aL" d="M35 20 L39 21 L43 42 L39 43 Z"/><path class="lR" d="M15 46 L23 47 L22 76 L16 76 Z"/><path class="lL" d="M25 47 L33 46 L32 76 L26 76 Z"/></svg>`;
 };
 function dmgColor(v) { const k = Math.max(0, Math.min(1, v / 100)); const r = 255, g = Math.round(60 + 190 * k), b = Math.round(50 + 190 * k); return `rgb(${k > .98 ? 235 : r},${g},${b})`; }
 H.update = function (F, dt) {
@@ -38,7 +39,8 @@ H.update = function (F, dt) {
   for (const [f, U] of [[F.p, H.P], [F.o, H.O]]) {
     U.st.style.transform = `scaleX(${Math.max(0, f.stam / 100)})`;
     U.stB.style.transform = `scaleX(${Math.max(0, f.stamMax / 100)})`;
-    const s = U.dm.querySelector('svg'); s.querySelector('.hd').style.fill = dmgColor(f.hp.head); s.querySelector('.bd').style.fill = dmgColor(f.hp.body); s.querySelector('.lg').style.fill = dmgColor(f.hp.leg);
+    const s = U.dm.querySelector('svg'); s.querySelector('.hd').style.fill = dmgColor(f.hp.head); s.querySelector('.bd').style.fill = dmgColor(f.hp.body);
+    for (const [c, k] of [['.aL', 'armL'], ['.aR', 'armR'], ['.lL', 'legL'], ['.lR', 'legR']]) { const e = s.querySelector(c); e.style.fill = f.broken[k] ? '#2a0306' : dmgColor(f.limb[k]); e.classList.toggle('brk', !!f.broken[k]); }
   }
   const s = Math.max(0, Math.ceil(F.time)); $('#tm').textContent = (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0'); $('#rd').textContent = 'ROUND ' + F.round;
   $('#top').classList.toggle('hide', F.phase === 'intro' || (F.phase === 'end' && F.phT > 2.4));
@@ -49,7 +51,7 @@ H.update = function (F, dt) {
   V.dk.style.opacity = (.35 + hurt * .65).toFixed(3);
   V.rd.style.opacity = Math.min(.85, GAME.flash + (p.state === 'stun' ? .35 : 0) + (p.state === 'down' ? .25 : 0)).toFixed(3);
   // 불꽃 (땀 · 충격)
-  for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t += dt; s.sp.position.addScaledVector(s.v, dt); s.v.y -= 6 * dt; s.sp.material.opacity = Math.max(0, 1 - s.t / s.life); if (s.t > s.life) { GAME.scene.remove(s.sp); sparks.splice(i, 1); } }
+  for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t += dt; s.sp.position.addScaledVector(s.v, dt); s.v.y -= 6 * dt; if (s.grow) { const k = .05 + s.grow * s.t / s.life * .5; s.sp.scale.set(k, k, k); } s.sp.material.opacity = Math.max(0, 1 - s.t / s.life); if (s.t > s.life) { GAME.scene.remove(s.sp); sparks.splice(i, 1); } }
 };
 H.hitFx = function (att, tgt, at, dmg, zone, counter, d) {
   if (!at || !GAME.scene) return;
@@ -60,18 +62,23 @@ H.hitFx = function (att, tgt, at, dmg, zone, counter, d) {
     GAME.scene.add(sp);
     sparks.push({ sp, t: 0, life: .25 + Math.random() * .3, v: new T.Vector3((Math.random() - .5) * 2.5, Math.random() * 2, (Math.random() - .5) * 2.5) });
   }
+  if (zone !== 'block' && dmg > 5) { // 충격파 고리
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: ringTex(), color: 0xffffff, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .8 }));
+    sp.position.copy(at); sp.scale.set(.05, .05, .05); GAME.scene.add(sp);
+    sparks.push({ sp, t: 0, life: .22, v: new T.Vector3(), grow: .9 + dmg * .06 });
+  }
   if (att.isPlayer && zone !== 'block') { const h = $('#hitm'); if (h) { h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); h.classList.toggle('big', dmg > 12); } }
 };
+// 다운 카운트 숫자
+H.count = function (n, mine) { const c = document.getElementById('count'); if (!c) return; if (!n) { c.className = ''; c.textContent = ''; return; } c.className = ''; void c.offsetWidth; c.textContent = n; c.className = 'on' + (mine ? ' mine' : ''); };
 let popT = 0;
 H.pop = function (txt, cls = '', sec = .9) {
   const p = $('#pop'); if (!p) return; p.className = ''; void p.offsetWidth; p.textContent = txt; p.className = 'on ' + cls; clearTimeout(popT); popT = setTimeout(() => p.className = '', sec * 1000);
 };
 function statRows(F, from) {
   const a = F.p.stats, b = F.o.stats, B = from || { p: {}, o: {} }, g = (s, o, k) => (s[k] || 0) - (o[k] || 0);
-  const rows = [['유효타', 'sig'], ['총 타격', 'landed'], ['다운', 'kd'], ['테이크다운', 'td'], ['서브미션 시도', 'subA']];
+  const rows = [['유효타', 'sig'], ['총 타격', 'landed'], ['던진 타격', 'thrown'], ['다운', 'kd']];
   let h = rows.map(([n, k]) => { const x = g(a, B.p, k), y = g(b, B.o, k), t = x + y || 1; return `<div class="row"><b>${x}</b><span>${n}</span><b>${y}</b><div class="cmp"><i style="width:${x / t * 100}%"></i></div></div>`; }).join('');
-  const c1 = Math.round(g(a, B.p, 'ctrl')), c2 = Math.round(g(b, B.o, 'ctrl'));
-  h += `<div class="row"><b>${c1 / 60 | 0}:${String(c1 % 60).padStart(2, '0')}</b><span>컨트롤 시간</span><b>${c2 / 60 | 0}:${String(c2 % 60).padStart(2, '0')}</b><div class="cmp"><i style="width:${(c1 / ((c1 + c2) || 1)) * 100}%"></i></div></div>`;
   return h;
 }
 H.showBreak = function (F) {
@@ -85,14 +92,16 @@ function tipFor(F) {
   if (p.hp.leg < 55) return '코치: “다리가 많이 맞았어! 로우킥 들어오면 거리 벌려!”';
   if (p.stam < 40) return '코치: “숨 골라! 쓸데없이 휘두르지 말고 잽으로 거리 잡아!”';
   if (o.hp.head < 55) return '코치: “상대 흔들리고 있어! 원투 넣고 훅으로 마무리해!”';
-  if (o.info.style === 'wrestler' || o.info.style === 'bjj') return '코치: “태클 조심해! 들어오면 스프롤(S + 가드)로 버텨!”';
-  if (o.info.style === 'taekwondo' || o.info.style === 'kick') return '코치: “발차기가 길어! 안으로 파고들어서 붙어 싸워!”';
+  if (p.broken.armL || p.broken.armR) return '코치: “팔 하나는 버려! 남은 손이랑 발로 버텨, 다친 쪽은 몸을 돌려 숨겨!”';
+  if (o.broken.armL || o.broken.armR) return '코치: “저쪽 팔 못 써! 가드 없는 쪽으로 계속 훅 넣어!”';
+  if (o.limb.armL < 50 || o.limb.armR < 50) return '코치: “상대 팔이 버티질 못해! 같은 쪽에 미들킥 계속!”';
+  if (o.info.style === 'kick') return '코치: “발차기가 길어! 안으로 파고들어서 붙어 싸워!”';
   return '코치: “좋아, 그대로 가! 가드 올리고 끝까지!”';
 }
 H.result = function (F) {
   const R = F.result, r = $('#res'), win = R.winner === 'p', draw = R.winner === 'draw';
   const t = Math.round(R.time), when = `${R.round}라운드 ${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
-  const meth = R.method === 'KO' ? 'KO' : R.method === 'TKO' ? 'TKO' : R.method === 'SUB' ? '서브미션' : R.detail;
+  const meth = R.method === 'KO' ? 'KO' : R.method === 'TKO' ? 'TKO' : R.detail;
   const det = R.method === 'DEC' ? '' : `<div class="det">${esc(R.detail || '')} · ${when}</div>`;
   const cards = R.cards ? `<div class="cards">${R.cards.map((c, i) => `<div><small>심판 ${i + 1}</small><b>${c.p} – ${c.o}</b></div>`).join('')}</div>` : '';
   r.innerHTML = `<div class="card ${draw ? '' : win ? 'win' : 'lose'}">
@@ -103,6 +112,8 @@ H.result = function (F) {
   r.classList.add('on');
   $('#resOk').onclick = () => { r.classList.remove('on'); F.opts.onEnd ? F.opts.onEnd(R) : GAME.startFight(F.p.info, F.o.info, F.opts); };
 };
+let _ring = null;
+function ringTex() { if (_ring) return _ring; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 30, 64, 64, 62); r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(.7, 'rgba(255,250,235,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return _ring = new T.CanvasTexture(c); }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 H.esc = esc;
 })();

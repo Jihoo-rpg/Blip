@@ -13,7 +13,7 @@ This is blip company.
 | 🏀 하프코트 레전드 | /Blip/hoops/ | `hoops/index.html` (3D 1대1 농구 · 로비 · 뽑기) |
 | ⛹️ 스트리트볼 레전드 | /Blip/streetball/ | `streetball/index.html` + `streetball/js/human.js` (사람 캐릭터 1대1 농구) |
 | 🧸 흐물 파크 | /Blip/sandbox/ | `sandbox/` (ES 모듈: `src/core` · `physics` · `player` · `world` · `objects` · `camera` · `audio` · `ui` · `save`) — 물리 샌드박스 |
-| 🥊 케이지 킹스 | /Blip/cagekings/ | `cagekings/index.html` + `cagekings/js/` (1인칭 MMA · `human.js` 사람 몸 · `arena.js` 옥타곤/관중/조명 · `moves.js` 타격 기술 자세 · `fighter.js` 맞히기/데미지/다운 · `ground.js` 클린치/태클/메치기/그라운드/서브미션 · `ai.js` 스타일별 AI · `career.js` 커리어/랭킹 · `ui.js` 메뉴 · `touch.js` 터치 조작) |
+| 🥊 케이지 킹스 | /Blip/cagekings/ | `cagekings/index.html` + `cagekings/js/` (1인칭 복싱 · 킥복싱 · `human.js` 사람 몸 · `arena.js` 옥타곤/관중/조명 · `moves.js` 타격 기술 자세 · `fighter.js` 맞히기/데미지/팔다리 부상/다운 · `gore.js` 피 · 땀 · 상처 · 멍 · `ai.js` 스타일별 AI · `career.js` 커리어/랭킹 · `ui.js` 메뉴 · `touch.js` 터치 조작) |
 | 💥 차를 부수세요 | /Blip/carcrash/ | `carcrash/index.html` (3D 자동차 파괴 · cannon-es 물리 · 파괴 기계 10개) |
 | 📱 폰 공장 타이쿤 | /Blip/phonetycoon/ | `phonetycoon/index.html` (휴대폰 회사 경영 · 칩 블록 설계 · 3D 시제품 조립 · 광고 영상 만들기) |
 | 🎱 당구 마스터 3D | /Blip/billiards/ | `billiards/index.html` (3D 당구 · 포켓볼/4구/3구 · 회전 물리 · AI · 온라인) |

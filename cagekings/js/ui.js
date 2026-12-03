@@ -2,7 +2,7 @@
 (function () {
 const $ = (s) => document.querySelector(s), esc = (s) => HUD.esc(s);
 const C = CAREER, G = GAME, ui = $('#ui');
-const STAT_NAMES = { striking: '펀치', kicking: '킥', power: '파워', speed: '스피드', chin: '맷집', cardio: '체력', wrestling: '레슬링', tdd: '태클 방어', bjj: '주짓수', judo: '유도' };
+const STAT_NAMES = { striking: '펀치', kicking: '킥', power: '파워', speed: '스피드', chin: '맷집', cardio: '체력' };
 let preview = null, camA = 0, previewInfo = null;
 
 // ---- 메뉴 배경: 옥타곤 안의 내 선수 ----
@@ -11,7 +11,7 @@ function setPreview(info) {
   if (preview) { G.scene.remove(preview.c.g); preview = null; }
   previewInfo = info;
   if (!info) return;
-  preview = new FIGHT.Fighter(G.scene, Object.assign({ stats: FIGHT.STYLE.mma, stance: 'orth', seed: 7 }, info));
+  preview = new FIGHT.Fighter(G.scene, Object.assign({ stats: FIGHT.STYLE.kick, stance: 'orth', seed: 7 }, info));
   preview.x = 0; preview.z = 0; preview.yaw = 0;
 }
 G.menuTick = (dt) => {
@@ -49,19 +49,19 @@ function title() {
   bind();
 }
 // ---- 선수 만들기 ----
-const draft = { name: '', nick: '', weight: 3, style: 'mma', stance: 'orth', look: { skin: C.SKINS[2], hair: C.HAIRS[0], hairStyle: 'buzz', beard: null, shorts: C.SHORTS[0], trim: '#ffffff', glove: 0x151515, muscle: .8, h: 1 } };
+const draft = { name: '', nick: '', weight: 3, style: 'kick', stance: 'orth', look: { skin: C.SKINS[2], hair: C.HAIRS[0], hairStyle: 'buzz', beard: null, shorts: C.SHORTS[0], trim: '#ffffff', glove: 0x151515, muscle: .8, h: 1 } };
 function swatches(key, list, cur, fmt) { return list.map((v, i) => `<button class="sw ${v === cur ? 'on' : ''}" data-set="${key}" data-i="${i}" style="background:${fmt ? fmt(v) : C.hex(v)}"></button>`).join(''); }
 function chips(key, list, cur) { return list.map(([v, n]) => `<button class="chip ${v === cur ? 'on' : ''}" data-set="${key}" data-v="${v}">${n}</button>`).join(''); }
 function create() {
   setPreview({ name: draft.name, look: draft.look, stance: draft.stance, seed: 7 });
   const L = draft.look;
-  const styleDesc = { boxer: '펀치 · 발놀림 · 머리 움직임', kick: '로우킥 · 미들킥 · 니킥', taekwondo: '빠르고 긴 발차기 · 뒤돌려차기', wrestler: '태클 · 위에서 누르기 · 파운딩', judo: '클린치에서 메치기', bjj: '가드 · 서브미션 (조르기 · 꺾기)', mma: '모든 걸 골고루' };
+  const styleDesc = { boxer: '복싱 — 주먹만 · 발놀림 · 머리 움직임', kick: '킥복싱 — 주먹 + 로우킥 · 미들킥 · 하이킥 · 니킥' };
   show('create', `<div class="panel left">
     <h2 class="disp">선수 만들기</h2>
     <label>이름<input id="nm" maxlength="12" value="${esc(draft.name)}" placeholder="예: 김도윤"></label>
     <label>별명<input id="nk" maxlength="10" value="${esc(draft.nick)}" placeholder="예: 태풍 (없어도 됨)"></label>
     <div class="lbl">체급</div><div class="row">${chips('weight', C.WEIGHTS.map((w, i) => [i, w[0]]), draft.weight)}</div>
-    <div class="lbl">스타일 <span class="sub">${styleDesc[draft.style]}</span></div><div class="row">${chips('style', C.STYLE_KEYS.map(k => [k, FIGHT.STYLE[k].name]), draft.style)}</div>
+    <div class="lbl">종목 <span class="sub">${styleDesc[draft.style]}</span></div><div class="row">${chips('style', C.STYLE_KEYS.map(k => [k, FIGHT.STYLE[k].name]), draft.style)}</div>
     <div class="lbl">자세</div><div class="row">${chips('stance', [['orth', '오서독스 (왼손 · 왼발 앞)'], ['south', '사우스포 (오른손 · 오른발 앞)']], draft.stance)}</div>
     <div class="lbl">피부</div><div class="row">${swatches('skin', C.SKINS, L.skin)}</div>
     <div class="lbl">머리</div><div class="row">${chips('hairStyle', [['buzz', '짧게 민'], ['short', '짧은'], ['side', '옆 가르마'], ['bald', '삭발'], ['long', '긴'], ['pony', '묶은']], L.hairStyle)}</div>
@@ -126,7 +126,7 @@ function hub(after) {
 }
 function scout(o) {
   const s = o.stats, top = Object.keys(STAT_NAMES).sort((a, b) => s[b] - s[a]).slice(0, 3).map(k => STAT_NAMES[k]);
-  const tip = { boxer: '펀치가 날카롭다. 킥으로 거리를 두거나 태클로 눕혀라.', kick: '킥이 무겁다. 안으로 파고들어 펀치나 클린치.', taekwondo: '발이 길고 빠르다. 거리를 좁혀라.', wrestler: '태클이 강하다. 들어오면 C로 스프롤!', judo: '클린치 메치기를 조심. 떨어져서 때려라.', bjj: '바닥에선 위험하다. 서서 싸워라.', mma: '빈틈이 적다. 잽으로 리듬을 잡아라.' }[o.style];
+  const tip = { boxer: '펀치가 날카롭다. 잽으로 거리를 잡고, 들어올 때 카운터를 노려라.', kick: '킥이 무겁다. 같은 쪽 미들킥을 계속 막으면 팔이 부러진다 — 피하거나 안으로 파고들어라.' }[o.style] || '';
   return `<div class="st">강점: ${top.join(' · ')}</div><div class="tip">${tip}</div>`;
 }
 // ---- 훈련 ----
@@ -155,14 +155,14 @@ function getSettings() { const d = C.load(); if (d && d.settings) return d.setti
 // ---- 조작법 ----
 const HELP = `<h4>조작법 — 키보드 · 마우스</h4><div class="cols">
 <div><b>움직임</b><br><kbd>W A S D</kbd> 스텝 · <kbd>Shift</kbd> 대시<br><kbd>Tab</kbd> 자세 바꾸기<br><kbd>마우스</kbd> 시선 · <kbd>V</kbd> 1인칭/3인칭</div>
-<div><b>방어</b><br><kbd>Space</kbd> 가드<br><kbd>Q</kbd><kbd>E</kbd> 슬립 (좌 · 우)<br><kbd>C</kbd> 덕킹 · 위빙 / 스프롤</div>
-<div><b>펀치</b><br><kbd>J</kbd>/좌클릭 잽 · <kbd>K</kbd>/우클릭 스트레이트<br><kbd>U</kbd> 훅 · <kbd>I</kbd> 뒷손 훅<br><kbd>N</kbd> 어퍼 · <kbd>M</kbd> 뒷손 어퍼<br><kbd>H</kbd> 바디 잽 · <kbd>;</kbd> 바디 스트레이트<br><kbd>O</kbd> 오버핸드 · <kbd>F</kbd> 수퍼맨 펀치 · <kbd>Z</kbd> 팔꿈치</div>
-<div><b>킥</b><br><kbd>L</kbd> 로우킥 · <kbd>P</kbd> 미들킥 · <kbd>[</kbd> 하이킥<br><kbd>R</kbd> 앞차기 · <kbd>Y</kbd> 옆차기<br><kbd>]</kbd> 뒤돌려차기 · <kbd>'</kbd> 내려찍기 · <kbd>X</kbd> 니킥</div>
-<div><b>그래플링</b><br><kbd>T</kbd> 태클 (<kbd>A</kbd>/<kbd>D</kbd> 누르면 싱글렉)<br><kbd>G</kbd> 클린치 → <kbd>1</kbd>업어치기 <kbd>2</kbd>밭다리 <kbd>3</kbd>허리후리기<br><kbd>B</kbd> 쓰러진 상대 덮치기</div>
-<div><b>바닥</b><br><kbd>J K</kbd> 파운딩 · <kbd>W</kbd> 패스/스윕 · <kbd>S</kbd> 일어나기/탈출<br><kbd>1 2 3</kbd> 서브미션 · <kbd>Space</kbd> 연타 힘겨루기</div>
+<div><b>방어</b><br><kbd>Space</kbd> 가드 (킥을 팔로 계속 막으면 팔이 망가짐)<br><kbd>Q</kbd><kbd>E</kbd> 슬립 (좌 · 우)<br><kbd>C</kbd> 덕킹 · 위빙</div>
+<div><b>펀치</b><br><kbd>J</kbd>/좌클릭 잽 · <kbd>K</kbd>/우클릭 스트레이트<br><kbd>U</kbd> 훅 · <kbd>I</kbd> 뒷손 훅<br><kbd>N</kbd> 어퍼 · <kbd>M</kbd> 뒷손 어퍼<br><kbd>H</kbd> 바디 잽 · <kbd>;</kbd> 바디 스트레이트<br><kbd>O</kbd> 오버핸드 · <kbd>F</kbd> 수퍼맨 펀치</div>
+<div><b>킥 (킥복싱만)</b><br><kbd>L</kbd> 로우킥 · <kbd>P</kbd> 미들킥 · <kbd>[</kbd> 하이킥<br><kbd>R</kbd> 앞차기 · <kbd>Y</kbd> 옆차기<br><kbd>]</kbd> 뒤돌려차기 · <kbd>'</kbd> 내려찍기 · <kbd>X</kbd> 니킥</div>
+<div><b>다운되면</b><br>심판이 10까지 셈 — <kbd>Space</kbd> · 공격 버튼 연타로 일어나기</div>
+<div><b>부상</b><br>한쪽 팔 · 다리를 많이 맞으면 부러져서 그쪽으로 못 침</div>
 </div><div class="hint"><kbd>/</kbd> 이 창 열고 닫기 · <kbd>Esc</kbd> 일시정지</div>`;
 function controls() {
-  show('controls', `<div class="panel left wide">${HELP}<div class="hint">휴대폰: 왼쪽 아래를 끌어서 이동, 오른쪽 버튼으로 공격 · 방어. 바닥에선 화면 아래 버튼을 누르세요.</div><div class="btns"><button data-go="title" class="gold">확인</button></div></div>`);
+  show('controls', `<div class="panel left wide">${HELP}<div class="hint">휴대폰: 왼쪽 아래를 끌어서 이동, 오른쪽 버튼으로 공격 · 방어. 다운되면 아무 버튼이나 연타.</div><div class="btns"><button data-go="title" class="gold">확인</button></div></div>`);
   bind();
 }
 $('#help').innerHTML = HELP;
@@ -171,18 +171,24 @@ function startCareerFight() {
   const d = C.load(), me = d.me, n = d.next, s = getSettings();
   hide(); setPreview(null);
   const lv = Math.max(.15, Math.min(.95, .35 + (n.opp.rank === 99 ? 0 : (16 - n.opp.rank) * .025) + (n.title ? .1 : 0) + (s.diff || 0)));
-  G.startFight(C.info(me), C.info(n.opp), { event: 'CK ' + d.event, weight: C.WEIGHTS[me.weight][0], title: n.title, rounds: n.title ? 5 : 3, roundLen: s.roundLen || 120, aiLevel: lv,
+  G.startFight(C.info(me), C.info(n.opp), { event: 'CK ' + d.event, weight: C.WEIGHTS[me.weight][0], title: n.title, rules: C.rules(), rounds: n.title ? 5 : 3, roundLen: s.roundLen || 120, aiLevel: lv,
     onEnd: (R) => { const a = C.finish(R); G.fight.dispose(); G.fight = null; $('#hud').innerHTML = ''; TOUCH.show(false); hub(a); } });
-  TOUCH.show(true);
+  TOUCH.show(true, C.rules());
 }
 function quick() {
+  show('quick', `<div class="panel left"><h2 class="disp">빠른 대결</h2><div class="btns col"><button class="gold" data-q="boxing">복싱<small>주먹만 · 3라운드</small></button><button class="gold" data-q="kick">킥복싱<small>주먹 + 발 + 니킥 · 3라운드</small></button><button data-go="title" class="ghost">뒤로</button></div></div>`);
+  ui.querySelectorAll('[data-q]').forEach(b => b.onclick = () => quickStart(b.dataset.q));
+  bind();
+}
+function quickStart(rules) {
   const s = getSettings(), d = C.load();
-  const me = d ? C.info(d.me) : { name: '도전자', nick: '', style: 'mma', stance: 'orth', seed: 5, look: C.randomLook(Math.random), stats: C.statsFor('mma', .9), record: { w: 0, l: 0, d: 0 } };
-  const style = C.STYLE_KEYS[Math.random() * 7 | 0], look = C.randomLook(Math.random);
+  const style = rules === 'boxing' ? 'boxer' : 'kick';
+  const me = d ? Object.assign(C.info(d.me), { style }) : { name: '도전자', nick: '', style, stance: 'orth', seed: 5, look: C.randomLook(Math.random), stats: C.statsFor(style, .9), record: { w: 0, l: 0, d: 0 } };
+  const look = C.randomLook(Math.random);
   const opp = { name: ['라울 페레이라', '이반 볼코프', '켄지 오가와', '말릭 디알로', '강태현', '마테오 로시'][Math.random() * 6 | 0], nick: '', style, stance: Math.random() < .25 ? 'south' : 'orth', seed: Math.random() * 1e9 | 0, look, stats: C.statsFor(style, .92), record: { w: 10, l: 3, d: 0 } };
   hide(); setPreview(null);
-  G.startFight(me, opp, { event: '빠른 대결', weight: '', rounds: 3, roundLen: s.roundLen || 120, aiLevel: .5 + (s.diff || 0), onEnd: () => { G.fight.dispose(); G.fight = null; $('#hud').innerHTML = ''; TOUCH.show(false); title(); } });
-  TOUCH.show(true);
+  G.startFight(me, opp, { event: '빠른 대결', weight: '', rules, rounds: 3, roundLen: s.roundLen || 120, aiLevel: .5 + (s.diff || 0), onEnd: () => { G.fight.dispose(); G.fight = null; $('#hud').innerHTML = ''; TOUCH.show(false); title(); } });
+  TOUCH.show(true, rules);
 }
 // ---- 일시정지 ----
 G.togglePause = () => {
