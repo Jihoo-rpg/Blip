@@ -48,7 +48,7 @@ function build() {
   function move(t) { let dx = t.clientX - cx, dy = t.clientY - cy; const R = 46, l = Math.hypot(dx, dy); if (l > R) { dx *= R / l; dy *= R / l; } nub.style.transform = `translate(${dx}px,${dy}px)`; G.touchCtl.mx = dx / R; G.touchCtl.mz = -dy / R; }
   // 화면 오른쪽 위를 끌면 시선
   let lid = null, lx = 0, ly = 0;
-  $('#c').addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; lid = t.identifier; lx = t.clientX; ly = t.clientY; }, { passive: true });
+  $('#c').addEventListener('touchstart', (e) => { if (G.fight && G.fight.replay) G.fight.replay.t = G.fight.replay.t1; const t = e.changedTouches[0]; lid = t.identifier; lx = t.clientX; ly = t.clientY; }, { passive: true });
   $('#c').addEventListener('touchmove', (e) => { for (const t of e.changedTouches) if (t.identifier === lid) { G.look.yaw -= (t.clientX - lx) * .004; G.look.pitch -= (t.clientY - ly) * .004; lx = t.clientX; ly = t.clientY; } }, { passive: true });
 }
 window.TOUCH = { show(on, rules) { if (!isTouch) return; if (!root) build(); root.style.display = on ? '' : 'none'; document.body.classList.toggle('touching', on); root.querySelector('.grp.k').style.display = rules === 'boxing' ? 'none' : ''; } };

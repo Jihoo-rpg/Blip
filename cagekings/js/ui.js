@@ -106,6 +106,7 @@ function hub(after) {
       <div class="bigrec"><div><b>${R.w}</b><small>승</small></div><div><b>${R.l}</b><small>패</small></div><div><b>${R.d}</b><small>무</small></div></div>
       <div class="fin"><span>KO/TKO <b>${R.ko}</b></span><span>서브미션 <b>${R.sub}</b></span><span>판정 <b>${R.dec}</b></span></div>
       <div class="rankb ${d.champ ? 'champ' : ''}">${d.champ ? `챔피언 · 방어 ${d.defenses}회` : d.rank === 99 ? '랭킹 밖 · 신인' : '체급 랭킹 #' + d.rank}</div>
+      ${d.champ ? '' : `<div class="tshot">${me.record.w >= C.TITLE_WINS ? (d.rank <= 3 ? '챔피언 도전 자격 획득!' : '20승 달성 — 랭킹 3위 안에 들면 챔피언 도전') : `챔피언 도전까지 <b>${C.TITLE_WINS - me.record.w}승</b> 남음`}<i style="width:${Math.min(100, me.record.w / C.TITLE_WINS * 100)}%"></i></div>`}
       ${after ? `<div class="after ${after.res}">${after.res === 'W' ? '승리' : after.res === 'L' ? '패배' : '무승부'} · 훈련 포인트 +${after.gain}${after.msg ? '<br>' + esc(after.msg) : ''}</div>` : ''}
       <div class="btns col"><button data-go="train">훈련 <small>${me.points}포인트</small></button><button data-go="title" class="ghost">메인 메뉴</button></div>
     </div>
@@ -171,7 +172,7 @@ function startCareerFight() {
   const d = C.load(), me = d.me, n = d.next, s = getSettings();
   hide(); setPreview(null);
   const lv = Math.max(.15, Math.min(.95, .35 + (n.opp.rank === 99 ? 0 : (16 - n.opp.rank) * .025) + (n.title ? .1 : 0) + (s.diff || 0)));
-  G.startFight(C.info(me), C.info(n.opp), { event: 'CK ' + d.event, weight: C.WEIGHTS[me.weight][0], title: n.title, rules: C.rules(), rounds: n.title ? 5 : 3, roundLen: s.roundLen || 120, aiLevel: lv,
+  G.startFight(C.info(me), C.info(n.opp), { event: 'CK ' + d.event, weight: C.WEIGHTS[me.weight][0], title: n.title, career: true, rules: C.rules(), rounds: n.title ? 5 : 3, roundLen: s.roundLen || 120, aiLevel: lv,
     onEnd: (R) => { const a = C.finish(R); G.fight.dispose(); G.fight = null; $('#hud').innerHTML = ''; TOUCH.show(false); hub(a); } });
   TOUCH.show(true, C.rules());
 }

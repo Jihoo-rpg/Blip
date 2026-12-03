@@ -40,7 +40,8 @@ function input() {
   const cv = $('#c');
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
   cv.addEventListener('mousedown', (e) => {
-    SFX.init(); if (!G.fight || G.fight.phase !== 'fight') return;
+    SFX.init(); if (G.fight && G.fight.replay) { G.fight.replay.t = G.fight.replay.t1; return; }
+    if (!G.fight || G.fight.phase !== 'fight') return;
     if (!document.pointerLockElement && !G.touch) { cv.requestPointerLock && cv.requestPointerLock(); }
     const n = e.button === 0 ? 'KeyJ' : e.button === 2 ? 'KeyK' : null; if (n) { keyDown(n); keyUp(n); }
   });
@@ -50,6 +51,7 @@ function input() {
 function keyDown(code) {
   SFX.init();
   if (G.keys[code]) return; G.keys[code] = true;
+  if (G.fight && G.fight.replay) { G.fight.replay.t = G.fight.replay.t1; return; } // 다시 보기 건너뛰기
   if (code === 'F1' || code === 'Slash') { $('#help').classList.toggle('on'); return; }
   if (code === 'Escape') { G.togglePause && G.fight && G.fight.phase !== 'end' && G.togglePause(); return; }
   if (!G.fight || G.fight.phase !== 'fight' || G.paused) return;
@@ -82,7 +84,7 @@ G.startFight = function (pInfo, oInfo, opts = {}) {
   const rules = opts.rules || 'kick';
   const F = {
     opts, rules, rounds: opts.rounds || 3, roundLen: opts.roundLen || 120, round: 1, time: opts.roundLen || 120, phase: 'intro', phT: 0,
-    rStats: [], log: [], result: null, hype: .3,
+    rStats: [], log: [], result: null, hype: .3, rec: [], recHits: [], clock: 0,
   };
   const p = new FIGHT.Fighter(scene, pInfo, { player: true, rules }), o = new FIGHT.Fighter(scene, oInfo, { rules });
   F.p = p; F.o = o; F.ai = new AI.AI(o, opts.aiLevel ?? .5);
@@ -117,7 +119,10 @@ function onEvent(F, type, f, d, tgt, at, dmg, zone, counter, side) {
     if (big) SFX.ooh(Math.min(1, dmg / 16));
     HUD.hitFx(f, tgt, at, dmg, zone, counter, d);
     _dir.set(tgt.x - f.x, 0, tgt.z - f.z).normalize();
-    GORE.hit(tgt, zone, dmg, at, _dir, ARENA.STAGE);
+    GORE.hit(tgt, zone, dmg, at, _dir, ARENA.STAGE, f, side);
+    F.recHits && F.recHits.push({ t: F.clock, tgt: hurt ? 'p' : 'o', at: at.clone(), dir: _dir.clone(), dmg, zone, counter });
+    // 1인칭: 피가 화면에 튐
+    if (G.view === 'fp' && zone === 'head' && ((me && (tgt.cut > 0 || dmg > 9) && Math.random() < .55) || (hurt && tgt.cut > 0 && Math.random() < .6))) HUD.splat(Math.min(1, dmg / 12 + tgt.cut * .1));
     if (hurt) { // 내가 맞음: 고개가 홱 돌아가듯 시야가 튐
       G.shake = Math.min(1.2, G.shake + dmg / 14); G.flash = Math.min(1, G.flash + dmg / 20);
       const s = tgt.react.side || 1; G.jolt.y += -s * (.05 + dmg * .012); G.jolt.x += (zone === 'body' ? -.08 : .06 + dmg * .008); G.jolt.z += s * dmg * .01;
@@ -134,10 +139,10 @@ function onEvent(F, type, f, d, tgt, at, dmg, zone, counter, side) {
     if ((f.broken.legL && f.broken.legR) || (f.broken.armL && f.broken.armR)) setTimeout(() => { if (F.phase === 'fight') { f._kf = MOVES.clone(f.pose); f.state = 'ko'; f.stT = 0; endFight(F, f.isPlayer ? 'o' : 'p', 'TKO', '부상'); } }, 700);
   }
   if (type === 'foul' && f.isPlayer) HUD.pop(d, 'bad', .7);
-  if (type === 'down') { SFX.slam(); SFX.roar(); F.hype = 1; HUD.pop(f.isPlayer ? '다운! 연타해서 일어나!' : '다운!', f.isPlayer ? 'bad' : 'good', 1.4); G.timeScale = .3; G.slowT = .9; G.hitStop = .18; F.log.push({ r: F.round, t: F.time, type: 'down', who: f.isPlayer ? 'p' : 'o' }); F.count = { f, n: 0 }; checkTKO(F, f); }
+  if (type === 'down') { if (Math.random() < .35) GORE.mouthguard(f, _dir.set(f.x - (f === F.p ? F.o : F.p).x, 0, f.z - (f === F.p ? F.o : F.p).z).normalize(), ARENA.STAGE, f.info.look.shorts); SFX.slam(); SFX.roar(); F.hype = 1; HUD.pop(f.isPlayer ? '다운! 연타해서 일어나!' : '다운!', f.isPlayer ? 'bad' : 'good', 1.4); G.timeScale = .3; G.slowT = .9; G.hitStop = .18; F.log.push({ r: F.round, t: F.time, type: 'down', who: f.isPlayer ? 'p' : 'o' }); F.count = { f, n: 0 }; checkTKO(F, f); }
   if (type === 'up') { if (F.count && F.count.f === f) { F.count = null; HUD.count(null); HUD.pop(f.isPlayer ? '일어났다!' : '일어난다!', f.isPlayer ? 'good' : 'bad', .7); } }
   if (type === 'countout') { F.count = null; HUD.count('10'); SFX.roar(); endFight(F, f.isPlayer ? 'o' : 'p', 'KO', '10 카운트'); }
-  if (type === 'ko') { SFX.slam(); SFX.roar(); F.hype = 1; G.timeScale = .22; G.slowT = 1.7; G.hitStop = .22; endFight(F, f.isPlayer ? 'o' : 'p', 'KO', f.lastHit); }
+  if (type === 'ko') { { const a = f === F.p ? F.o : F.p; _dir.set(f.x - a.x, 0, f.z - a.z).normalize(); const h = new T.Vector3(0, .1, .08); f.c.B.head.localToWorld(h); GORE.burst(f, h, _dir, 45); GORE.mouthguard(f, _dir, ARENA.STAGE, f.info.look.shorts); if (G.view === 'fp' && !f.isPlayer) HUD.splat(1); } F.koT = F.clock; F.koWho = f; SFX.slam(); SFX.roar(); F.hype = 1; G.timeScale = .22; G.slowT = 1.7; G.hitStop = .22; endFight(F, f.isPlayer ? 'o' : 'p', 'KO', f.lastHit); }
   if (type === 'stun') HUD.pop(f.isPlayer ? '휘청!' : '흔들린다!', f.isPlayer ? 'bad' : 'good');
   if (type === 'tired' && f.isPlayer) HUD.pop('숨이 차다…', 'bad', .6);
 }
@@ -153,7 +158,9 @@ function endFight(F, winner, method, detail) {
   const rs = scoreRound(F); F.rStats.push(rs);
   F.result = { winner, method, detail: detail || '', round: F.round, time: F.roundLen - F.time, cards: null, stats: { p: F.p.stats, o: F.o.stats } };
   SFX.bell(3);
-  setTimeout(() => { HUD.count(null); const W = winner === 'p' ? F.p : F.o; if (winner !== 'draw' && W.state !== 'ko') { W.state = 'win'; W.stT = 0; W._from = MOVES.clone(W.pose); } }, 1500);
+  F.celebrate = () => { HUD.count(null); const W = winner === 'p' ? F.p : F.o; if (winner !== 'draw' && W.state !== 'ko') { W.state = 'win'; W.stT = 0; W._from = MOVES.clone(W.pose); } };
+  if (method === 'KO' && F.koT != null && F.rec.length > 20) { F.replayPending = true; return; } // KO 장면 슬로모션 다시 보기 후 결과
+  setTimeout(F.celebrate, 1500);
   setTimeout(() => HUD.result(F), 2600);
 }
 // 라운드 채점 (10점 만점 · 심판 3명)
@@ -182,8 +189,10 @@ function frame(dtReal) {
   // 히트 스톱: 맞는 순간 아주 잠깐 멈춤 → 묵직함
   let stop = false; if (G.hitStop > 0) { G.hitStop -= dtReal; stop = true; }
   const dt = stop ? 0 : dtReal * (G.paused ? 0 : G.timeScale); clock += dt;
-  F.phT += dt;
+  F.phT += dt; F.clock += dt;
   const p = F.p, o = F.o;
+  if (F.replay) { replayFrame(F, dtReal); return; }
+  if (F.inspect) { inspectFrame(F, dtReal); return; }
   if (F.phase === 'intro') {
     p.update(dt, o, {}, A); o.update(dt, p, {}, A);
     if (F.phT > (G.skipIntro ? .1 : 5.2)) { F.phase = 'fight'; F.phT = 0; F.roundStart(); SFX.bell(1); HUD.pop('파이트!', 'big', 1.2); }
@@ -199,6 +208,12 @@ function frame(dtReal) {
     if (F.phT > 6) { F.round++; F.time = F.roundLen; resetPositions(F); for (const f of [p, o]) { f.stam = Math.min(100, f.stam + 45); f.hp.head = Math.min(100, f.hp.head + 12); f.hp.body = Math.min(100, f.hp.body + 8); for (const k in f.limb) if (!f.broken[k]) f.limb[k] = Math.min(100, f.limb[k] + 10); f.hp.leg = Math.min(f.limb.legL, f.limb.legR); f.cut = Math.max(0, f.cut - 1); } F.phase = 'fight'; F.phT = 0; F.roundStart(); SFX.bell(1); HUD.pop('라운드 ' + F.round, 'big', 1.2); HUD.hideBreak(); }
   } else if (F.phase === 'end') { p.update(dt, o, {}, A); o.update(dt, p, {}, A); }
   GORE.update(dt, [p, o], ARENA.STAGE);
+  // 다시 보기용 기록 (최근 몇 초)
+  if (dt > 0 && (F.phase === 'fight' || (F.phase === 'end' && F.phT < 1.6))) {
+    F.rec.push({ t: F.clock, p: snapF(p), o: snapF(o) }); while (F.rec.length && F.rec[0].t < F.clock - 4) F.rec.shift();
+    while (F.recHits.length && F.recHits[0].t < F.clock - 4) F.recHits.shift();
+  }
+  if (F.replayPending && F.phase === 'end' && F.phT > 1.5) { F.replayPending = false; startReplay(F, () => { F.celebrate(); setTimeout(() => HUD.result(F), 1300); }); }
   // 관중 · 조명
   F.hype += ((p.move || o.move ? .45 : .3) - F.hype) * dt * .15;
   SFX.crowd(F.hype); A.update(clock, F.hype);
@@ -208,6 +223,54 @@ function frame(dtReal) {
   HUD.update(F, dtReal);
   if (!G.noRender) renderer.render(scene, camera);
 }
+// ---------- KO 다시 보기 ----------
+function snapF(f) { const g = f.c.g; return { px: g.position.x, py: g.position.y, pz: g.position.z, rx: g.rotation.x, ry: g.rotation.y, rz: g.rotation.z, pose: MOVES.clone(f.pose), hy: f.c.B.hips.position.y }; }
+function applySnap(f, s) { const g = f.c.g; g.position.set(s.px, s.py, s.pz); g.rotation.set(s.rx, s.ry, s.rz, 'YXZ'); POSE.applyPose(f.c, s.pose, false); f.c.B.hips.position.y = s.hy; }
+function startReplay(F, done) {
+  const t0 = Math.max(F.rec[0].t, F.koT - 1.4), t1 = Math.min(F.rec[F.rec.length - 1].t, F.koT + 1.0);
+  const frames = F.rec.filter(r => r.t >= t0 && r.t <= t1);
+  if (frames.length < 10) { done(); return; }
+  F.replay = { frames, t: t0, t0, t1, hits: F.recHits.filter(h => h.t >= t0 && h.t <= t1).map(h => Object.assign({}, h)), done, side: Math.random() < .5 ? 1 : -1 };
+  F.p.hideHead(false); HUD.replay(true);
+}
+G.replayKO = () => { const F = G.fight; if (!F || F.koT == null) return; startReplay(F, () => HUD.result(F)); };
+function replayFrame(F, dtReal) {
+  const R = F.replay, p = F.p, o = F.o;
+  let stop = false; if (G.hitStop > 0) { G.hitStop -= dtReal; stop = true; }
+  const near = Math.abs(R.t - F.koT) < .2;
+  if (!stop) R.t += dtReal * (near ? .15 : .4);
+  for (const h of R.hits) if (!h.done && R.t >= h.t) { h.done = true; const f = h.tgt === 'p' ? p : o; GORE.burst(f, h.at, h.dir, Math.round(4 + h.dmg * 1.5)); SFX.hit(h.dmg, h.zone, h.counter); G.hitStop = .06 + h.dmg * .01; G.shake = Math.min(.8, G.shake + h.dmg / 20); if (h.dmg > 8) SFX.ooh(.8); }
+  let i = R.frames.findIndex(r => r.t >= R.t); if (i < 0) i = R.frames.length - 1;
+  const fr = R.frames[i]; applySnap(p, fr.p); applySnap(o, fr.o);
+  GORE.update(stop ? 0 : dtReal * .3, [], ARENA.STAGE);
+  A.update(F.clock + R.t, 1); SFX.crowd(1);
+  // 옆에서 낮게, 천천히 돌아가는 카메라
+  const mx = (fr.p.px + fr.o.px) / 2, mz = (fr.p.pz + fr.o.pz) / 2, dx = fr.o.px - fr.p.px, dz = fr.o.pz - fr.p.pz, d = Math.hypot(dx, dz) || 1;
+  const k = (R.t - R.t0) / (R.t1 - R.t0), a = Math.atan2(-dz / d * R.side, dx / d * R.side) + (k - .5) * .7, rr = 2.3 - k * .4;
+  G.shake *= Math.pow(.02, dtReal); const sh = G.shake * .05;
+  camera.position.set(mx + Math.sin(a) * rr + (Math.random() - .5) * sh, ARENA.STAGE + 1.25 + (Math.random() - .5) * sh, mz + Math.cos(a) * rr);
+  camera.lookAt(mx, ARENA.STAGE + 1.25, mz);
+  if (camera.fov !== baseFov) { camera.fov = baseFov; camera.updateProjectionMatrix(); }
+  HUD.update(F, 0);
+  if (R.t >= R.t1) { F.replay = null; HUD.replay(false); const last = R.frames[R.frames.length - 1]; R.done(); }
+  if (!G.noRender) renderer.render(scene, camera);
+}
+// ---------- 경기 뒤: 내 몸 상태 (얼굴 · 상처 가까이 보기) ----------
+G.inspect = (who) => { const F = G.fight; if (!F) return; F.inspect = { f: who === 'o' ? F.o : F.p, a: 0 }; };
+G.inspectEnd = () => { const F = G.fight; if (F) F.inspect = null; };
+function inspectFrame(F, dtReal) {
+  const I = F.inspect, f = I.f; I.a += dtReal * .45; f.hideHead(false);
+  F.p.update(dtReal * .3, F.o, {}, A); F.o.update(dtReal * .3, F.p, {}, A); f.hideHead(false);
+  GORE.update(dtReal, [F.p, F.o], ARENA.STAGE); A.update(F.clock, .5);
+  f.c.g.updateMatrixWorld(true);
+  const H = new T.Vector3(0, .1, .03); f.c.B.head.localToWorld(H);
+  const a = f.yaw + Math.sin(I.a) * .9, R = .75;
+  camera.position.set(H.x + Math.sin(a) * R, H.y + .02 - Math.sin(I.a * .7) * .1, H.z + Math.cos(a) * R); camera.lookAt(H.x, H.y - .12, H.z);
+  if (camera.fov !== 45) { camera.fov = 45; camera.updateProjectionMatrix(); }
+  if (!G.noRender) renderer.render(scene, camera);
+  if (camera.fov === 45 && !F.inspect) { camera.fov = baseFov; camera.updateProjectionMatrix(); }
+}
+G.restoreFov = () => { camera.fov = baseFov; camera.updateProjectionMatrix(); };
 function roundEnd(F) {
   F.rStats.push(scoreRound(F)); SFX.bell(2); F.count = null; HUD.count(null);
   for (const f of [F.p, F.o]) if (f.state === 'down') { f.state = 'stand'; f.stT = 0; } // 종이 살림

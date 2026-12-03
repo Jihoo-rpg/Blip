@@ -1,6 +1,7 @@
 // 커리어: 내 선수 · 전적 · 체급 랭킹 · 상대 명단 · 대회 번호 (CK 1, CK 2 …) · 저장
 (function () {
 const KEY = 'cagekings.career.v2';
+const TITLE_WINS = 20; // 챔피언 도전 자격: 20승
 const WEIGHTS = [
   ['플라이급', 57, .9], ['밴텀급', 61, .94], ['페더급', 66, .97], ['라이트급', 70, 1], ['웰터급', 77, 1.03], ['미들급', 84, 1.06], ['라이트헤비급', 93, 1.09], ['헤비급', 120, 1.12],
 ];
@@ -44,7 +45,7 @@ function prospect(c, n) {
   return { id: 'p' + n, name, nick: r() < .4 ? pick(NICKS, r) : '', style, stance: r() < .25 ? 'south' : 'orth', seed: Math.floor(r() * 1e9), look: randomLook(r), stats: statsFor(style, .8 + n * .012, r), record: { w: 3 + Math.floor(r() * 6), l: Math.floor(r() * 3), d: 0 }, rank: 99 };
 }
 const C = window.CAREER = {
-  WEIGHTS, STYLE_KEYS, SKINS, HAIRS, HSTYLES, BEARDS, SHORTS, TRIMS, hex, randomLook, statsFor,
+  TITLE_WINS, WEIGHTS, STYLE_KEYS, SKINS, HAIRS, HSTYLES, BEARDS, SHORTS, TRIMS, hex, randomLook, statsFor,
   data: null,
   load() { try { this.data = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { this.data = null; } return this.data; },
   rules() { return this.data && this.data.me.style === 'boxer' ? 'boxing' : 'kick'; },
@@ -63,7 +64,7 @@ const C = window.CAREER = {
     let opp, title = false;
     if (d.champ) { opp = R.filter(x => x.rank >= 1 && x.rank <= 3).sort(() => Math.random() - .5)[0] || R[1]; title = true; }
     else if (d.rank === 99) opp = prospect(d, d.history.length);
-    else if (d.rank <= 2 && d.history.slice(-2).every(h => h.res === 'W')) { opp = R.find(x => x.rank === 0); title = true; }
+    else if (d.me.record.w >= TITLE_WINS && d.rank <= 3) { opp = R.find(x => x.rank === 0); title = true; } // 20승 이상 + 랭킹 3위 안 → 챔피언 도전
     else { const lo = Math.max(1, d.rank - 4), hi = Math.min(15, d.rank + 1); const c = R.filter(x => x.rank >= lo && x.rank <= hi && x.rank !== d.rank); opp = c[Math.floor(Math.random() * c.length)] || R[15]; }
     d.next = { opp: JSON.parse(JSON.stringify(opp)), title, main: title || d.rank <= 8 };
   },
@@ -81,7 +82,7 @@ const C = window.CAREER = {
     const before = d.rank; let msg = '';
     if (n.title && !d.champ && win) { d.champ = true; const old = d.roster.find(x => x.rank === 0); if (old) old.rank = 1; d.rank = 0; msg = '새로운 챔피언!'; }
     else if (d.champ) { if (win) { d.defenses++; msg = `타이틀 방어 ${d.defenses}차 성공`; } else { d.champ = false; const o = d.roster.find(x => x.id === opp.id); if (o) o.rank = 0; d.rank = 2; msg = '타이틀을 잃었다…'; } }
-    else if (win) { d.rank = before === 99 ? (d.history.filter(h => h.res === 'W').length >= 2 ? 15 : 99) : Math.max(1, Math.min(before, opp.rank === 99 ? before : opp.rank) - (fin ? 2 : 1)); if (d.rank !== 99 && before === 99) msg = '랭킹 진입! #15'; }
+    else if (win) { d.rank = before === 99 ? (d.history.filter(h => h.res === 'W').length >= 5 ? 15 : 99) : Math.max(1, Math.min(before, opp.rank === 99 ? before : opp.rank) - (fin ? 2 : 1)); if (d.rank !== 99 && before === 99) msg = '랭킹 진입! #15'; }
     else if (!draw && before !== 99) d.rank = Math.min(15, before + 2);
     // 상대 전적
     const ro = d.roster.find(x => x.id === opp.id); if (ro) { if (win) ro.record.l++; else if (!draw) ro.record.w++; }

@@ -35,6 +35,7 @@ H.dmgSil = function (box) {
 };
 function dmgColor(v) { const k = Math.max(0, Math.min(1, v / 100)); const r = 255, g = Math.round(60 + 190 * k), b = Math.round(50 + 190 * k); return `rgb(${k > .98 ? 235 : r},${g},${b})`; }
 H.update = function (F, dt) {
+  H.splatFade(dt); if (spC) spC.style.display = GAME.view === 'fp' && F.phase !== 'end' ? '' : 'none';
   if (!H.P) return;
   for (const [f, U] of [[F.p, H.P], [F.o, H.O]]) {
     U.st.style.transform = `scaleX(${Math.max(0, f.stam / 100)})`;
@@ -98,6 +99,18 @@ function tipFor(F) {
   if (o.info.style === 'kick') return '코치: “발차기가 길어! 안으로 파고들어서 붙어 싸워!”';
   return '코치: “좋아, 그대로 가! 가드 올리고 끝까지!”';
 }
+// 몸 상태 (경기 뒤)
+function condRows(f) {
+  const pc = (v) => Math.max(0, Math.round(v)), L = f.limb, out = [];
+  const bar = (n, v, brk) => `<div class="cr2 ${brk ? 'brk' : ''}"><span>${n}</span><div class="cb"><i style="width:${brk ? 100 : pc(v)}%;background:${brk ? '#8a0010' : dmgColor(v)}"></i></div><b>${brk ? '골절' : pc(v) + '%'}</b></div>`;
+  out.push(bar('머리', f.hp.head), bar('몸통', f.hp.body), bar('왼팔', L.armL, f.broken.armL), bar('오른팔', L.armR, f.broken.armR), bar('왼다리', L.legL, f.broken.legL), bar('오른다리', L.legR, f.broken.legR));
+  const tags = [];
+  if (f.cut) tags.push(`찢어진 상처 ${f.cut}곳`); if (f._nose) tags.push('코피'); if (f._sw && (f._sw.L > .3 || f._sw.R > .3)) tags.push('눈두덩이 부음');
+  if (f.downs) tags.push(`다운 ${f.downs}번`); if (f.hp.head < 30) tags.push('뇌진탕 의심');
+  for (const k in f.broken) tags.push({ armL: '왼팔', armR: '오른팔', legL: '왼다리', legR: '오른다리' }[k] + ' 골절');
+  if (!tags.length) tags.push('큰 부상 없음');
+  return out.join('') + `<div class="ctags">${tags.map(t => `<span>${t}</span>`).join('')}</div>`;
+}
 H.result = function (F) {
   const R = F.result, r = $('#res'), win = R.winner === 'p', draw = R.winner === 'draw';
   const t = Math.round(R.time), when = `${R.round}라운드 ${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
@@ -107,11 +120,43 @@ H.result = function (F) {
   r.innerHTML = `<div class="card ${draw ? '' : win ? 'win' : 'lose'}">
     <div class="h">${draw ? '무승부' : win ? '승리' : '패배'}</div>
     <div class="m">${meth}</div>${det}${cards}
-    <div class="who"><b class="red">${esc(F.p.name)}</b><b class="blue">${esc(F.o.name)}</b></div>${statRows(F)}
-    <button id="resOk">${F.opts.onEnd ? '계속' : '다시'}</button></div>`;
+    <div class="tabs"><button class="on" data-tab="st">경기 기록</button><button data-tab="me">내 몸 상태</button><button data-tab="op">상대 몸 상태</button></div>
+    <div class="tab st"><div class="who"><b class="red">${esc(F.p.name)}</b><b class="blue">${esc(F.o.name)}</b></div>${statRows(F)}</div>
+    <div class="tab me" hidden>${condRows(F.p)}</div>
+    <div class="tab op" hidden>${condRows(F.o)}</div>
+    <div class="rbtn"><button data-act="face">내 얼굴 보기</button><button data-act="oface">상대 얼굴 보기</button>${F.koT != null && R.method === 'KO' ? '<button data-act="replay">KO 다시 보기</button>' : ''}</div>
+    <button id="resOk">${F.opts.onEnd ? (F.opts.career ? '커리어로 돌아가기' : '메인 메뉴로') : '다시 하기'}</button></div>`;
   r.classList.add('on');
+  r.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { r.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); r.querySelectorAll('.tab').forEach(x => x.hidden = !x.classList.contains(b.dataset.tab)); });
+  r.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+    const a = b.dataset.act; r.classList.remove('on');
+    if (a === 'replay') { GAME.replayKO(); return; }
+    GAME.inspect(a === 'face' ? 'p' : 'o');
+    const back = document.createElement('div'); back.id = 'insp';
+    const f = a === 'face' ? F.p : F.o;
+    back.innerHTML = `<div class="ip"><b>${esc(f.name)}</b>${condRows(f)}<button>돌아가기</button></div>`;
+    document.body.appendChild(back); $('#top') && $('#top').classList.add('hide');
+    back.querySelector('button').onclick = () => { back.remove(); GAME.inspectEnd(); GAME.restoreFov(); r.classList.add('on'); };
+  });
   $('#resOk').onclick = () => { r.classList.remove('on'); F.opts.onEnd ? F.opts.onEnd(R) : GAME.startFight(F.p.info, F.o.info, F.opts); };
 };
+// 다시 보기 표시 (위아래 검은 띠)
+H.replay = function (on) { let e = $('#rpl'); if (!e) { e = document.createElement('div'); e.id = 'rpl'; e.innerHTML = '<i></i><i></i><span>KO 다시 보기</span><em>아무 키나 누르면 건너뛰기</em>'; document.body.appendChild(e); } e.classList.toggle('on', on); $('#top') && $('#top').classList.toggle('hide', on); };
+// 1인칭: 화면에 튄 피 (몇 초에 걸쳐 흐려짐)
+let spC = null, spG = null, spA = 0;
+H.splat = function (k) {
+  if (!spC) { spC = document.createElement('canvas'); spC.id = 'splat'; document.body.appendChild(spC); spG = spC.getContext('2d'); }
+  if (!spC._init) { spC.width = 640; spC.height = 360; spC._init = 1; }
+  const n = 3 + k * 10 | 0;
+  for (let i = 0; i < n; i++) {
+    const ed = Math.random() < .5, x = ed ? (Math.random() < .5 ? Math.random() * 160 : 640 - Math.random() * 160) : Math.random() * 640, y = Math.random() * 360, r = 3 + Math.random() * 12 * (.5 + k);
+    spG.fillStyle = `rgba(${110 + Math.random() * 40 | 0},0,8,${.55 + Math.random() * .35})`; spG.beginPath(); spG.ellipse(x, y, r, r * (.7 + Math.random() * .6), Math.random() * 3, 0, 7); spG.fill();
+    for (let j = 0; j < 4; j++) { spG.beginPath(); spG.arc(x + (Math.random() - .5) * r * 4, y + (Math.random() - .5) * r * 4, Math.random() * r * .35, 0, 7); spG.fill(); }
+    if (Math.random() < .5) { spG.fillRect(x - r * .2, y, r * .4, r * (2 + Math.random() * 4)); }
+  }
+  spA = Math.min(1, spA + .6 + k * .3); spC.style.opacity = spA;
+};
+H.splatFade = function (dt) { if (!spC || spA <= 0) return; spA = Math.max(0, spA - dt * .22); spC.style.opacity = spA.toFixed(3); if (spA <= 0) spG.clearRect(0, 0, spC.width, spC.height); };
 let _ring = null;
 function ringTex() { if (_ring) return _ring; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 30, 64, 64, 62); r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(.7, 'rgba(255,250,235,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return _ring = new T.CanvasTexture(c); }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
