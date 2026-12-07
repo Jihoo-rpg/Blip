@@ -40,6 +40,7 @@
     sta3: { name: 'STA 3', icon: '🌃', path: 'sta3/' },
     soccer: { name: '블립 풋볼 11', icon: '⚽', path: 'soccer/' },
     wavedash: { name: '웨이브 대시', icon: '〰️', path: 'wavedash/' },
+    earthsci: { name: '지구과학 시험 대비', icon: '🌋', path: 'earthsci/' },
   };
   const AVAS = ['😺', '🐶', '🦊', '🐼', '🐸', '🐵', '🦁', '🐯', '🐰', '🐻', '🐧', '🦄', '👾', '🤖', '👻', '🐲'];
 

@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>판 구조론·지진 시험 대비</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 시험 전날 밤 쓰는 단단한 공부 노트, 군더더기 없이
+   IDEA: 지구 단면도 / 지층 블록처럼 쌓인 공부 단원
+   PICTURE: 직접 움직여 보는 판 경계·단층·지진파 시뮬레이터
+   COLOUR and TYPE: 현무암 남색 바탕, 마그마 주황 강조, 바다 파랑 보조 / Noto Sans KR
+   LAYOUT: 상단 탭 → 요약·정답·시뮬레이터·카드·모의고사·오답노트 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10151d);--ink:light-dark(#151b24,#e9edf2);--mut:light-dark(#5b6573,#9aa6b4);--line:light-dark(#dfe3e8,#2a3340);--card:light-dark(#f3f5f8,#18202b);--basalt:#1b2533;--magma:#ff6a2b;--sea:light-dark(#1f6fb2,#5aa7e6);--ok:light-dark(#127a4a,#4fd08f);--bad:light-dark(#c8322b,#ff7a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0 0 .5em}h2{font-size:clamp(24px,3.4vw,32px);font-weight:900}h3{font-size:19px;font-weight:700;margin-top:1.4em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:500}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--magma);outline-offset:2px}
+button.on,button.pri{background:var(--magma);border-color:var(--magma);color:#fff}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--basalt);color:#fff;position:relative;overflow:hidden}
+.hubbtn{position:absolute;top:max(10px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:2;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.12);min-height:40px;display:flex;align-items:center}
+.strata{position:absolute;inset:auto 0 0 0;height:22px;background:linear-gradient(#3a2a22 0 33%,#5a3a26 33% 66%,var(--magma) 66%)}
+.hd{padding-block:56px 46px;display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end;justify-content:space-between}
+.hd h1{font-size:clamp(30px,5vw,48px);font-weight:900;margin:0}
+.hd p{margin:6px 0 0;color:#c4cfdc;max-width:60ch}
+.hd .stat{display:flex;gap:22px}
+.hd .stat b{display:block;font-size:28px;color:var(--magma);line-height:1}
+.hd .stat span{font-size:13px;color:#c4cfdc}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:10px 14px;border-radius:10px;font-weight:700;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--magma);color:#fff}
+.view{display:none;padding:32px 0 64px}.view.on{display:block}
+</style>
+<header>
+  <a class="hubbtn" href="../hub/" aria-label="허브로 돌아가기">🏠 허브</a>
+  <div class="wrap hd">
+    <div>
+      <h1>판 구조론 · 지진 시험 대비</h1>
+      <p>Ms. Hur 학습지 3개(Plate Tectonics · Ch.9 Earthquakes · Kobe 영상 워크시트) 전체 정리. 워크시트 해설(원문+쉬운 설명+모범답안) → 빈칸 정답 → 시뮬레이터 → 플래시카드 → 모의고사 순서로 돌리면 돼.</p>
+    </div>
+    <div class="stat">
+      <div><b id="sQ">0</b><span>문제 수</span></div>
+      <div><b id="sW">0</b><span>오답노트</span></div>
+      <div><b id="sB">–</b><span>최고 점수</span></div>
+    </div>
+  </div>
+  <div class="strata"></div>
+</header>
+<nav><div class="wrap" id="tabs">
+  <a href="#lesson">① 워크시트 해설</a><a href="#summary">② 한 장 요약</a><a href="#answers">③ 빈칸 정답</a><a href="#sim">④ 시뮬레이터</a><a href="#cards">⑤ 플래시카드</a><a href="#test">⑥ 모의고사</a><a href="#wrong">⑦ 오답노트</a>
+</div></nav>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.box{background:var(--card);border-radius:14px;padding:18px 20px;border:1px solid var(--line)}
+.box h3{margin-top:0}
+.box ul{margin:0;padding-left:1.1em}.box li{margin:4px 0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--magma);color:#fff;margin-right:6px}
+.tag.s{background:var(--sea)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{background:var(--card);font-weight:700}
+.en{font-weight:700;color:var(--sea)}
+.tip{border-left:4px solid var(--magma);padding:10px 14px;background:var(--card);border-radius:0 10px 10px 0;margin:14px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<style>
+.lnav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 14px}
+.lnav a{flex:none;text-decoration:none;font-size:14px;font-weight:700;padding:8px 12px;border-radius:99px;border:1px solid var(--line);color:var(--ink);min-height:40px;display:flex;align-items:center}
+.part{margin:40px 0 10px;padding:18px 22px;border-radius:14px;background:var(--basalt);color:#fff}
+.part h2{margin:0;color:#fff}.part p{margin:.4em 0 0;color:#c4cfdc}
+.ls{border-top:1px solid var(--line);padding:26px 0 8px;scroll-margin-top:70px}
+.ls>h3{font-size:22px;margin:0 0 12px}
+.ls h4{font-size:17px;margin:18px 0 6px}
+.pg{font-size:13px;font-weight:700;color:var(--mut);margin-left:6px}
+.ws{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--sea);border-radius:0 12px 12px 0;padding:14px 18px;margin:10px 0;font-size:15.5px}
+.ws::before{content:"워크시트 원문 (빈칸 채움)";display:block;font-size:12px;font-weight:700;color:var(--sea);margin-bottom:6px}
+.ws p{margin:.35em 0}
+mark.f{background:none;color:var(--magma);font-weight:900;border-bottom:2px solid var(--magma)}
+.ez p,.ez li{max-width:75ch}.ez ul,.ez ol{padding-left:1.2em}
+.mem,.trap,.mod{border-radius:12px;padding:12px 16px;margin:12px 0;font-size:15.5px}
+.mem{background:color-mix(in srgb,var(--ok) 12%,transparent);border:1px solid color-mix(in srgb,var(--ok) 40%,transparent)}
+.trap{background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid color-mix(in srgb,var(--bad) 40%,transparent)}
+.mod{background:color-mix(in srgb,var(--sea) 10%,transparent);border:1px solid color-mix(in srgb,var(--sea) 40%,transparent)}
+.mem b:first-child,.trap b:first-child,.mod b:first-child{display:block;font-size:13px;margin-bottom:4px}
+.mem b:first-child{color:var(--ok)}.trap b:first-child{color:var(--bad)}.mod b:first-child{color:var(--sea)}
+.mod .en2{font-style:italic;display:block;margin:4px 0}
+.fig2{background:#0f2a44;border-radius:12px;padding:10px;margin:12px 0}
+.fig2 svg{display:block;width:100%;height:auto}
+.fig2 figcaption{color:#c4cfdc;font-size:13px;padding:6px 4px 0}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+details.ck{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+details.ck summary{cursor:pointer;font-weight:700;min-height:28px}
+details.ck[open] summary{margin-bottom:6px}
+</style>
+<section class="view" id="v-lesson"><div class="wrap">
+<h2>워크시트 해설 — 한 줄씩 따라가기</h2>
+<p style="color:var(--mut);max-width:75ch">학습지 순서 그대로야. 파란 박스는 <b>워크시트 원문</b>이고 <mark class="f">주황 밑줄</mark>이 빈칸 답이야. 그 밑에 쉬운 설명, 초록은 <b>암기 팁</b>, 빨강은 <b>시험 함정</b>, 파랑 테두리는 <b>Think 문제 영어 모범답안</b>. 회색 질문은 눌러서 답 확인.</p>
+<div class="lnav">
+<a href="#L1">대륙 이동 증거</a><a href="#L2">해저 확장</a><a href="#L3">판·경계</a><a href="#L4">증거·판 운동</a><a href="#L5">Ch.8 지형</a><a href="#L6">Tectonic Explorer</a><a href="#L7">AMNH</a><a href="#E1">지진이란</a><a href="#E2">지진 위치</a><a href="#E3">단층</a><a href="#E4">진원·진앙</a><a href="#E5">지진파</a><a href="#E6">진앙 찾기</a><a href="#E7">규모·진도</a><a href="#E8">예보·피해 줄이기</a><a href="#K0">Kobe 용어</a><a href="#K1">STOP 1–2</a><a href="#K3">STOP 3–4</a><a href="#K5">STOP 5–6</a><a href="#K7">STOP 7–8</a>
+</div>
+
+<div class="part"><h2>PDF 1 · Plate Tectonics</h2><p>Chapter 7 Lessons 1–3 + Chapter 8 + Activity 1·2 (9 Nov)</p></div>
+
+<div class="ls" id="L1"><h3>1. Pangaea<span class="pg">p.217</span></h3>
+<div class="ws"><p>About 100 years ago, the German scientist <b>Alfred Wegener</b> proposed that all the continents were once joined in a supercontinent called <mark class="f">Pangaea</mark>. Over time, Pangaea broke apart, and continents slowly moved to where they are today. Even now, Earth's surface moves a few <b>centimeters</b> each year.</p></div>
+<div class="ez">
+<p><b>쉽게 말하면:</b> 옛날(약 2억 5천만 년 전~2억 년 전)에는 지금의 대륙들이 전부 한 덩어리로 붙어 있었어. 그 거대한 땅을 <b>Pangaea(판게아)</b>라고 불러. "Pan" = 모두, "gaea" = 땅 → "모든 땅".</p>
+<p>이걸 처음 주장한 사람이 독일 과학자 <b>Alfred Wegener(알프레트 베게너)</b>야. 그의 생각을 <b>continental drift(대륙 이동설)</b>라고 해. 판게아가 쪼개지고, 조각(대륙)들이 아주 천천히 이동해서 지금 위치가 됐다는 거야.</p>
+<p>지금도 움직여. 속도는 1년에 <b>몇 cm</b> — 손톱이 자라는 속도 정도야. 느려 보여도 수백만 년이면 수천 km가 돼.</p>
+</div>
+<div class="mem"><b>암기 팁</b>Wegener = W = "Whole continents were one" / 속도 단위는 <b>centimeters</b> (km 아님, m 아님)</div>
+<div class="trap"><b>시험 함정</b>"Earth's surface moves a few <u>kilometers</u> each year" → 틀림. 1년에 <b>centimeters</b>.</div>
+</div>
+
+<div class="ls"><h3>2. Clues That Continents Moved<span class="pg">pp.217–220</span></h3>
+<p>워크시트 표의 왼쪽 빈칸(Clue)에 들어갈 이름 4개야. 오른쪽 증거 문장을 보고 어떤 Clue인지 맞히는 문제가 잘 나와.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Clue (빈칸)</th><th>Evidence (워크시트 문장)</th><th>쉬운 설명 — 왜 대륙이 움직였다는 증거?</th></tr></thead><tbody>
+<tr><td><mark class="f">Continent fit</mark><br>(Puzzle / shape)</td><td>The coastlines of South America and <b>Africa</b> fit together like pieces of a puzzle.</td><td>지도에서 남미 동쪽 해안과 아프리카 서쪽 해안을 붙이면 퍼즐처럼 딱 맞아. 원래 하나였다가 찢어진 것처럼 보이지.</td></tr>
+<tr><td><mark class="f">Climate evidence</mark></td><td>Glacial deposits are found in places that are now too <b>warm</b> for glaciers.</td><td>빙하가 지나간 흔적(긁힌 바위, 빙하 퇴적물)이 지금은 너무 더운 아프리카·인도·남미에서 발견돼. 그 땅이 옛날엔 추운 남극 근처에 있었다는 뜻 → 땅이 이동했다!</td></tr>
+<tr><td><mark class="f">Fossil evidence</mark></td><td>Fossils of the plant <b>Glossopteris</b> are found on continents that are now far apart.</td><td>Glossopteris(글로소프테리스)는 씨앗이 무거운 식물이라 바다를 건널 수 없어. 그런데 남미·아프리카·인도·호주·남극에서 다 발견돼 → 그 대륙들이 원래 붙어 있었다는 뜻.</td></tr>
+<tr><td><mark class="f">Rock evidence</mark><br>(Rock formations)</td><td>Mountain ranges and <b>rock</b> types match on continents separated by oceans.</td><td>바다로 떨어진 대륙인데 산맥이 이어지고 암석 종류·나이가 같아. 예: 북미의 애팔래치아 산맥과 스코틀랜드·노르웨이 산맥이 이어짐. 원래 한 산맥이었다가 갈라진 것.</td></tr>
+</tbody></table></div>
+<div class="mem"><b>암기 팁</b>4개 = <b>"퍼·기·화·암"</b> → 퍼즐(Continent fit) · 기후(Climate) · 화석(Fossil) · 암석(Rock)</div>
+<div class="trap"><b>시험 함정</b>Glossopteris는 <b>plant(식물)</b> 화석이야. 동물 아님. 빙하 퇴적물은 "fossil"이 아니라 <b>climate</b> 증거.</div>
+<details class="ck"><summary>Q. Coal(석탄)이 남극에서 발견됐어. 어떤 증거?</summary>Climate evidence. 석탄은 따뜻하고 습한 늪지 식물로 만들어지니까 남극이 옛날엔 따뜻한 곳에 있었다는 뜻이야.</details>
+</div>
+
+<div class="ls"><h3>3. What Was Missing?<span class="pg">p.221</span></h3>
+<div class="ws"><p>Most scientists did not accept Wegener's idea because he could not explain <b>how</b> or why continents move. The evidence was hidden on the <mark class="f">seafloor</mark>.</p></div>
+<div class="ez"><p>베게너는 증거(퍼즐, 화석, 기후, 암석)는 많이 모았지만 <b>무엇이 거대한 대륙을 움직이는지(how, why)</b> 설명하지 못했어. 그래서 대부분의 과학자가 안 믿었지.</p>
+<p>답은 <b>바다 밑(seafloor, ocean floor)</b>에 있었어. 베게너가 죽은 뒤 1950~60년대에 과학자들이 음파(sonar)로 해저 지도를 그리다가 바다 한가운데 거대한 해저 산맥(mid-ocean ridge)을 발견했고, 거기서 <b>seafloor spreading(해저 확장)</b>이 밝혀졌어.</p></div>
+<div class="mod"><b>서술형 모범답안</b><span class="en2">Why did most scientists reject Wegener's idea? → Because he could not explain how or why the continents move. He had no mechanism (force) to move them.</span>왜 거부? → 대륙을 움직이는 힘(메커니즘)을 설명 못 해서.</div>
+</div>
+
+<div class="ls" id="L2"><h3>4. Seafloor Spreading — Figure 6<span class="pg">p.226</span></h3>
+<figure class="fig2"><svg viewBox="0 0 640 300" role="img" aria-label="해저 확장 단면도">
+<rect x="0" y="0" width="640" height="300" fill="#0f2a44"/>
+<rect x="0" y="60" width="640" height="70" fill="#1e5d8c"/>
+<polygon points="0,130 270,130 300,110 320,100 340,110 370,130 640,130 640,170 0,170" fill="#2d3e50"/>
+<polygon points="0,170 640,170 640,300 0,300" fill="#9a4318"/>
+<polygon points="300,300 340,300 330,110 310,110" fill="#ff6a2b"/>
+<g stroke="#ffffff55" stroke-width="2"><line x1="290" y1="118" x2="290" y2="170"/><line x1="250" y1="130" x2="250" y2="170"/><line x1="200" y1="130" x2="200" y2="170"/><line x1="140" y1="130" x2="140" y2="170"/><line x1="350" y1="118" x2="350" y2="170"/><line x1="390" y1="130" x2="390" y2="170"/><line x1="440" y1="130" x2="440" y2="170"/><line x1="500" y1="130" x2="500" y2="170"/></g>
+<polygon points="0,130 70,130 50,60 0,50" fill="#6b5a45"/><polygon points="640,130 570,130 590,60 640,50" fill="#6b5a45"/>
+<g fill="#fff" font-family="Noto Sans KR,sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+<text x="320" y="40">A. 해령 중심 — 가장 young</text><text x="150" y="40">B. Older</text><text x="500" y="40">B. Older</text>
+<text x="420" y="100" fill="#ffd2b8">C. Mid-ocean ridge</text>
+<text x="170" y="160" fill="#cfe3f5">E. Oceanic crust</text>
+<text x="400" y="240" fill="#ffe0c8">D. Magma (상승)</text>
+<text x="40" y="150" fill="#e9d8a6" font-size="11">Continental crust</text>
+<text x="320" y="285" fill="#ffd2b8" font-size="11">Asthenosphere</text></g>
+<g fill="#fff"><polygon points="250,85 210,85 210,78 195,90 210,102 210,95 250,95"/><polygon points="390,85 430,85 430,78 445,90 430,102 430,95 390,95"/></g>
+</svg><figcaption>학습지 Figure 6를 단순하게 다시 그린 그림. A–E 라벨은 학습지 위치를 보고 추정한 거라 선생님 답과 다를 수 있어 (A: younger crust/rift, B: older crust, C: mid-ocean ridge, D: magma, E: oceanic crust).</figcaption></figure>
+<div class="ws"><p>● Magma rises along the mid-ocean ridge and erupts as lava. It cools and forms <b>new</b> oceanic crust.</p><p>● The closer the crust is to a mid-ocean ridge, the <b>younger</b> it is.</p><p>● If the seafloor spreads, the <b>continents</b> must also be moving.</p></div>
+<div class="ez"><p><b>해저 확장이 일어나는 순서</b></p>
+<ol><li>바다 한가운데 <b>mid-ocean ridge(중앙 해령)</b>은 판이 양쪽으로 벌어지는 곳이야.</li>
+<li>벌어진 틈으로 맨틀의 <b>magma</b>가 올라와서 <b>lava</b>로 분출돼. 물속에서 식으면 베개 모양이 돼서 <b>pillow lava</b>라고 불러 (그림 왼쪽 위 사진).</li>
+<li>용암이 식어 굳으면 <b>새로운 해양 지각(new oceanic crust)</b>이 돼.</li>
+<li>다음 마그마가 또 올라오면 먼저 생긴 지각은 양옆으로 밀려나. 컨베이어 벨트처럼.</li>
+<li>그래서 해령 <b>중앙이 가장 젊고(youngest)</b>, 멀어질수록 <b>오래됨(older)</b>. 양쪽이 <b>대칭</b>이야.</li>
+<li>해저가 넓어진다면 그 위에 올라탄 <b>대륙도 같이 움직여야 해</b> → 베게너가 설명 못 한 "how"의 답!</li></ol></div>
+<div class="mem"><b>암기 팁</b>해령 = 지각 "공장". 공장에서 갓 나온 게 제일 새것(young), 멀리 실려 간 게 오래된 것(old).</div>
+<div class="trap"><b>시험 함정</b>"Crust far from the ridge is younger" → 틀림. 멀수록 <b>older</b>. 해양 지각은 해령에서 <b>생성</b>되고, 해구(trench)에서 섭입되어 <b>사라짐</b>.</div>
+<details class="ck"><summary>Q. 해령에서 100 km 떨어진 암석과 10 km 떨어진 암석 중 어느 게 더 오래됐어?</summary>100 km 떨어진 암석. 해령에서 멀수록 오래전에 생겼어.</details>
+</div>
+
+<div class="ls" id="L3"><h3>5. Tectonic Plates<span class="pg">p.234</span></h3>
+<div class="ws"><p>Earth's surface is broken into large plates that fit together like a giant <mark class="f">puzzle</mark>. The <mark class="f">Pacific</mark> Plate is the largest plate.</p></div>
+<div class="ez"><p>지구 겉면(<b>lithosphere 암석권</b> = 지각 + 맨틀 맨 윗부분, 단단한 층)은 한 장이 아니라 여러 조각으로 깨져 있어. 이 조각들이 <b>tectonic plates(판)</b>이고, 직소 <b>puzzle</b>처럼 맞물려 있어.</p>
+<p>판들은 그 아래의 말랑말랑한 층인 <b>asthenosphere(연약권)</b> 위에 떠서 천천히 움직여. 가장 큰 판은 태평양 아래에 있는 <b>Pacific Plate(태평양판)</b>. 다른 큰 판: North American, Eurasian, African, South American, Indo-Australian, Antarctic. 작은 판: Nazca, Juan de Fuca, Philippine 등.</p></div>
+<div class="mem"><b>암기 팁</b>Lithosphere = 단단(L = Lid, 뚜껑) / Asthenosphere = 말랑(A = 아스팔트처럼 천천히 흐름)</div>
+</div>
+
+<div class="ls"><h3>6. Plate Boundaries — Table 1<span class="pg">pp.235–236</span></h3>
+<p>판과 판이 만나는 곳 = <b>plate boundary(판 경계)</b>. 판끼리 어떻게 움직이느냐에 따라 3종류(convergent는 다시 세분화)로 나뉘어.</p>
+<div class="figrow">
+<figure class="fig2"><svg viewBox="0 0 300 180"><rect width="300" height="180" fill="#0f2a44"/><rect y="40" width="300" height="40" fill="#1e5d8c"/><polygon points="0,80 130,80 150,62 170,80 300,80 300,110 0,110" fill="#2d3e50"/><rect y="110" width="300" height="70" fill="#9a4318"/><polygon points="140,180 160,180 155,66 145,66" fill="#ff6a2b"/><g fill="#fff"><polygon points="110,30 80,30 80,24 68,34 80,44 80,38 110,38"/><polygon points="190,30 220,30 220,24 232,34 220,44 220,38 190,38"/></g><g font-family="Noto Sans KR" font-size="12" font-weight="700" fill="#ffd2b8" text-anchor="middle"><text x="150" y="56">A. Mid-ocean ridge</text><text x="150" y="98" fill="#cfe3f5">B. Rift valley</text></g></svg><figcaption>1. Divergent (해양–해양) — 멀어짐</figcaption></figure>
+<figure class="fig2"><svg viewBox="0 0 300 180"><rect width="300" height="180" fill="#3e6b3a"/><rect x="0" y="0" width="148" height="180" fill="#4f7d44"/><line x1="150" y1="0" x2="150" y2="180" stroke="#ff6a2b" stroke-width="3" stroke-dasharray="8 6"/><line x1="0" y1="80" x2="150" y2="80" stroke="#e9d8a6" stroke-width="8"/><line x1="150" y1="110" x2="300" y2="110" stroke="#e9d8a6" stroke-width="8"/><g fill="#fff"><polygon points="90,150 90,110 84,110 96,95 108,110 102,110 102,150" /><polygon points="198,30 198,70 192,70 204,85 216,70 210,70 210,30"/></g><text x="150" y="20" font-family="Noto Sans KR" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">C. Transform fault</text></svg><figcaption>2. Transform — 옆으로 미끄러짐 (위에서 본 모습)</figcaption></figure>
+<figure class="fig2"><svg viewBox="0 0 300 180"><rect width="300" height="180" fill="#0f2a44"/><rect y="50" width="160" height="30" fill="#1e5d8c"/><polygon points="0,80 150,80 300,180 260,180 140,100 0,100" fill="#2d3e50"/><polygon points="150,80 300,40 300,120 210,120" fill="#6b5a45"/><polygon points="220,58 236,30 252,54" fill="#5b4636"/><circle cx="236" cy="26" r="4" fill="#ff6a2b"/><polygon points="140,80 160,80 150,96" fill="#081422"/><g font-family="Noto Sans KR" font-size="12" font-weight="700" text-anchor="middle"><text x="150" y="40" fill="#9fd0ff">D. Trench</text><text x="236" y="16" fill="#ffd2b8">E. Volcanic mountains</text><text x="60" y="130" fill="#cfe3f5">Oceanic (섭입)</text></g></svg><figcaption>3. Convergent (해양–대륙) — 해양판이 섭입</figcaption></figure>
+<figure class="fig2"><svg viewBox="0 0 300 180"><rect width="300" height="180" fill="#0f2a44"/><polygon points="0,110 90,110 130,60 150,40 170,60 210,110 300,110 300,180 0,180" fill="#6b5a45"/><polygon points="90,110 130,60 150,40 170,60 210,110" fill="#4f7d44"/><g stroke="#ffffff44" stroke-width="2" fill="none"><path d="M95 125 Q150 70 205 125"/><path d="M95 140 Q150 90 205 140"/></g><g fill="#fff"><polygon points="20,90 50,90 50,84 62,94 50,104 50,98 20,98"/><polygon points="280,90 250,90 250,84 238,94 250,104 250,98 280,98"/></g><text x="150" y="28" font-family="Noto Sans KR" font-size="12" font-weight="700" fill="#ffd2b8" text-anchor="middle">F. Mountains (Himalayas)</text></svg><figcaption>4. Convergent (대륙–대륙) — 충돌해서 산맥</figcaption></figure>
+</div>
+<p class="note">학습지 Table 1 그림 1–4 이름과 A–F 라벨도 위치를 보고 추정한 거야. 1–4 이름은 확실하고, A–F는 선생님 답을 꼭 확인해.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Boundary</th><th>How plates move (빈칸)</th><th>What forms (빈칸)</th><th>Example</th></tr></thead><tbody>
+<tr><td><b>Divergent</b></td><td><mark class="f">Move apart</mark> (서로 멀어짐)</td><td><mark class="f">Mid-ocean ridge / rift valley, new crust</mark></td><td>East African Rift</td></tr>
+<tr><td><b>Transform</b></td><td><mark class="f">Slide past each other</mark> (옆으로 엇갈림)</td><td><mark class="f">Transform fault, earthquakes</mark> (화산 X, 지각 생성·소멸 X)</td><td>San Andreas Fault</td></tr>
+<tr><td><b>Convergent</b> (ocean–continent)</td><td><mark class="f">Collide; oceanic plate subducts</mark></td><td><mark class="f">Ocean trench + volcanic mountains</mark></td><td>Mount Rainier</td></tr>
+<tr><td><b>Convergent</b> (continent–continent)</td><td><mark class="f">Collide; neither subducts</mark></td><td><mark class="f">Tall (folded) mountains</mark></td><td>Himalayas</td></tr>
+</tbody></table></div>
+<div class="ws"><p>When two oceanic plates collide, the older, denser plate subducts and a line of volcanoes called an <mark class="f">island arc</mark> forms.</p></div>
+<div class="ez"><h4>하나씩 쉽게</h4>
+<ul><li><b>Divergent(발산)</b> = "<b>Di</b>vide" 나뉜다. 판이 양쪽으로 벌어지고 그 틈으로 마그마가 올라와 새 지각이 생겨. 바다에서는 mid-ocean ridge(해령), 대륙에서는 rift valley(열곡, 길쭉하게 꺼진 골짜기).</li>
+<li><b>Transform(보존/변환)</b> = 판이 서로 <b>옆으로 스쳐 지나감</b>. 지각이 새로 생기지도 사라지지도 않아서 '보존' 경계. 걸렸다가 갑자기 미끄러지면서 <b>지진</b>이 많이 나. 화산은 없어. 예: 미국 캘리포니아 San Andreas Fault.</li>
+<li><b>Convergent(수렴)</b> = "<b>Con</b>" = 함께 → 서로 <b>충돌</b>.
+<ul><li><b>해양–대륙</b>: 해양판이 더 무거워서(dense) 대륙판 밑으로 들어감 = <b>subduction(섭입)</b>. 들어가는 곳에 깊은 골짜기 <b>trench(해구)</b>가 생기고, 내려간 판이 녹아 생긴 마그마가 올라와 대륙 위에 <b>화산 산맥</b>을 만들어. 예: Mount Rainier, 안데스 산맥.</li>
+<li><b>해양–해양</b>: 더 <b>오래되고 차가워서 무거운(older, denser)</b> 판이 섭입 → 해구 + 바다 위에 화산섬이 줄지어 생김 = <b>island arc(호상열도)</b>. 예: 일본, 알류샨 열도.</li>
+<li><b>대륙–대륙</b>: 둘 다 가벼워서 아무도 안 가라앉음 → 땅이 구겨지면서 솟아올라 <b>거대한 산맥</b>. 예: 히말라야 (인도판 + 유라시아판).</li></ul></li></ul></div>
+<div class="mem"><b>암기 팁</b>Divergent = <b>D</b>ivide(나뉨) · Convergent = <b>C</b>ollide/<b>C</b>ome together(만남) · Transform = <b>T</b>ransport sideways(옆으로)</div>
+<div class="trap"><b>시험 함정</b>① 대륙–대륙 충돌에는 화산이 <b>거의 없어</b> (섭입이 없으니까). ② Transform에는 화산 <b>없음</b>, 지진만. ③ 해양–해양에서 섭입하는 건 <b>older, denser</b> 판 (younger 아님).</div>
+</div>
+
+<div class="ls" id="L4"><h3>7. Evidence for Plate Tectonics — Figure 12<span class="pg">p.237</span></h3>
+<div class="ws"><p>● Scientists measure how fast plates move using satellites called the <mark class="f">Global Positioning System (GPS)</mark>.</p><p>● Most earthquakes and volcanoes occur near <mark class="f">plate boundaries</mark>.</p></div>
+<div class="ez"><p><b>Figure 12 읽는 법:</b> 지도에서 빨간 삼각형(active volcano)과 파란 점(earthquake epicenter)이 흰 선(plate boundary)을 따라 줄지어 있어. 특히 <b>태평양 가장자리</b>를 빙 둘러싸고 있지 → 판 경계에서 지진·화산이 생긴다는 증거. (이 띠가 Activity 2에 나오는 <b>Ring of Fire</b>.)</p>
+<p><b>GPS</b>: 땅 위 측정소의 위치를 위성으로 매년 정밀하게 재면, 판이 1년에 몇 cm 움직였는지 직접 측정할 수 있어. 판이 진짜 움직인다는 <b>직접적인 증거</b>야.</p></div>
+<div class="trap"><b>시험 함정</b>판 이동 속도를 재는 건 seismometer(지진계)가 아니라 <b>GPS 위성</b>.</div>
+</div>
+
+<div class="ls"><h3>8. Plate Motion<span class="pg">pp.238–239</span></h3>
+<div class="ws"><p>Plates move because of <mark class="f">convection currents</mark> in the mantle. Hot mantle material <mark class="f">rises</mark>, cools, and then sinks again, carrying the plates along.</p></div>
+<div class="ez"><p><b>냄비에 물 끓이는 걸 떠올려 봐.</b> 바닥(핵 쪽)에서 데워진 물은 가벼워져서 올라가고(rises), 위에서 식으면 무거워져서 다시 내려가(sinks). 이렇게 빙글빙글 도는 흐름이 <b>convection current(대류)</b>야.</p>
+<p>맨틀도 아주아주 느리게 이렇게 돌아. 맨틀 위에 올라탄 판은 컨베이어 벨트 위의 물건처럼 실려 가는 거지. 맨틀이 올라오는 곳 → 해령(divergent), 내려가는 곳 → 해구(convergent, 섭입).</p></div>
+<div class="mem"><b>암기 팁</b>Hot → <b>rises</b> / Cool → <b>sinks</b>. 뜨거운 공기 풍선이 뜨는 것과 같은 원리 (밀도 차이).</div>
+</div>
+
+<div class="ls" id="L5"><h3>9. Stress at Plate Boundaries<span class="pg">Ch.8 p.255</span></h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Stress</th><th>What it does</th><th>Boundary (빈칸)</th><th>쉬운 비유</th></tr></thead><tbody>
+<tr><td><b>Compression</b></td><td>squeezes rock together</td><td><mark class="f">Convergent</mark></td><td>종이를 양쪽에서 밀면 구겨지며 솟아오름 → 산</td></tr>
+<tr><td><b>Tension</b></td><td>pulls rock apart</td><td><mark class="f">Divergent</mark></td><td>찰흙을 양쪽에서 잡아당기면 가운데가 얇아지고 꺼짐 → 열곡</td></tr>
+<tr><td><b>Shear</b></td><td>slides rock past in opposite directions</td><td><mark class="f">Transform</mark></td><td>두 손바닥을 맞대고 반대로 비빔</td></tr>
+</tbody></table></div>
+<div class="mem"><b>암기 팁</b><b>C-C</b> (Compression–Convergent), <b>T-D</b> (Tension–Divergent, "텐-디"), <b>S-T</b> (Shear–Transform)</div>
+</div>
+
+<div class="ls"><h3>10. Landforms Created by Plate Motion<span class="pg">pp.261–265</span></h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Stress</th><th>Landforms (빈칸)</th><th>Example</th></tr></thead><tbody>
+<tr><td>Compression</td><td><mark class="f">Folded mountains, volcanic mountains / volcanic islands</mark></td><td>Himalayas, Aleutian Islands</td></tr>
+<tr><td>Tension</td><td><mark class="f">Mid-ocean ridges, rift valleys</mark></td><td>Juan de Fuca Ridge, East African Rift</td></tr>
+<tr><td>Shear</td><td><mark class="f">Strike-slip faults (offset land, e.g. bent streams/roads)</mark></td><td>San Andreas Fault</td></tr>
+</tbody></table></div>
+<div class="ws"><p>● The Himalayas formed when the Indian Plate collided with the Eurasian Plate. They still grow a few millimeters each year.</p><p>● The East African Rift is slowly splitting Africa apart. One day, a new ocean may fill the space.</p></div>
+<div class="ez"><p><b>히말라야:</b> 인도는 원래 섬처럼 떨어져 있다가 북쪽으로 이동해서 아시아(유라시아판)에 부딪혔어. 대륙–대륙 충돌이라 땅이 구겨지며 솟아올랐고, 지금도 계속 밀고 있어서 매년 몇 <b>mm</b>씩 높아져. 에베레스트가 여기 있어.</p>
+<p><b>동아프리카 열곡:</b> 아프리카 동쪽이 잡아당겨지는(tension) 중. 땅이 길게 꺼진 골짜기(rift valley)가 생겼고, 계속 벌어지면 바닷물이 들어와 <b>새로운 바다</b>가 될 수 있어. (홍해가 이런 식으로 생긴 바다야.)</p></div>
+<div class="trap"><b>시험 함정</b>히말라야 성장 속도는 <b>millimeters</b>/year, 판 이동 속도는 <b>centimeters</b>/year. 헷갈리지 마.</div>
+</div>
+
+<div class="ls"><h3>11. The Mountain-Building Cycle<span class="pg">pp.253, 269–270</span></h3>
+<div class="ws"><p>● Continents split apart at divergent boundaries and later collide again, forming new mountains. This repeating process is the mountain-building <mark class="f">cycle</mark>.</p><p>● Over time, weathering and <mark class="f">erosion</mark> wear mountains down.</p><p>● The young Rocky Mountains are high and sharp. The older Appalachian Mountains are low and rounded.</p></div>
+<div class="ez"><p>대륙은 <b>갈라지고(divergent) → 이동하고 → 다시 부딪혀서(convergent) 산을 만들고 → 깎이고 → 또 갈라지고</b>를 반복해. 판게아도 이 반복 중 한 번 모였던 상태야.</p>
+<p>산은 생긴 순간부터 <b>weathering(풍화: 암석이 부서짐)</b>과 <b>erosion(침식: 물·바람·빙하가 부서진 조각을 실어 감)</b>으로 깎여. 그래서 산의 모양으로 나이를 짐작할 수 있어:</p>
+<ul><li><b>Rocky Mountains(로키)</b>: 젊음 → 아직 덜 깎여서 <b>높고 뾰족</b></li><li><b>Appalachian Mountains(애팔래치아)</b>: 오래됨 → 오래 깎여서 <b>낮고 둥긂</b></li></ul></div>
+<div class="mem"><b>암기 팁</b>사람도 젊을 땐 각지고 나이 들면 둥글둥글해지는 것처럼 산도 Young = sharp, Old = rounded.</div>
+</div>
+
+<div class="ls" id="L6"><h3>12. Activity 1 — Tectonic Explorer</h3>
+<div class="ez"><p>Tectonic Explorer는 가상의 지구에서 판을 직접 움직여 보는 시뮬레이터야. 핵심 규칙: <b>한 번에 하나만 바꾼다 (change only ONE thing)</b> — 과학 실험의 <b>변인 통제</b>. 그래야 결과가 무엇 때문인지 알 수 있어. 그리고 화살표 사이 경계만 봐야 해 (둥근 행성 반대편은 다른 일이 일어날 수 있으니까).</p></div>
+<h4>Investigation 1: Arrow Direction → Type of Boundary</h4>
+<div class="scroll"><table class="stack"><thead><tr><th>Trial</th><th>Arrows</th><th>What happened? (빈칸)</th><th>Boundary type</th></tr></thead><tbody>
+<tr><td>A</td><td>Both arrows point away from the boundary</td><td><mark class="f">Plates moved apart; magma rose and new crust (ridge/rift) formed</mark></td><td><mark class="f">Divergent</mark></td></tr>
+<tr><td>B</td><td>Both arrows point toward the boundary</td><td><mark class="f">Plates collided; one plate sank / mountains formed</mark></td><td><mark class="f">Convergent</mark></td></tr>
+<tr><td>C</td><td>Arrows point in opposite directions, parallel to the boundary</td><td><mark class="f">Plates slid past each other; earthquakes</mark></td><td><mark class="f">Transform</mark></td></tr>
+</tbody></table></div>
+<h4>Investigation 2: Density → Which Plate Sinks?</h4>
+<div class="scroll"><table class="stack"><thead><tr><th>Trial</th><th>Density setting</th><th>Which plate sank? (빈칸)</th></tr></thead><tbody>
+<tr><td>A</td><td>Plate 1 is most dense</td><td><mark class="f">Plate 1</mark></td></tr><tr><td>B</td><td>Plate 2 is most dense</td><td><mark class="f">Plate 2</mark></td></tr></tbody></table></div>
+<div class="ws"><p>Rule: the <mark class="f">denser</mark> plate sinks. This is called <mark class="f">subduction</mark>.</p><p>On Earth, <mark class="f">oceanic</mark> crust is denser than continental crust. So when an ocean plate meets a continent, the ocean plate sinks.</p></div>
+<div class="ez"><p>물에 돌과 나무를 넣으면 돌(밀도 큼)이 가라앉지? 판도 똑같아. <b>밀도 큰 쪽이 가라앉는다</b>. 해양 지각은 무거운 현무암(basalt), 대륙 지각은 가벼운 화강암(granite)이라 해양판이 항상 대륙판 밑으로 들어가.</p></div>
+<h4>Investigation 3: Continents → Volcanoes or Mountains?</h4>
+<div class="scroll"><table class="stack"><thead><tr><th>Trial</th><th>Continents</th><th>What formed? (동그라미)</th><th>이유</th></tr></thead><tbody>
+<tr><td>A</td><td>no continents</td><td><mark class="f">trench + volcano</mark></td><td>해양–해양: 무거운 판 섭입 → 해구 + 화산섬(island arc)</td></tr>
+<tr><td>B</td><td>a continent on Plate 2 only</td><td><mark class="f">trench + volcano</mark></td><td>해양–대륙: 해양판 섭입 → 해구 + 대륙 위 화산 (Mount Rainier 타입)</td></tr>
+<tr><td>C</td><td>a continent on both plates</td><td><mark class="f">mountain</mark></td><td>대륙–대륙: 아무도 안 가라앉고 구겨짐 → 산맥 (Himalayas 타입)</td></tr>
+</tbody></table></div>
+<p class="note">시뮬레이터 탭의 "판 경계"에서 똑같이 해볼 수 있어.</p>
+</div>
+
+<div class="ls" id="L7"><h3>13. Activity 2 — Plates on the Move (AMNH)</h3>
+<div class="ez"><p>단어 변환: <b>slip = transform</b>, <b>collision = convergent (대륙–대륙)</b>, <b>spreading = divergent</b>, <b>subduction = convergent (한 판이 가라앉음)</b>.</p></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Place</th><th>Plates</th><th>Interaction</th><th>Boundary type</th><th>왜?</th></tr></thead><tbody>
+<tr><td>Mount Everest (Nepal)</td><td>Indian, Eurasian</td><td><mark class="f">Collision</mark></td><td><mark class="f">Convergent (c–c)</mark></td><td>두 대륙판 충돌 → 히말라야</td></tr>
+<tr><td>Mount Fuji (Japan)</td><td>Pacific, Philippine → Eurasian</td><td><mark class="f">Subduction</mark></td><td><mark class="f">Convergent</mark></td><td>섭입으로 생긴 화산</td></tr>
+<tr><td>Krakatau (Indonesia)</td><td>Australia-India → Eurasian</td><td><mark class="f">Subduction</mark></td><td><mark class="f">Convergent</mark></td><td>섭입 화산 (1883 대폭발)</td></tr>
+<tr><td>Kilimanjaro (Tanzania)</td><td>African (splitting)</td><td><mark class="f">Spreading</mark></td><td><mark class="f">Divergent</mark></td><td>동아프리카 열곡 옆 화산</td></tr>
+<tr><td>Izmit, Turkey (1999)</td><td>Anatolian, Eurasian</td><td><mark class="f">Slip</mark></td><td><mark class="f">Transform</mark></td><td>북아나톨리아 단층, 지진</td></tr>
+<tr><td>Iceland</td><td>N. American, Eurasian</td><td><mark class="f">Spreading</mark></td><td><mark class="f">Divergent</mark></td><td>대서양 중앙 해령이 땅 위로 드러난 곳</td></tr>
+<tr><td>Mount Etna (Italy)</td><td>African → Eurasian</td><td><mark class="f">Subduction</mark></td><td><mark class="f">Convergent</mark></td><td>아프리카판 섭입</td></tr>
+<tr><td>Chile (1960)</td><td>Nazca → S. American</td><td><mark class="f">Subduction</mark></td><td><mark class="f">Convergent</mark></td><td>역대 최대 지진 M9.5</td></tr>
+<tr><td>Mt. St. Helens (USA)</td><td>Juan de Fuca → N. American</td><td><mark class="f">Subduction</mark></td><td><mark class="f">Convergent</mark></td><td>Mount Rainier와 같은 화산대</td></tr>
+<tr><td>San Francisco (1906)</td><td>Pacific, N. American</td><td><mark class="f">Slip</mark></td><td><mark class="f">Transform</mark></td><td>San Andreas Fault</td></tr>
+<tr><td>Alaska (1964)</td><td>Pacific → N. American</td><td><mark class="f">Subduction</mark></td><td><mark class="f">Convergent</mark></td><td>미국 최대 지진</td></tr>
+<tr><td>Hawaii (USA)</td><td>Pacific over a hot spot</td><td><mark class="f">Hot spot</mark></td><td><mark class="f">Not a boundary</mark></td><td>판 한가운데, 맨틀에서 마그마 기둥이 솟는 곳</td></tr>
+</tbody></table></div>
+<div class="mem"><b>암기 팁</b>"→"(화살표)가 있으면 = 한 판이 다른 판 밑으로 = <b>subduction</b>. 화살표 없이 두 판 이름만 → 대륙끼리면 collision, 옆으로면 slip. "splitting"이나 Iceland → spreading.</div>
+<h4>Analyze 모범답안</h4>
+<div class="mod"><b>1. Two places on divergent boundaries</b><span class="en2">Iceland — mid-ocean ridge (the Mid-Atlantic Ridge). Kilimanjaro — rift valley (East African Rift).</span></div>
+<div class="mod"><b>2. Which place is not on a plate boundary? How did it form?</b><span class="en2">Hawaii. It formed over a hot spot, where hot magma rises from deep in the mantle and erupts through the middle of the Pacific Plate. As the plate moves, a chain of volcanic islands forms.</span>하와이: 핫스팟 위에서 생김. 판이 움직이면서 화산섬이 줄지어 생김.</div>
+<div class="mod"><b>3.</b><span class="en2">This chain of volcanoes and earthquakes around the Pacific Ocean is called the <mark class="f">Ring of Fire</mark>.</span></div>
+<div class="mod"><b>Exit Ticket: Why does Japan have so many earthquakes and volcanoes?</b><span class="en2">Japan is located where several (four) plates meet at convergent boundaries. The Pacific Plate and the Philippine Plate subduct under the plates Japan sits on. Subduction causes earthquakes along the sinking plate, and melted rock rises to form volcanoes. Japan is part of the Ring of Fire.</span>일본은 4개 판이 만나는 수렴 경계 → 태평양판·필리핀판 섭입 → 지진 + 마그마 상승으로 화산. 불의 고리의 일부.</div>
+</div>
+
+<div class="part"><h2>PDF 2 · Chapter 9 Earthquakes</h2><p>Lesson 1 Earthquakes pp.293–302 (17 Nov)</p></div>
+
+<div class="ls" id="E1"><h3>1. What Are Earthquakes?<span class="pg">p.293</span></h3>
+<div class="ws"><p>An <mark class="f">earthquake</mark> is the vibration of the ground caused by movement along breaks in Earth's lithosphere. These breaks are called <mark class="f">faults</mark>.</p><p>The forces that move tectonic plates push and pull on rocks along a fault. Stress builds up until the rocks suddenly break and <mark class="f">move (slip)</mark>, releasing <mark class="f">energy</mark>.</p></div>
+<div class="ez"><p><b>나무 자를 양손으로 휘는 걸 상상해 봐.</b> 조금씩 힘을 주면 자가 휘면서 버티다가(stress 축적), 한계를 넘으면 "딱!" 하고 부러지면서 진동이 손에 전해지지. 지진도 똑같아.</p>
+<ol><li>판이 움직이면서 단층(fault) 양쪽 암석을 밀고 당겨.</li><li>그런데 단층면이 거칠어서 걸려 있어 → 암석이 휘면서 <b>stress(에너지)</b>가 쌓임.</li><li>버틸 수 없을 만큼 쌓이면 암석이 갑자기 깨지고 <b>미끄러짐(move/slip)</b>.</li><li>쌓였던 <b>energy</b>가 한꺼번에 방출 → 땅이 흔들림 = <b>earthquake</b>.</li></ol>
+<p><b>fault(단층)</b> = 암석권의 깨진 틈, 그 면을 따라 암석이 움직이는 곳.</p></div>
+<div class="mod"><b>서술형 모범답안</b><span class="en2">What causes an earthquake? → Plate movement builds up stress in rocks along a fault. When the stress becomes too great, the rocks suddenly break and move, releasing energy as seismic waves.</span></div>
+</div>
+
+<div class="ls" id="E2"><h3>2. Where Do Earthquakes Occur? — Figure 2<span class="pg">p.294</span></h3>
+<div class="ws"><p>● Most earthquakes occur along <mark class="f">plate boundaries</mark>: in the oceans and along the edges of continents.</p><p>● Deep earthquakes (more than <mark class="f">70</mark> km deep) occur at <mark class="f">convergent</mark> boundaries, where the denser oceanic plate subducts into the mantle.</p><p>● Shallow earthquakes occur at <mark class="f">divergent</mark> boundaries (mid-ocean ridges) and <mark class="f">transform</mark> boundaries (San Andreas Fault).</p><p>In Tectonic Explorer, earthquakes got deeper along the sinking plate.</p></div>
+<div class="ez"><p><b>Figure 2 읽는 법:</b> 노란 점 = 얕은 지진(shallow), 진한 빨간 점 = 깊은 지진(deep). 깊은 지진은 거의 다 <b>일본, 인도네시아, 남미 서해안</b> 같은 섭입대에만 있어.</p>
+<p><b>왜 깊은 지진은 수렴 경계에서만?</b> 섭입하는 판이 맨틀 속으로 비스듬히 내려가잖아. 내려가는 판을 따라 계속 지진이 나니까, 해구 근처는 얕고 → 대륙 안쪽으로 갈수록 점점 깊어져 (수백 km까지).</p>
+<p><b>왜 발산·보존 경계는 얕은 지진만?</b> 판이 아래로 내려가지 않으니까 지각 윗부분에서만 깨져.</p></div>
+<div class="trap"><b>시험 함정</b>"Deep earthquakes occur at transform boundaries" → 틀림. 깊은 지진 = <b>convergent</b>만. (70 km 기준은 교과서 기준값)</div>
+</div>
+
+<div class="ls" id="E3"><h3>3. Faults — Table 1<span class="pg">pp.295–296</span></h3>
+<div class="figrow">
+<figure class="fig2"><svg viewBox="0 0 260 150"><rect width="260" height="150" fill="#0f2a44"/><rect x="20" y="30" width="108" height="90" fill="#4f7d44"/><rect x="132" y="50" width="108" height="90" fill="#4f7d44"/><line x1="130" y1="20" x2="130" y2="145" stroke="#ff6a2b" stroke-width="3"/><line x1="20" y1="75" x2="128" y2="75" stroke="#e9d8a6" stroke-width="6"/><line x1="132" y1="95" x2="240" y2="95" stroke="#e9d8a6" stroke-width="6"/><g fill="#fff"><polygon points="70,130 70,105 64,105 76,92 88,105 82,105 82,130"/><polygon points="184,22 184,47 178,47 190,60 202,47 196,47 196,22"/></g></svg><figcaption>1. Strike-slip — 위에서 본 모습, 수평으로 엇갈림</figcaption></figure>
+<figure class="fig2"><svg viewBox="0 0 260 150"><rect width="260" height="150" fill="#0f2a44"/><polygon points="20,30 110,30 140,140 20,140" fill="#b38a5a"/><polygon points="110,55 240,55 240,140 140,140 117,55" fill="#9a6b44"/><line x1="108" y1="20" x2="142" y2="145" stroke="#ff6a2b" stroke-width="3"/><g fill="#fff"><polygon points="70,20 30,20 30,14 18,24 30,34 30,28 70,28"/><polygon points="190,20 230,20 230,14 242,24 230,34 230,28 190,28"/></g><polygon points="170,70 182,96 176,96 176,110 164,110 164,96 158,96" fill="#ff6a2b" transform="rotate(180 170 90)"/><text x="190" y="128" font-size="11" font-family="Noto Sans KR" font-weight="700" fill="#fff" text-anchor="middle">상반 ↓</text></svg><figcaption>2. Normal — 당김(tension), 상반이 내려감</figcaption></figure>
+<figure class="fig2"><svg viewBox="0 0 260 150"><rect width="260" height="150" fill="#0f2a44"/><polygon points="20,55 110,55 135,140 20,140" fill="#b38a5a"/><polygon points="102,30 240,30 240,140 135,140" fill="#9a6b44"/><line x1="100" y1="20" x2="138" y2="145" stroke="#ff6a2b" stroke-width="3"/><g fill="#fff"><polygon points="20,20 60,20 60,14 72,24 60,34 60,28 20,28"/><polygon points="240,20 200,20 200,14 188,24 200,34 200,28 240,28"/></g><polygon points="170,60 182,86 176,86 176,100 164,100 164,86 158,86" fill="#ff6a2b"/><text x="190" y="128" font-size="11" font-family="Noto Sans KR" font-weight="700" fill="#fff" text-anchor="middle">상반 ↑</text></svg><figcaption>3. Reverse — 압축(compression), 상반이 올라감</figcaption></figure>
+</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Fault</th><th>How the rocks move (빈칸)</th><th>Stress</th><th>Plate boundary</th></tr></thead><tbody>
+<tr><td><b>Strike-slip</b></td><td><mark class="f">Rocks slide past each other horizontally in opposite directions (little up-down movement)</mark></td><td><mark class="f">Shear</mark></td><td><mark class="f">Transform</mark></td></tr>
+<tr><td><b>Normal</b></td><td><mark class="f">Hanging wall slides down relative to the footwall</mark></td><td><mark class="f">Tension</mark></td><td><mark class="f">Divergent</mark></td></tr>
+<tr><td><b>Reverse</b></td><td><mark class="f">Hanging wall is pushed up relative to the footwall</mark></td><td><mark class="f">Compression</mark></td><td><mark class="f">Convergent</mark></td></tr>
+</tbody></table></div>
+<div class="ez"><h4>Hanging wall(상반) / Footwall(하반) 구분법</h4>
+<p>단층면이 비스듬할 때 <b>단층면 위에 올라타 있는 블록 = hanging wall(상반)</b>, <b>단층면 아래 받치고 있는 블록 = footwall(하반)</b>. 옛날 광부들이 단층을 따라 굴을 팠을 때 머리 위에 걸려 있는(hanging) 쪽, 발로 딛는(foot) 쪽이라서 이런 이름이 붙었어.</p>
+<ul><li><b>Normal(정단층)</b>: 양쪽에서 잡아당기면 위에 얹힌 상반이 미끄러져 <b>내려가</b>. 중력 방향이라 "정상(normal)". → 땅이 늘어남.</li>
+<li><b>Reverse(역단층)</b>: 양쪽에서 밀면 상반이 <b>위로</b> 밀려 올라가. normal의 반대(reverse). → 땅이 짧아짐.</li>
+<li><b>Strike-slip(주향이동)</b>: 위아래가 아니라 <b>옆으로</b> 미끄러짐. 도로나 울타리가 옆으로 어긋남.</li></ul></div>
+<div class="mem"><b>암기 팁</b>정리 한 줄: <b>Normal–Tension–Divergent–Down</b> / <b>Reverse–Compression–Convergent–Up</b> / <b>Strike-slip–Shear–Transform–Sideways</b>. 학습지 그림 순서 = 1 Strike-slip, 2 Normal, 3 Reverse.</div>
+<div class="trap"><b>시험 함정</b>Normal fault는 "보통 단층"이 아니라 <b>tension(당김)</b>으로 생긴 단층. 상반이 <b>내려가</b>는 쪽이 normal.</div>
+</div>
+
+<div class="ls" id="E4"><h3>4. Focus and Epicenter — Figure 4<span class="pg">p.296</span></h3>
+<figure class="fig2"><svg viewBox="0 0 520 260"><rect width="520" height="260" fill="#0f2a44"/><rect x="40" y="60" width="440" height="190" fill="#7a5638"/><rect x="40" y="48" width="440" height="14" fill="#4f7d44"/><g fill="none" stroke="#ffffff55" stroke-width="2"><circle cx="270" cy="200" r="40"/><circle cx="270" cy="200" r="80"/><circle cx="270" cy="200" r="120"/></g><line x1="150" y1="62" x2="330" y2="250" stroke="#1a1208" stroke-width="4"/><line x1="270" y1="62" x2="270" y2="200" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/><circle cx="270" cy="200" r="8" fill="#ff3c3c"/><circle cx="270" cy="56" r="8" fill="#ff3c3c"/><g font-family="Noto Sans KR" font-size="14" font-weight="700"><text x="285" y="35" fill="#ffd2b8">A. Epicenter (진앙) — 지표, focus 바로 위</text><text x="60" y="110" fill="#fff">B. Fault</text><text x="285" y="215" fill="#ffd2b8">C. Focus (진원) — 땅속 시작점</text><text x="380" y="140" fill="#cfe3f5">D. Seismic waves</text></g></svg><figcaption>학습지 Figure 4의 라벨 위치를 보고 추정 — A Epicenter, B Fault, C Focus, D Seismic waves.</figcaption></figure>
+<div class="ws"><p>● The <mark class="f">focus</mark> is the place inside Earth where rocks first move along the fault.</p><p>● The <mark class="f">epicenter</mark> is the place on Earth's surface directly above the focus.</p></div>
+<div class="ez"><p><b>Focus(진원, hypocenter)</b> = 땅속에서 암석이 처음 깨진 <b>지점</b>. 지진의 진짜 출발점.</p><p><b>Epicenter(진앙)</b> = focus에서 수직으로 쭉 올라온 <b>지표면 위 지점</b>. "epi-" = 위(above). 뉴스에서 "진앙은 경주 남남서쪽 9 km"라고 할 때 그 위치.</p></div>
+<div class="mem"><b>암기 팁</b><b>F</b>ocus = <b>F</b>loor 아래 (땅속) / <b>E</b>picenter = <b>E</b>arth's surface (지표)</div>
+<div class="trap"><b>시험 함정</b>"The epicenter is where the rocks first break" → 틀림! 처음 깨지는 곳은 <b>focus</b>. Epicenter는 그 바로 위 지표.</div>
+</div>
+
+<div class="ls" id="E5"><h3>5. Seismic Waves<span class="pg">pp.296–297</span></h3>
+<div class="ws"><p>Energy from an earthquake travels as <mark class="f">seismic waves</mark> in all directions. The energy is strongest near the epicenter. The farther you are from the epicenter, the <mark class="f">less</mark> the ground moves.</p></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Wave</th><th>How particles move</th><th>Speed</th><th>Travels through</th></tr></thead><tbody>
+<tr><td><b>P-wave</b> (primary)</td><td><mark class="f">Back and forth, in the same direction the wave travels (compress & stretch)</mark></td><td><mark class="f">Fastest</mark></td><td><mark class="f">Solids, liquids, and gases</mark></td></tr>
+<tr><td><b>S-wave</b> (secondary)</td><td><mark class="f">Up and down (side to side), at right angles to the wave direction</mark></td><td><mark class="f">Slower than P</mark></td><td><mark class="f">Solids only</mark></td></tr>
+<tr><td><b>Surface wave</b></td><td><mark class="f">Rolling up-and-down and side-to-side motion</mark></td><td><mark class="f">Slowest</mark></td><td><mark class="f">Along Earth's surface</mark></td></tr>
+</tbody></table></div>
+<div class="ez"><p><b>슬링키(용수철 장난감)로 생각하기</b></p>
+<ul><li><b>P파</b>: 슬링키를 앞뒤로 밀었다 당기면 촘촘한 부분이 앞으로 전달되지 → 입자가 <b>진행 방향과 같은 방향(평행)</b>으로 진동. 소리도 이런 파동이야. 가장 빨라서 <b>Primary(첫 번째)</b>로 도착. 고체·액체·기체 다 통과.</li>
+<li><b>S파</b>: 줄넘기 줄 한쪽을 위아래로 흔들면 물결이 전달되지 → 입자가 <b>진행 방향에 수직</b>으로 진동. P보다 느려서 <b>Secondary(두 번째)</b>. <b>액체는 통과 못 해</b> (액체는 옆으로 흔드는 힘을 전달 못 함 → 이걸로 지구 외핵이 액체라는 걸 알아냄).</li>
+<li><b>Surface wave(표면파)</b>: 바다 물결처럼 땅이 <b>굴러가듯</b> 위아래+좌우로 움직여. 가장 느리지만 지표를 따라 오기 때문에 <b>건물 피해가 가장 큼</b>.</li></ul>
+<p>그림에서 화살표(particle motion): P파는 가로 화살표(↔), S파는 세로 화살표(↕), 표면파는 동그라미 화살표(⟳).</p></div>
+<div class="mem"><b>암기 팁</b>도착 순서 = 알파벳 순서 <b>P → S → Surface</b>. <b>P</b> = <b>P</b>ush-pull(밀고 당김), <b>S</b> = <b>S</b>hake(흔듦) & <b>S</b>olid only.</div>
+<div class="trap"><b>시험 함정</b>① 가장 피해가 큰 건 P파가 아니라 <b>surface wave</b>. ② 액체를 통과 <b>못 하는</b> 건 S파. ③ "멀수록 더 흔들린다" → 틀림, 멀수록 <b>less</b>.</div>
+</div>
+
+<div class="ls" id="E6"><h3>6. Locating an Epicenter<span class="pg">p.299</span></h3>
+<div class="ws"><p>● A <mark class="f">seismometer</mark> records ground motion as a graph called a <mark class="f">seismogram</mark>.</p><p>● The farther a station is from the epicenter, the <b>longer</b> the time between the P-wave and S-wave arrivals.</p><p>● Scientists need data from at least <b>three</b> stations to find the epicenter. This method is called <mark class="f">triangulation</mark>.</p></div>
+<div class="ez"><p><b>Seismometer(지진계)</b> = 기계, <b>seismogram(지진 기록)</b> = 그 기계가 그린 지그재그 그래프. (-meter = 측정기, -gram = 기록/그림. thermometer, diagram처럼)</p>
+<p><b>번개와 천둥처럼 생각해 봐.</b> 번개(빛)가 보이고 천둥(소리)이 늦게 들리지? 멀리서 칠수록 그 간격이 길어져. 지진도 P파(빠름)와 S파(느림)가 동시에 출발해서 <b>멀리 갈수록 도착 시간 차이(S–P interval)가 커져</b>. 그 차이로 관측소에서 진앙까지 <b>거리</b>를 계산해.</p>
+<p><b>왜 3개?</b> 관측소 하나로는 거리만 알지 방향은 몰라 → 그 거리만큼 원을 그려. 관측소 2개 → 원이 2점에서 만남. <b>3개</b> → 세 원이 만나는 <b>딱 한 점 = 진앙</b>. 이게 <b>triangulation(삼각측량)</b>.</p></div>
+<div class="trap"><b>시험 함정</b>Seismometer ≠ seismogram. 기계 vs 그래프. 관측소는 최소 <b>3</b>개.</div>
+<p class="note">시뮬레이터 탭의 "진앙 찾기"에서 직접 원 3개를 그려 봐.</p>
+</div>
+
+<div class="ls" id="E7"><h3>7. Measuring Earthquakes<span class="pg">pp.300–301</span></h3>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>Magnitude (규모)</th><th>Intensity (진도)</th></tr></thead><tbody>
+<tr><td><b>What it measures</b></td><td><mark class="f">The amount of energy released by the earthquake</mark></td><td><mark class="f">The amount of shaking and damage at a location (what people feel and see)</mark></td></tr>
+<tr><td><b>Scale</b></td><td><mark class="f">Moment magnitude scale (Richter) — numbers like 5.8, 7.2</mark></td><td><mark class="f">Modified Mercalli scale — Roman numerals I to XII</mark></td></tr>
+<tr><td><b>One earthquake</b></td><td><mark class="f">Has only ONE magnitude</mark></td><td><mark class="f">Has MANY intensities (different at each place)</mark></td></tr>
+</tbody></table></div>
+<div class="ws"><p>● Each increase of 1 in magnitude releases about <mark class="f">32</mark> times more energy.</p><p>● The largest earthquake ever recorded was magnitude <mark class="f">9.5</mark>, in Chile in 1960.</p><p>● Areas built on loose sediment shake <mark class="f">more</mark> than areas on solid bedrock.</p></div>
+<div class="ez"><p><b>전구로 비유하면:</b> magnitude = 전구 자체의 와트 수 (100W 전구는 어디서 봐도 100W, 값 하나). intensity = 내 자리에서 느끼는 밝기 (가까우면 밝고 멀면 어두움, 장소마다 다름).</p>
+<p><b>Mercalli 그림(Level I–XII):</b> I은 거의 아무도 못 느낌 → IV~V는 그릇·창문 흔들림, 자는 사람 깸 → VII~VIII은 굴뚝·담장 무너짐 → X 이상은 건물 대부분 붕괴 → XII는 완전 파괴, 땅이 물결침. 사람들이 보고 느낀 것(관찰)으로 정해.</p>
+<p><b>32배 계산:</b> 규모 1 차이 = 약 32배, 2 차이 = 32 × 32 ≈ <b>1,000배</b>, 3 차이 ≈ 32,000배. 예) 고베 7.2 vs 경주 5.8 → 1.4 차이 → 약 126배.</p>
+<p><b>느슨한 퇴적층:</b> 젤리 위의 그릇이 단단한 책상 위 그릇보다 더 많이 흔들리듯, 무른 땅(모래, 매립지)은 흔들림이 <b>증폭</b>돼. 고베 Port Island가 그 예.</p></div>
+<div class="mem"><b>암기 팁</b><b>M</b>agnitude = <b>M</b>ath(숫자, 에너지) / <b>I</b>ntensity = <b>I</b> see(내가 본 피해, 로마숫자 I~XII)</div>
+<div class="trap"><b>시험 함정</b>① 규모 1 차이는 10배가 아니라 에너지 <b>약 32배</b>. ② "한 지진은 intensity가 하나" → 틀림, <b>magnitude가 하나</b>. ③ 최대 기록: <b>9.5, Chile 1960</b> (일본 아님).</div>
+</div>
+
+<div class="ls" id="E8"><h3>8. Forecasting & Reducing Damage<span class="pg">pp.297, 302</span></h3>
+<div class="ws"><p>● Places that had earthquakes in the past will likely have earthquakes <mark class="f">again</mark>. So scientists can forecast <b>where</b> earthquakes are likely.</p><p>● But scientists cannot predict exactly <b>when</b> an earthquake will happen. Earthquakes strike suddenly, with no warning.</p><p>● Volcanic eruptions and storms often show warning signs first, so they are <b>easier</b> to predict than earthquakes.</p><p>● Not all earthquakes happen near plate boundaries. Korea is far from a plate boundary, but earthquakes still happen there (Gyeongju, 2016, magnitude 5.8).</p><p>● Engineers design <mark class="f">earthquake-resistant</mark> buildings for places with high earthquake risk.</p><p>● Earthquake early warning: P-waves travel <mark class="f">faster</mark> than S-waves and surface waves. Sensors detect the P-waves first and send alerts to people's phones before the strong shaking arrives.</p><p>Why only a few seconds? — The alert can only be sent <mark class="f">after</mark> the earthquake starts. The warning time is the short gap before the slower, more <mark class="f">damaging</mark> waves arrive.</p><p>Why does Japan have both shallow and very deep earthquakes? — Japan is at a <mark class="f">convergent</mark> boundary. The Pacific Plate <mark class="f">subducts</mark> under the plate Japan sits on, so earthquakes happen along the sinking plate, from near the surface to deep in the <mark class="f">mantle</mark>.</p></div>
+<div class="ez"><p><b>Forecast(어디) vs Predict(언제):</b> 날씨 예보처럼 "이 지역은 앞으로 30년 안에 큰 지진 확률 70%" 같은 <b>장소·확률</b>은 말할 수 있어. 하지만 "다음 주 화요일 3시"처럼 <b>정확한 시간</b>은 불가능. 화산은 땅이 부풀거나 가스가 나오는 전조, 태풍은 위성으로 보이니까 더 쉬워.</p>
+<p><b>경주 지진(2016, M5.8):</b> 한국은 판 경계에서 멀지만 판 내부에도 오래된 단층이 있어서 지진이 날 수 있어. 한국 관측 사상 최대급.</p>
+<p><b>조기경보 원리:</b> P파는 빠르지만 약하고, 피해를 주는 건 늦게 오는 S파·표면파야. 진앙 근처 센서가 P파를 잡으면 즉시 휴대폰으로 경보 → 강한 흔들림이 오기 전 몇 초~몇십 초 확보. 하지만 지진이 <b>일어난 뒤(after)</b>에야 감지할 수 있으니까 미리 알려주는 "예측"은 아니야. 진앙에 아주 가까우면 경보보다 흔들림이 먼저 와.</p>
+<p><b>Earthquake-resistant buildings:</b> 흔들려도 무너지지 않게 철근 보강, 유연한 구조, 건물 밑 고무 패드(base isolation) 등.</p></div>
+<div class="mod"><b>서술형 모범답안</b><span class="en2">Why can early warning give only a few seconds of warning? → Because the alert can only be sent after the earthquake starts. Sensors detect the fast P-waves first, so the warning time is only the short gap before the slower, more damaging S-waves and surface waves arrive.</span></div>
+<div class="mod"><b>서술형 모범답안</b><span class="en2">Why does Japan have both shallow and deep earthquakes? → Japan is at a convergent boundary. The Pacific Plate subducts under the plate Japan sits on. Earthquakes happen along the sinking plate, so they are shallow near the trench and get deeper (into the mantle) farther inland.</span></div>
+<div class="trap"><b>시험 함정</b>"Scientists can predict exactly when an earthquake will happen" → 틀림. "Earthquakes only happen at plate boundaries" → 틀림 (경주).</div>
+</div>
+
+<div class="part"><h2>PDF 3 · Kobe Earthquake Video Worksheet</h2><p>Seconds From Disaster: Kobe Earthquake (19 Nov)</p></div>
+
+<div class="ls" id="K0"><h3>Vocabulary</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Word</th><th>워크시트 정의</th><th>쉬운 뜻</th></tr></thead><tbody>
+<tr><td><b>fault</b></td><td>a crack in Earth's crust where rocks move past each other</td><td>단층, 암석이 움직이는 균열</td></tr>
+<tr><td><b>focus (hypocenter)</b></td><td>the point underground where an earthquake begins</td><td>진원, 땅속 시작점</td></tr>
+<tr><td><b>epicenter</b></td><td>the point on Earth's surface directly above the focus</td><td>진앙, 진원 바로 위 지표</td></tr>
+<tr><td><b>magnitude</b></td><td>a number that describes how much energy an earthquake releases</td><td>규모, 에너지 크기</td></tr>
+<tr><td><b>foreshock</b></td><td>a smaller earthquake that happens before a larger one</td><td>전진, 본진 전의 작은 지진 (fore = 앞)</td></tr>
+<tr><td><b>tectonic plate</b></td><td>a large moving piece of Earth's lithosphere</td><td>판</td></tr>
+<tr><td><b>liquefaction</b></td><td>when shaking makes wet, loose soil act like a liquid</td><td>액상화, 젖은 흙이 액체처럼 변함</td></tr>
+<tr><td><b>pancake collapse</b></td><td>when a heavy roof or floor falls straight down and crushes the floors below</td><td>팬케이크처럼 층층이 납작하게 내려앉는 붕괴</td></tr>
+</tbody></table></div></div>
+
+<div class="ls" id="K1"><h3>STOP 1: Kobe Before the Earthquake<span class="pg">0:00–6:50</span></h3>
+<div class="ws"><p>Kobe is squeezed between the Rokko Mountains and Osaka Bay. Its huge port is built on artificial islands made by dumping soil into the sea. Beneath the city, the ground is full of <mark class="f">faults</mark>, about 20 km below the surface. Even so, Kobe had not had a major earthquake in 400 years.</p><p>Japan has about 1,000 earthquakes every year. On January 16, 1995, scientists recorded small tremors from beneath the Akashi Channel, about 15 km southwest of Kobe. The first one measured magnitude 3.6. Normally, this area has about five tremors above magnitude 1.5 in a whole year. That night there were four in about five and a half hours.</p></div>
+<div class="ez"><p>고베는 산(Rokko)과 바다(Osaka Bay) 사이에 끼어 있어서 땅이 좁아. 그래서 바다에 흙을 쏟아부어 <b>인공섬</b>(Port Island)을 만들고 거기에 항구를 지었어 → 나중에 액상화의 원인!</p>
+<p>도시 밑 약 20 km에 단층이 가득했지만 400년 동안 큰 지진이 없었어. 1월 16일 밤, 보통 1년에 5번 있을 진동이 5시간 반 만에 4번 → 지금 보면 <b>foreshock(전진)</b>이었어.</p></div>
+<div class="mod"><b>Think: Why were people in Kobe not worried about earthquakes?</b><span class="en2">Because Kobe had not had a major earthquake in 400 years, so people thought Kobe was safe from big earthquakes, even though there were many faults under the city.</span>400년 동안 큰 지진이 없어서 안전하다고 생각했음.</div>
+<div class="mod"><b>Think: Should the scientists have warned the public about the tremors? Explain.</b><span class="en2">(Sample) No — small tremors happen often in Japan, and most are not followed by a big earthquake. Scientists could not know these were foreshocks until after the main earthquake, so a warning might have caused panic for nothing. (Other view: Yes — the number of tremors was unusual, so a general warning to be prepared could have saved lives.)</span>정답이 정해진 문제가 아니라 의견+이유를 쓰면 돼. "전진인지는 본진 후에야 알 수 있다"는 포인트를 꼭 넣어.</div>
+</div>
+
+<div class="ls"><h3>STOP 2: The Earthquake Strikes<span class="pg">6:50–12:26</span></h3>
+<div class="ws"><p>The earthquake struck on <b>January 17, 1995, at 5:46 a.m.</b> A tour bus was driving on the Hanshin Expressway, a freeway raised above the city on pillars.</p><p>At the Port Island fire station, a firefighter saw <mark class="f">water</mark> spurting up through cracks in the ground. The observatory found that the epicenter was near Awaji Island, about 15 km from Kobe. The magnitude was <b>7.2</b>. The violent shaking lasted only about <b>14 seconds</b>.</p></div>
+<div class="ez"><p>새벽 5시 46분이라 대부분 사람들이 집에서 자고 있었어 → 집이 무너지면서 사망자가 많았던 이유. 14초밖에 안 흔들렸는데 도시가 엄청 파괴됐어.</p></div>
+<div class="mod"><b>Predict: Why did water come up out of the ground at Port Island?</b><span class="en2">It was not a broken pipe. The shaking caused liquefaction: the loose, wet sand was packed together and the groundwater was forced up to the surface.</span>(STOP 7에서 확인 → 액상화)</div>
+<div class="mem"><b>암기 팁</b>숫자 세트: <b>1995.1.17 · 5:46 a.m. · M7.2 · 14초 · 15 km(진앙 거리, 진원 깊이 둘 다 약 15 km)</b></div>
+</div>
+
+<div class="ls" id="K3"><h3>STOP 3: After the Shaking<span class="pg">12:26–22:10</span></h3>
+<div class="ws"><p>Thousands of people were trapped in collapsed wooden houses. Broken gas pipes started fires across the city.</p><p>The earthquake also broke the water mains, so firefighters had to pump water from the sea. Emergency vehicles could not move easily because the streets were blocked by <mark class="f">rubble (collapsed buildings)</mark>.</p><p>People killed <b>5,502</b> · People left homeless <b>more than 235,000</b> · Buildings destroyed <b>more than 100,000</b></p><p>Help from the national government took almost <mark class="f">(영상 확인)</mark> to arrive.</p></div>
+<div class="ez"><p>지진이 멈춘 뒤에도 위험이 계속됐어: 가스관 파열 → <b>화재</b>, 수도관 파열 → 불 끌 물 없음(바닷물 사용), 도로는 무너진 잔해로 막혀 구조대가 못 들어감, 정부 지원도 늦음.</p>
+<p class="note">"Help took almost ___"의 숫자는 학습지에 없고 영상에서만 나와. 수업 때 적은 답을 확인해.</p></div>
+<div class="mod"><b>Think: Name two dangers after the shaking stopped that put trapped people at risk.</b><span class="en2">1) Fires — broken gas pipes started fires that spread through collapsed wooden houses. 2) Rescue delays — streets were blocked by rubble and water mains were broken, so rescuers and firefighters could not reach people quickly.</span></div>
+<div class="trap"><b>시험 함정</b>5,502 = 사망자 / 235,000+ = 이재민(homeless) / 100,000+ = 파괴된 건물. 숫자 섞지 마.</div>
+</div>
+
+<div class="ls"><h3>STOP 4: Why Did Kobe Get a Direct Hit?<span class="pg">22:10–27:40</span></h3>
+<div class="ws"><p>Japan sits on the boundaries of <mark class="f">four</mark> tectonic plates. The nearest plate boundary to Kobe, the Nankai Trough, is about 200 km away.</p><p>The epicenter near Awaji Island should not have caused so much damage 15 km away in Kobe. Scientists discovered a previously unknown fault beneath the Akashi Channel. It linked the Awaji fault to a fault directly under Kobe.</p><p>The rupture raced along the fault at about 9,000 km/h, and the fault under the city broke about six seconds later. The earthquake released energy like a 65-kiloton nuclear bomb.</p><p>Even today, it is impossible to predict an earthquake.</p></div>
+<div class="ez"><p>일본 = 4개 판(Pacific, Philippine Sea, Eurasian, North American)의 경계. 그런데 고베는 가장 가까운 판 경계(Nankai Trough)에서 200 km나 떨어져 있었어.</p>
+<p>진앙은 Awaji 섬 근처였는데, 알려지지 않았던 단층이 Awaji 단층과 고베 밑 단층을 <b>이어 주고 있었어</b>. 그래서 파열이 시속 9,000 km로 단층을 타고 달려와 6초 뒤 <b>고베 바로 밑</b>의 단층까지 깨진 거야. 도시 바로 밑에서 지진이 난 것과 같아서 피해가 엄청났지.</p></div>
+<div class="mod"><b>Think: Why can't small tremors be used to predict a big earthquake?</b><span class="en2">Because small tremors happen all the time, and most of them are not followed by a big earthquake. We can only know that a tremor was a foreshock after the big earthquake has already happened.</span>작은 진동은 자주 일어나고 대부분 큰 지진으로 이어지지 않음. 전진인지는 본진 후에야 앎.</div>
+</div>
+
+<div class="ls" id="K5"><h3>STOP 5: Traditional Japanese Houses<span class="pg">27:40–30:55</span></h3>
+<div class="ws"><p>About 4,900 of the victims died in traditional timber-framed Japanese houses.</p><p>● These houses had a heavy tiled roof weighing about <mark class="f">(영상 확인)</mark>. ● The roof sat on thin wooden posts. ● The walls were made of plaster and bamboo, so they gave no structural strength.</p><p>When the earthquake struck, nothing stopped the house from swaying. The heavy roof fell straight down and crushed the floors below. This is called a <mark class="f">pancake collapse</mark>.</p><p>The heavy roofs were built to protect the houses from <mark class="f">typhoons</mark>, not earthquakes.</p></div>
+<div class="ez"><p>5,502명 중 약 4,900명이 전통 목조 가옥에서 사망 → 가장 큰 사망 원인!</p>
+<p><b>왜 무너졌나:</b> 엄청 무거운 기와 지붕 + 그걸 받치는 얇은 나무 기둥 + 힘을 못 버티는 벽(회반죽·대나무). 흔들리기 시작하자 옆으로 흔들림을 막아 줄 것(벽 강도)이 없어서 기둥이 부러지고, 지붕이 <b>그대로 수직으로 떨어져</b> 아래층을 납작하게 짓눌렀어 = pancake collapse.</p>
+<p><b>왜 지붕이 무거웠나:</b> 일본은 태풍(typhoon)이 많아서, 강풍에 지붕이 날아가지 않게 일부러 무겁게 만들었어.</p>
+<p class="note">지붕 무게 숫자는 학습지에 없고 영상에서만 나와. 수업 때 적은 답을 확인해.</p></div>
+<div class="mod"><b>Think: Explain why the heavy roof was helpful in one disaster but deadly in another.</b><span class="en2">In a typhoon, the heavy roof is helpful because its weight keeps it from being blown away by strong winds. In an earthquake, the heavy roof is deadly because the shaking breaks the thin wooden posts, and the heavy roof falls straight down and crushes the people below (pancake collapse).</span></div>
+</div>
+
+<div class="ls"><h3>STOP 6: The Hanshin Expressway<span class="pg">30:55–38:50</span></h3>
+<div class="ws"><p>The Hanshin Expressway was built in 1969 and was designed to survive a magnitude 8.1 earthquake. Still, the earthquake damaged or destroyed over half of its pillars.</p><p>Near the bus — the steel fixings holding the road to the pillars sheared apart. The heavy road sections crashed into each other like hammer blows and were pushed off the pillars.</p><p>4.5 km further — the concrete pillars snapped where the inner layer of steel bars stopped, 1.5 m above the ground.</p><p>The focus of the earthquake was only about 15 km deep. Because it was so <mark class="f">shallow</mark>, the ground shook more than <mark class="f">twice</mark> as violently as the 1964 building codes allowed for.</p><p>The building codes were updated after the expressway was built, but the new rules only applied to new structures.</p></div>
+<div class="ez"><p>M8.1에도 버티게 설계했는데 M7.2에 무너졌어. 왜?</p>
+<ul><li>규모(magnitude)는 작아도 <b>진원이 얕고(15 km) 도시 바로 밑</b>이라 실제 흔들림(intensity)이 훨씬 셌어. → Ch.9의 magnitude vs intensity 차이를 보여주는 예!</li>
+<li>고정장치가 끊어져 도로 덩어리끼리 망치처럼 부딪힘.</li>
+<li>기둥 속 철근이 1.5 m 높이에서 끝나서, 그 부분이 약점이 되어 부러짐.</li>
+<li>건축 기준은 고쳐졌지만 <b>새 건물에만</b> 적용돼서 옛날 도로는 그대로였음.</li></ul></div>
+<div class="mod"><b>Think: Why does a shallow focus cause stronger shaking at the surface?</b><span class="en2">Because the seismic waves travel a shorter distance from the focus to the surface, so they lose less energy and spread out less before they arrive. More energy reaches the surface, so the shaking is stronger.</span>진원에서 지표까지 거리가 짧아서 에너지가 덜 퍼지고 덜 약해진 채 도착.</div>
+<div class="trap"><b>시험 함정</b>8.1 = 고속도로 설계 기준 규모, 7.2 = 실제 고베 지진 규모.</div>
+</div>
+
+<div class="ls" id="K7"><h3>STOP 7: Liquefaction at the Port<span class="pg">38:50–44:10</span></h3>
+<div class="ws"><p>The port was so badly damaged that it was out of action for over two years. Nine kilometers of concrete dock walls fell into the sea.</p><p>Port Island was built on land reclaimed from the sea, using sandy soil from the Rokko Mountains. Just below the surface, the soil was loosely packed and saturated with water.</p><p>The shaking packed the sand grains tightly together. This forced the water up to the surface under high pressure. This is called <mark class="f">liquefaction</mark>. It was first caught on film in Niigata, Japan, in 1964.</p></div>
+<div class="ez"><p><b>액상화 단계별:</b></p><ol><li>Port Island = 산에서 가져온 모래로 바다를 메운 땅. 모래가 <b>느슨하게</b> 쌓여 있고 알갱이 사이사이가 <b>물로 꽉 차 있음</b>.</li><li>흔들리면 모래 알갱이들이 <b>촘촘하게 다져짐</b> (빈틈이 줄어듦).</li><li>빈틈에 있던 물이 갈 곳이 없어져서 <b>높은 압력으로 위로 뿜어져 나옴</b> → 소방관이 본 물!</li><li>그동안 땅은 알갱이끼리 버티지 못하고 <b>액체처럼</b> 변해 → 건물이 기울고 부두 벽이 바다로 무너짐.</li></ol>
+<p><b>커피 가루 예시:</b> 젖은 커피 가루를 통에 느슨하게 담고 톡톡 치면, 가루가 가라앉으며 다져지고 위로 물이 올라와. 그동안 위에 올려둔 물건은 푹 가라앉지. 이게 액상화야.</p></div>
+<div class="mod"><b>Think: Explain liquefaction using the coffee grounds example.</b><span class="en2">When you shake or tap a container of loose, wet coffee grounds, the grounds pack down tightly and water rises to the top. In the same way, shaking packed the loose, wet sand at Port Island, forced the water up, and made the ground act like a liquid so buildings and walls sank or fell.</span></div>
+<div class="mod"><b>Check your prediction: What was the water? Was it a broken pipe?</b><span class="en2">No, it was not a broken pipe. It was groundwater forced up by liquefaction.</span></div>
+</div>
+
+<div class="ls"><h3>STOP 8: Rebuilding Kobe<span class="pg">44:10–46:54</span></h3>
+<div class="ws"><p>● The port's dock walls were rebuilt with much deeper foundations. ● New houses have solid walls and light roofs. ● Expressway columns got more reinforcing bars and steel sheathing. ● Japan created a national disaster strategy so rescuers can respond quickly. In the 2004 Niigata earthquake, rescue teams arrived within hours.</p></div>
+<div class="ez"><p>각 문제에 대한 해결책을 짝지어 외우면 쉬워:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>문제 (원인)</th><th>해결책</th></tr></thead><tbody>
+<tr><td>Liquefaction → 부두 벽 붕괴</td><td>훨씬 <b>깊은 기초(deeper foundations)</b> — 단단한 땅까지 박음</td></tr>
+<tr><td>무거운 지붕 → pancake collapse</td><td><b>가벼운 지붕 + 단단한 벽(solid walls, light roofs)</b></td></tr>
+<tr><td>기둥이 철근 끝나는 곳에서 부러짐</td><td><b>철근 추가(more reinforcing bars) + 강철 피복(steel sheathing)</b></td></tr>
+<tr><td>정부 지원 늦음</td><td><b>국가 재난 전략</b> → 2004 니가타 지진 때 몇 시간 안에 구조대 도착</td></tr>
+</tbody></table></div></div>
+<div class="mod"><b>Reflect: If you were designing a building in Kobe today, what three features would you include?</b><span class="en2">1) A light roof and solid, strong walls — so the roof cannot crush the floors below (no pancake collapse). 2) Deep foundations that reach solid ground — so liquefaction of loose, wet soil cannot make the building sink or tilt. 3) Extra steel reinforcing bars in the columns (and steel sheathing) — so the columns bend instead of snapping during strong shaking.</span>세 가지 = 가벼운 지붕+튼튼한 벽 / 깊은 기초 / 철근 보강. 각각 "so ~" 이유를 꼭 붙여.</div>
+</div>
+
+<div class="part"><h2>다 읽었으면</h2><p>③ 빈칸 정답을 가리기 모드로 셀프 테스트 → ④ 시뮬레이터 → ⑥ 모의고사 순서로 해봐.</p></div>
+</div></section>
+
+<section class="view" id="v-summary"><div class="wrap">
+<h2>한 장 요약 — 시험 직전 훑어보기용</h2>
+<div class="tip">시험이 영어로 나올 가능성이 크니까 <span class="en">파란 굵은 글씨</span>(영어 용어)는 철자까지 외워 둬.</div>
+
+<h3><span class="tag">Ch.7 L1–2</span>대륙이 움직인다는 증거</h3>
+<div class="grid2">
+<div class="box"><h3>Pangaea & Wegener</h3><ul>
+<li>약 100년 전 독일 과학자 <span class="en">Alfred Wegener</span> → 모든 대륙이 하나의 초대륙 <span class="en">Pangaea</span>였다고 주장 (continental drift).</li>
+<li>지금도 지표는 1년에 몇 <span class="en">centimeters</span>씩 움직임.</li>
+<li>과학자들이 안 믿은 이유: 대륙이 <b>어떻게(how)·왜</b> 움직이는지 설명 못 함. 증거는 <span class="en">seafloor</span>(해저)에 숨어 있었음.</li></ul></div>
+<div class="box"><h3>4가지 증거 (Clue)</h3><ul>
+<li><span class="en">Continent fit</span> (puzzle) — 남아메리카·아프리카 해안선이 퍼즐처럼 맞음</li>
+<li><span class="en">Climate evidence</span> — 지금은 너무 따뜻한 곳에 빙하 퇴적물(glacial deposits)</li>
+<li><span class="en">Fossil evidence</span> — 식물 화석 <span class="en">Glossopteris</span>가 멀리 떨어진 대륙들에서 발견</li>
+<li><span class="en">Rock evidence</span> — 바다 건너 대륙끼리 산맥·암석 종류가 일치</li></ul></div>
+<div class="box"><h3>Seafloor Spreading (해저 확장)</h3><ul>
+<li><span class="en">mid-ocean ridge</span>(중앙 해령)에서 magma 상승 → lava 분출 → 식어서 <b>new oceanic crust</b> 생성</li>
+<li>해령에 <b>가까울수록 younger</b>(젊은) 지각, 멀수록 older</li>
+<li>해저가 퍼지면 → 대륙도 움직여야 함 (Wegener 아이디어 뒷받침)</li></ul></div>
+</div>
+
+<h3><span class="tag">Ch.7 L3</span>판 구조론 (Theory of Plate Tectonics)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>경계 Boundary</th><th>판의 움직임</th><th>생기는 지형</th><th>스트레스</th><th>예시</th></tr></thead><tbody>
+<tr><td><span class="en">Divergent</span> 발산</td><td>서로 멀어짐 (apart)</td><td>mid-ocean ridge, rift valley, 새 지각</td><td>Tension</td><td>East African Rift, Iceland, Juan de Fuca Ridge</td></tr>
+<tr><td><span class="en">Transform</span> 보존(변환)</td><td>서로 미끄러져 지나감 (slide past)</td><td>transform fault, 지진 (화산 X)</td><td>Shear</td><td>San Andreas Fault, Izmit(Turkey)</td></tr>
+<tr><td><span class="en">Convergent</span> ocean–continent</td><td>충돌, 해양판이 섭입 (subducts)</td><td>ocean trench + 화산 산맥 (volcanic mountains)</td><td>Compression</td><td>Mount Rainier, Mt. St. Helens, Andes(Chile)</td></tr>
+<tr><td><span class="en">Convergent</span> ocean–ocean</td><td>충돌, 더 오래되고 무거운 판이 섭입</td><td>trench + <span class="en">island arc</span>(호상열도)</td><td>Compression</td><td>Japan, Aleutian Islands</td></tr>
+<tr><td><span class="en">Convergent</span> continent–continent</td><td>충돌, 섭입 없음</td><td>높은 습곡 산맥 (tall mountains)</td><td>Compression</td><td>Himalayas (Indian + Eurasian)</td></tr>
+</tbody></table></div>
+<div class="grid2" style="margin-top:18px">
+<div class="box"><h3>판 기본</h3><ul><li>지표는 거대한 <span class="en">puzzle</span>처럼 맞물린 판들로 나뉨</li><li>가장 큰 판: <span class="en">Pacific Plate</span></li><li>판의 속도 측정: <span class="en">GPS</span> (Global Positioning System) 위성</li><li>지진·화산 대부분 <span class="en">plate boundaries</span> 근처</li></ul></div>
+<div class="box"><h3>판이 움직이는 이유</h3><ul><li>맨틀의 <span class="en">convection currents</span>(대류)</li><li>뜨거운 맨틀 물질이 <span class="en">rises</span> → 식음 → 다시 sinks, 판을 함께 운반</li></ul></div>
+<div class="box"><h3>Density 규칙</h3><ul><li><b>더 dense(밀도 큰) 판이 가라앉음</b> = <span class="en">subduction</span></li><li><span class="en">Oceanic crust</span>가 continental crust보다 dense → 해양판이 대륙판 밑으로</li></ul></div>
+</div>
+
+<h3><span class="tag">Ch.8</span>지형과 조산 운동</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Stress</th><th>하는 일</th><th>경계</th><th>단층</th><th>지형 · 예시</th></tr></thead><tbody>
+<tr><td><span class="en">Compression</span></td><td>암석을 눌러 압축 (squeezes)</td><td>Convergent</td><td>Reverse</td><td>습곡 산맥·화산 열도 — Himalayas, Aleutian Islands</td></tr>
+<tr><td><span class="en">Tension</span></td><td>잡아당겨 늘림 (pulls apart)</td><td>Divergent</td><td>Normal</td><td>해령·열곡 — Juan de Fuca Ridge, East African Rift</td></tr>
+<tr><td><span class="en">Shear</span></td><td>반대 방향으로 미끄러짐</td><td>Transform</td><td>Strike-slip</td><td>단층·어긋난 지형 — San Andreas Fault</td></tr>
+</tbody></table></div>
+<div class="box" style="margin-top:14px"><ul>
+<li>Himalayas = Indian Plate + Eurasian Plate 충돌, 지금도 매년 몇 mm씩 높아짐</li>
+<li>East African Rift → 아프리카가 갈라지는 중, 언젠가 새로운 바다(ocean)가 생길 수도</li>
+<li>대륙이 divergent에서 갈라지고 → 다시 충돌해 산맥 형성 → 반복 = <span class="en">mountain-building cycle</span></li>
+<li>Weathering + <span class="en">erosion</span>이 산을 깎음 → 젊은 Rocky Mountains: 높고 뾰족 / 오래된 Appalachian Mountains: 낮고 둥긂</li></ul></div>
+
+<h3><span class="tag">Ch.9</span>지진 Earthquakes</h3>
+<div class="grid2">
+<div class="box"><h3>정의 & 위치</h3><ul>
+<li><span class="en">Earthquake</span> = 암석권의 균열(<span class="en">faults</span>)을 따라 움직이며 생긴 땅의 진동</li>
+<li>Stress 축적 → 암석이 갑자기 깨지고 <b>move(slip)</b> → <b>energy</b> 방출</li>
+<li>대부분 <span class="en">plate boundaries</span>를 따라 발생</li>
+<li>Deep(약 70 km 이상) → <b>convergent</b> (섭입판 따라 점점 깊어짐)</li>
+<li>Shallow → <b>divergent</b>(해령) & <b>transform</b>(San Andreas)</li></ul></div>
+<div class="box"><h3>단층 3종 Faults</h3><ul>
+<li><span class="en">Strike-slip</span>: 수평으로 반대 방향 미끄러짐 · Shear · Transform</li>
+<li><span class="en">Normal</span>: 상반(hanging wall)이 <b>아래로</b> · Tension · Divergent</li>
+<li><span class="en">Reverse</span>: 상반이 <b>위로</b> · Compression · Convergent</li></ul>
+<p style="margin:.6em 0 0;color:var(--mut);font-size:14px">학습지 그림 1 = Strike-slip, 2 = Normal, 3 = Reverse</p></div>
+<div class="box"><h3>Focus vs Epicenter</h3><ul>
+<li><span class="en">Focus</span>(진원, hypocenter): 땅속에서 암석이 처음 움직인 곳</li>
+<li><span class="en">Epicenter</span>(진앙): focus <b>바로 위</b> 지표면</li>
+<li>에너지는 <span class="en">seismic waves</span>로 사방에 퍼짐 → epicenter에서 멀수록 <b>less</b> 흔들림</li></ul></div>
+</div>
+<div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>Wave</th><th>입자 운동</th><th>속도</th><th>통과 매질</th><th>특징</th></tr></thead><tbody>
+<tr><td><span class="en">P-wave</span> (primary)</td><td>앞뒤로 압축·팽창, 진행 방향과 <b>평행</b></td><td>가장 빠름 (fastest)</td><td>고체·액체·기체</td><td>제일 먼저 도착 → 조기경보에 사용</td></tr>
+<tr><td><span class="en">S-wave</span> (secondary)</td><td>위아래, 진행 방향과 <b>수직</b></td><td>중간 (P보다 느림)</td><td><b>고체만</b> (액체 X)</td><td>두 번째 도착</td></tr>
+<tr><td><span class="en">Surface wave</span></td><td>구르듯 위아래+좌우 (rolling)</td><td>가장 느림 (slowest)</td><td>지표면을 따라</td><td><b>피해가 가장 큼</b></td></tr>
+</tbody></table></div>
+<div class="grid2" style="margin-top:18px">
+<div class="box"><h3>진앙 찾기</h3><ul><li><span class="en">Seismometer</span>(지진계)가 기록 → 그래프 <span class="en">seismogram</span></li><li>관측소가 멀수록 P–S 도착 시간 차이가 <b>길어짐</b></li><li>최소 <b>3개</b> 관측소 필요 = <span class="en">triangulation</span></li></ul></div>
+<div class="box"><h3>Magnitude vs Intensity</h3><ul><li><span class="en">Magnitude</span>: 방출된 <b>에너지</b> · moment magnitude scale · 지진 하나에 <b>값 하나</b></li><li><span class="en">Intensity</span>: 관측된 <b>흔들림·피해</b> · Modified Mercalli scale (I–XII, 로마숫자) · <b>장소마다 다름</b></li><li>규모 1 증가 → 에너지 약 <b>32배</b> (2 증가 → 약 1,000배)</li><li>최대 기록: <b>9.5</b>, Chile 1960</li><li>느슨한 퇴적층(loose sediment)은 단단한 기반암보다 <b>더 많이</b> 흔들림</li></ul></div>
+<div class="box"><h3>예보 & 피해 줄이기</h3><ul><li>과거에 지진 난 곳은 <b>again</b> 날 가능성 큼 → <b>where</b>는 forecast 가능, <b>when</b>은 예측 불가</li><li>화산·태풍은 전조가 있어 지진보다 예측 쉬움</li><li>판 경계가 아니어도 지진 남: 경주 2016, 규모 5.8</li><li><span class="en">Earthquake-resistant</span> buildings</li><li>조기경보: P파가 S파·표면파보다 <b>faster</b> → 경보는 지진이 시작된 <b>after</b>에만 가능 → 더 <b>damaging</b> 파가 오기 전 몇 초</li><li>일본에 얕은+깊은 지진: <b>convergent</b> 경계, Pacific Plate가 <b>subducts</b>, 맨틀(mantle) 깊이까지</li></ul></div>
+</div>
+
+<h3><span class="tag">영상</span>Seconds From Disaster: Kobe Earthquake</h3>
+<div class="grid2">
+<div class="box"><h3>사실 정리</h3><ul>
+<li>Kobe: Rokko Mountains와 Osaka Bay 사이, 항구는 흙을 메운 <b>인공섬</b>(Port Island)</li>
+<li>도시 밑 약 20 km에 <b>faults</b>가 가득, 그런데 400년간 큰 지진 없음 → 사람들이 걱정 안 함</li>
+<li>1995.1.16 밤: Akashi Channel 밑 작은 진동(foreshock) 4번/5.5시간 (보통 1년에 5번)</li>
+<li><b>1995.1.17 오전 5:46</b>, 규모 <b>7.2</b>, 진앙 Awaji Island 근처(Kobe에서 약 15 km), 흔들림 약 <b>14초</b></li>
+<li>사망 <b>5,502</b>명 · 이재민 23만 5천+ · 건물 10만+ 파괴</li>
+<li>가스관 파열 → 화재, 수도관 파열 → 바닷물 펌프, 도로는 rubble(잔해)로 막힘</li></ul></div>
+<div class="box"><h3>왜 Kobe가 직격탄?</h3><ul>
+<li>일본은 <b>4개</b> 판의 경계 위. 가장 가까운 경계 Nankai Trough는 약 200 km</li>
+<li>Akashi Channel 밑 <b>알려지지 않은 단층</b>이 Awaji 단층과 Kobe 밑 단층을 연결</li>
+<li>파열이 약 9,000 km/h로 질주, 약 6초 뒤 도시 밑 단층 파괴 · 65킬로톤 핵폭탄급 에너지</li>
+<li>Focus 깊이 약 <b>15 km</b> → <b>shallow</b>라서 1964년 건축 기준보다 2배 이상 강하게 흔들림</li>
+<li>작은 진동(전진)은 큰 지진 <b>후에야</b> 전진이었다는 걸 알 수 있음 → 지금도 예측 불가</li></ul></div>
+<div class="box"><h3>피해 원인 & 재건</h3><ul>
+<li>사망자 약 4,900명이 전통 목조 가옥에서: 무거운 기와 지붕 + 얇은 기둥 + 벽(회반죽·대나무)은 구조 강도 없음 → <span class="en">pancake collapse</span></li>
+<li>무거운 지붕은 <b>typhoons</b>(태풍)에 대비한 것</li>
+<li>Hanshin Expressway(1969, M8.1 견디게 설계): 강철 고정장치 전단 파괴 / 콘크리트 기둥이 철근 끝나는 1.5 m 지점에서 부러짐. 개정 기준은 <b>새 건물에만</b> 적용</li>
+<li>Port Island: <span class="en">liquefaction</span> — 흔들림이 모래 알갱이를 촘촘히 → 물이 고압으로 솟음 (소방관이 본 물 = 수도관 아님!). 1964 Niigata에서 처음 촬영. 항구 2년 이상 마비, 부두벽 9 km 붕괴</li>
+<li>재건: 부두벽 더 깊은 기초 · 단단한 벽+가벼운 지붕 · 기둥에 철근 추가+강철 피복 · 국가 재난 전략 (2004 Niigata는 몇 시간 안에 구조대 도착)</li></ul></div>
+</div>
+</div></section>
+
+<style>
+.ak{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+.ak ol{margin:0;padding-left:1.3em}.ak li{margin:5px 0}
+.ak b{color:var(--magma)}
+.flag{font-size:13px;color:var(--mut)}
+.hide-ans .ak b{background:var(--ink);color:transparent;border-radius:4px;cursor:pointer}
+.hide-ans .ak b.show{background:none;color:var(--magma)}
+</style>
+<section class="view" id="v-answers"><div class="wrap">
+<h2>학습지 빈칸 정답</h2>
+<p style="color:var(--mut)">학습지 순서대로. <b>가리기 모드</b>를 켜면 정답이 검게 가려지고, 눌러야 보여 → 셀프 테스트용. <span class="flag">(※ 표시)는 학습지 그림·영상에서만 확인 가능한 부분이라 선생님 답과 다를 수 있어.</span></p>
+<p><button id="hideBtn">가리기 모드 켜기</button></p>
+<div class="ak" id="akBox"></div>
+</div></section>
+
+<style>
+.simnav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.simbox{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.simbox{grid-template-columns:minmax(0,1fr)}}
+.cv{position:relative;width:100%;height:360px;border-radius:14px;overflow:hidden;background:#0d1520;border:1px solid var(--line)}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ctrl label{font-size:14px;color:var(--mut);width:100%;font-weight:700;margin-top:6px}
+.out{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.out dt{font-size:13px;color:var(--mut);font-weight:700}.out dd{margin:0 0 10px;font-weight:500}
+.big{font-size:clamp(28px,4vw,40px);font-weight:900;color:var(--magma);line-height:1.1}
+input[type=range]{width:100%;accent-color:var(--magma);height:44px}
+.bar{height:26px;border-radius:6px;position:relative;background:var(--card);margin:6px 0;border:1px solid var(--line)}
+.bar i{position:absolute;top:0;bottom:0;border-radius:6px}
+.sim{display:none}.sim.on{display:block}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<section class="view" id="v-sim"><div class="wrap">
+<h2>시뮬레이터 — 직접 움직여 보기</h2>
+<div class="simnav" id="simNav">
+<button data-s="plate" class="on">판 경계</button><button data-s="fault">단층</button><button data-s="wave">지진파</button><button data-s="warn">조기경보</button><button data-s="tri">진앙 찾기</button><button data-s="mag">규모 계산</button><button data-s="kobe">고베 건물</button>
+</div>
+
+<div class="sim on" id="s-plate"><div class="simbox">
+<div><div class="cv"><canvas id="cPlate"></canvas></div><p class="note">단면도. 빨간 점 = 지진, 삼각형 = 화산. Tectonic Explorer 활동이랑 똑같이 한 번에 하나만 바꿔 봐.</p></div>
+<div>
+<div class="ctrl"><label>화살표 방향 (판 움직임)</label><button data-m="apart">← 서로 멀어짐 →</button><button data-m="together" class="on">→ 서로 가까워짐 ←</button><button data-m="slide">⇅ 나란히 반대로</button></div>
+<div class="ctrl"><label>Plate 1 (왼쪽)</label><button data-l="ocean" class="on">해양판</button><button data-l="cont">대륙판</button></div>
+<div class="ctrl"><label>Plate 2 (오른쪽)</label><button data-r="ocean">해양판</button><button data-r="cont" class="on">대륙판</button></div>
+<dl class="out" id="plateOut"></dl>
+</div></div></div>
+
+<div class="sim" id="s-fault"><div class="simbox">
+<div><div class="cv"><canvas id="cFault"></canvas></div><p class="note">지층 색깔 줄무늬가 어떻게 어긋나는지 봐. Strike-slip은 위에서 내려다본 모습.</p></div>
+<div><div class="ctrl"><label>가하는 힘 (Stress)</label><button data-f="tension" class="on">Tension 당김</button><button data-f="compression">Compression 압축</button><button data-f="shear">Shear 엇갈림</button></div>
+<dl class="out" id="faultOut"></dl></div></div></div>
+
+<div class="sim" id="s-wave"><div class="simbox">
+<div><div class="cv"><canvas id="cWave"></canvas></div><p class="note">점 하나하나가 땅 입자. 파동은 왼쪽 → 오른쪽으로 진행.</p></div>
+<div><div class="ctrl"><label>파동 종류</label><button data-w="P" class="on">P-wave</button><button data-w="S">S-wave</button><button data-w="R">Surface wave</button></div>
+<dl class="out" id="waveOut"></dl></div></div></div>
+
+<div class="sim" id="s-warn"><div class="simbox">
+<div class="out">
+<label for="dist"><b>진앙에서 내가 있는 곳까지 거리: <span id="dv">80</span> km</b></label>
+<input type="range" id="dist" min="5" max="300" value="80">
+<div id="warnBars"></div>
+<p class="note">단순화한 값: P파 6 km/s, S파 3.5 km/s, 진앙 근처 센서가 감지하고 휴대폰 경보를 보내는 데 약 5초 걸린다고 가정.</p>
+</div>
+<div class="out"><div class="big" id="warnBig"></div><p id="warnTxt"></p></div>
+</div></div>
+
+<div class="sim" id="s-tri"><div class="simbox">
+<div><div class="cv" style="height:400px"><canvas id="cTri"></canvas></div><p class="note">지도를 눌러 진앙을 찍어. 원 3개가 만나는 한 점이 진앙 = triangulation.</p></div>
+<div class="out">
+<p style="margin-top:0">관측소별 P–S 도착 시간 차이 (S–P lag). 거리 ≈ lag × 8.4 km (이 시뮬레이터 기준).</p>
+<div class="scroll"><table id="triT"></table></div>
+<div class="ctrl"><button id="triCircle" class="pri">거리 계산 → 원 그리기</button><button id="triShow">정답 보기</button><button id="triNew">새 문제</button></div>
+<p id="triMsg" style="font-weight:700"></p></div>
+</div></div>
+
+<div class="sim" id="s-mag"><div class="simbox">
+<div class="out">
+<label for="m1"><b>지진 A 규모: <span id="m1v"></span></b></label><input type="range" id="m1" min="3" max="9.5" step="0.1" value="5.8">
+<label for="m2"><b>지진 B 규모: <span id="m2v"></span></b></label><input type="range" id="m2" min="3" max="9.5" step="0.1" value="7.2">
+<div class="ctrl"><button data-p="5.8,7.2">경주 vs 고베</button><button data-p="7.2,9.5">고베 vs 칠레</button><button data-p="6,8">6 vs 8</button><button data-p="5,6">5 vs 6</button></div>
+</div>
+<div class="out"><p style="margin:0" class="note">B가 A보다 방출한 에너지</p><div class="big" id="magBig"></div><p id="magTxt"></p></div>
+</div></div>
+
+<div class="sim" id="s-kobe"><div class="simbox">
+<div><div class="cv"><canvas id="cKobe"></canvas></div></div>
+<div>
+<div class="ctrl"><label>지붕</label><button data-k="roof:heavy" class="on">무거운 기와 (전통 가옥)</button><button data-k="roof:light">가벼운 지붕 + 단단한 벽</button></div>
+<div class="ctrl"><label>진원(focus) 깊이</label><button data-k="depth:shallow" class="on">얕음 15 km</button><button data-k="depth:deep">깊음 80 km</button></div>
+<div class="ctrl"><label>땅</label><button data-k="ground:rock">단단한 기반암</button><button data-k="ground:sand" class="on">매립지 모래 (Port Island)</button></div>
+<div class="ctrl"><button id="kobeGo" class="pri">지진 발생! (14초)</button></div>
+<dl class="out" id="kobeOut"></dl>
+</div></div></div>
+</div></section>
+
+<style>
+.fc{max-width:640px;margin:0 auto}
+.card{min-height:240px;border-radius:18px;background:var(--basalt);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;cursor:pointer;font-size:clamp(20px,3vw,28px);font-weight:700;border:0;width:100%;line-height:1.4}
+.card.back{background:var(--magma);font-size:clamp(16px,2.2vw,20px);font-weight:500}
+.fcbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+</style>
+<section class="view" id="v-cards"><div class="wrap">
+<h2>플래시카드 — 용어 암기</h2>
+<div class="fc">
+<p class="note" style="text-align:center"><span id="fcN"></span> · 카드를 누르면 뒤집혀. 키보드: ←/→ 이동, 스페이스 뒤집기</p>
+<button class="card" id="fcCard"></button>
+<div class="fcbar"><button id="fcPrev">← 이전</button><button id="fcNo">몰라요</button><button id="fcYes" class="pri">알아요</button><button id="fcNext">다음 →</button></div>
+<div class="fcbar"><button id="fcShuf">섞기</button><button id="fcRev">한국어 → 영어로 뒤집기</button><button id="fcOnly">몰라요만 보기</button></div>
+<p class="note" style="text-align:center" id="fcStat"></p>
+</div>
+</div></section>
+
+<style>
+.qz{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;background:var(--bg)}
+.qz .qh{font-weight:700;margin-bottom:10px}
+.qz .ch{display:grid;gap:8px}
+.qz .ch button{text-align:left;font-weight:400}
+.qz .ch button.sel{border-color:var(--sea);outline:2px solid var(--sea)}
+.qz .ch button.right{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:var(--ok)}
+.qz .ch button.wrongc{background:color-mix(in srgb,var(--bad) 18%,transparent);border-color:var(--bad)}
+.qz input[type=text]{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.qz .ex{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--card);font-size:15px;display:none}
+.qz.done .ex{display:block}
+.qz.ok{border-color:var(--ok)}.qz.no{border-color:var(--bad)}
+.res{background:var(--basalt);color:#fff;border-radius:16px;padding:22px;margin:18px 0}
+.res .big{color:var(--magma)}
+.rrow{display:grid;grid-template-columns:7em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.rrow .bar{margin:0;background:#2b3646;border:0}
+.setup{display:grid;gap:14px;max-width:760px}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;min-height:44px;cursor:pointer;background:var(--card)}
+.chk input{width:18px;height:18px;accent-color:var(--magma)}
+.timer{position:sticky;top:64px;z-index:3;background:var(--bg);padding:8px 0;font-weight:700;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+</style>
+<section class="view" id="v-test"><div class="wrap">
+<h2>모의고사</h2>
+<div id="tSetup" class="setup">
+<div><b>범위</b><div class="chk" id="tScope">
+<label><input type="checkbox" value="7" checked>Ch.7 판 구조론</label><label><input type="checkbox" value="8" checked>Ch.8 지형</label><label><input type="checkbox" value="A" checked>활동 (Tectonic Explorer·AMNH)</label><label><input type="checkbox" value="9" checked>Ch.9 지진</label><label><input type="checkbox" value="K" checked>Kobe 영상</label></div></div>
+<div><b>문제 수</b><div class="chk" id="tCount"><label><input type="radio" name="tc" value="20">20문제</label><label><input type="radio" name="tc" value="35" checked>35문제</label><label><input type="radio" name="tc" value="999">전체</label></div></div>
+<div><b>방식</b><div class="chk" id="tMode"><label><input type="radio" name="tm" value="exam" checked>시험 모드 (다 풀고 채점)</label><label><input type="radio" name="tm" value="prac">연습 모드 (바로 정답 확인)</label></div></div>
+<div><button class="pri" id="tStart">시작하기</button></div>
+<p class="note">문제는 영어로 나와 (실제 시험 대비). 해설은 한국어. 주관식은 철자만 맞으면 대소문자 상관없어.</p>
+</div>
+<div id="tRun" style="display:none">
+<div class="timer"><span id="tTime">00:00</span><span id="tProg"></span><button id="tSubmit" class="pri">제출 · 채점</button></div>
+<div id="tRes"></div>
+<div id="tQs"></div>
+<p><button id="tAgain">다시 설정하기</button></p>
+</div>
+</div></section>
+
+<section class="view" id="v-wrong"><div class="wrap">
+<h2>오답노트</h2>
+<p class="note">모의고사에서 틀린 문제가 여기 자동 저장돼 (이 브라우저에만). 3번 연속 맞히면 빠져.</p>
+<div class="ctrl"><button class="pri" id="wRetry">오답만 다시 풀기</button><button id="wClear">오답노트 비우기</button></div>
+<div id="wList"></div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 정답지 ---------- */
+const AK=[
+['Plate Tectonics p.1 — 증거',[['Supercontinent','Pangaea'],['Clue 1 (해안선 퍼즐)','Continent fit / puzzle fit'],['Clue 2 (빙하 퇴적물)','Climate evidence'],['Clue 3 (Glossopteris)','Fossil evidence'],['Clue 4 (산맥·암석)','Rock evidence'],['Evidence was hidden on the','seafloor (ocean floor)']]],
+['Figure 6 Seafloor Spreading ※',[['A (중앙, 가장 젊은 곳)','Younger crust / rift (newest crust)'],['B (양쪽 끝)','Older crust'],['C','Mid-ocean ridge'],['D (아래 주황)','Magma'],['E','Oceanic crust (lithosphere)']]],
+['Ch.7 L3 판 구조론',[['plates fit together like a giant','puzzle (jigsaw puzzle)'],['the largest plate','Pacific'],['Table 1 그림 1 ※','Divergent (ocean–ocean)'],['그림 2 ※','Transform'],['그림 3 ※','Convergent (ocean–continent)'],['그림 4 ※','Convergent (continent–continent)'],['A / B ※','Mid-ocean ridge / Rift valley'],['C ※','Transform fault'],['D / E ※','Ocean trench / Volcanic mountains'],['F ※','Mountain range (folded mountains)']]],
+['경계 표 (p.3)',[['Divergent','move apart → mid-ocean ridge, rift valley, new crust'],['Transform','slide past each other → fault, earthquakes'],['Convergent (o–c)','collide, ocean plate subducts → trench + volcanic mountains'],['Convergent (c–c)','collide, neither sinks → tall mountains'],['two oceanic plates → a line of volcanoes called an','island arc'],['satellites','GPS (Global Positioning System)'],['most earthquakes & volcanoes occur near','plate boundaries'],['plates move because of','convection currents'],['hot mantle material','rises']]],
+['Ch.8 지형',[['Compression → boundary / landform','Convergent / mountains, volcanic islands'],['Tension → boundary / landform','Divergent / mid-ocean ridge, rift valley'],['Shear → boundary / landform','Transform / faults (offset land)'],['mountain-building','cycle'],['weathering and','erosion']]],
+['Activity 1 Tectonic Explorer',[['Trial A 멀어짐','plates pull apart, new crust → divergent'],['Trial B 가까워짐','plates collide → convergent'],['Trial C 나란히','plates slide past → transform'],['Inv.2 Trial A / B','Plate 1 sank / Plate 2 sank'],['Rule: the ___ plate sinks','denser (more dense)'],['This is called','subduction'],['___ crust is denser','Oceanic'],['Inv.3 A 대륙 없음','trench + volcano (island arc)'],['Inv.3 B 대륙 Plate 2만','trench + volcano (volcanic mountains on continent)'],['Inv.3 C 양쪽 대륙','mountain']]],
+['Activity 2 AMNH',[['Mount Everest','collision → convergent (c–c)'],['Mount Fuji · Krakatau · Mount Etna','subduction → convergent'],['Kilimanjaro','spreading → divergent (rift valley)'],['Izmit 1999 · San Francisco 1906','slip → transform'],['Iceland','spreading → divergent (mid-ocean ridge)'],['Chile 1960 · Mt. St. Helens · Alaska 1964','subduction → convergent'],['Hawaii','hot spot → NOT a boundary'],['Analyze 1','Iceland (mid-ocean ridge), Kilimanjaro (rift valley)'],['Analyze 2','Hawaii — formed over a hot spot (magma rising through the middle of the Pacific Plate)'],['Analyze 3','Ring of Fire'],['Exit Ticket','Japan is on convergent boundaries of several (4) plates; the Pacific & Philippine plates subduct under it → earthquakes and volcanoes']]],
+['Ch.9 Earthquakes p.1–2',[['An ___ is the vibration of the ground','earthquake'],['These breaks are called','faults'],['rocks suddenly break and ___, releasing ___','move (slip) / energy'],['Most earthquakes occur along','plate boundaries'],['Deep earthquakes (more than ___ km)','70 km → convergent'],['Shallow earthquakes','divergent / transform'],['Faults 그림 1, 2, 3','Strike-slip, Normal, Reverse'],['Strike-slip','slide past horizontally · shear · transform'],['Normal','hanging wall moves down · tension · divergent'],['Reverse','hanging wall moves up · compression · convergent'],['Figure 4 A / B ※','Epicenter / Fault'],['Figure 4 C / D ※','Focus / Seismic waves'],['first move inside Earth','focus'],['surface directly above','epicenter']]],
+['Ch.9 p.3–4',[['Energy travels as','seismic waves'],['the farther, the ___ the ground moves','less'],['P-wave','back & forth (parallel) · fastest · solid, liquid, gas'],['S-wave','up & down (perpendicular) · slower · solids only'],['Surface wave','rolling · slowest · along surface (most damage)'],['records ground motion / graph','seismometer / seismogram'],['3 stations method','triangulation'],['Magnitude','energy released · moment magnitude (Richter) · one value'],['Intensity','shaking & damage · Modified Mercalli (I–XII) · differs by place'],['+1 magnitude ≈ ___ times energy','32'],['largest recorded','9.5'],['loose sediment shakes','more (stronger)'],['will likely have earthquakes','again (in the future)'],['Engineers design ___ buildings','earthquake-resistant'],['P-waves travel','faster'],['alert can only be sent ___ the earthquake starts','after'],['slower, more ___ waves','damaging (destructive)'],['Japan is at a ___ boundary / Pacific Plate ___ / deep in the ___','convergent / subducts / mantle']]],
+['Kobe 영상 워크시트',[['Beneath the city, full of','faults'],['firefighter saw ___ spurting','water (→ liquefaction)'],['streets blocked by','rubble (collapsed buildings / debris)'],['Help took almost ___ to arrive ※','영상 확인 (학습지에 수치 없음)'],['Japan sits on ___ tectonic plates','four (4)'],['heavy roof weighing about ※','영상 확인 (약 몇 톤 — 영상 수치)'],['This is called a','pancake collapse'],['roofs built to protect from','typhoons'],['Because it was so ___','shallow'],['shook more than ___ as violently ※','twice'],['This is called','liquefaction'],['물의 정체 (STOP 7)','파이프 아님. 흔들림이 모래를 다져서 지하수가 솟아오른 liquefaction']]]
+];
+$('#akBox').innerHTML=AK.map(([t,rows])=>`<div class="box"><h3>${esc(t)}</h3><ol>${rows.map(r=>`<li>${esc(r[0])} → <b>${esc(r[1])}</b></li>`).join('')}</ol></div>`).join('');
+$('#hideBtn').onclick=()=>{const v=$('#v-answers');v.classList.toggle('hide-ans');$('#hideBtn').textContent=v.classList.contains('hide-ans')?'가리기 모드 끄기':'가리기 모드 켜기';$$('#akBox b').forEach(b=>b.classList.remove('show'))};
+$('#akBox').addEventListener('click',e=>{if(e.target.tagName==='B')e.target.classList.toggle('show')});
+
+/* ---------- 탭 ---------- */
+const views=['lesson','summary','answers','sim','cards','test','wrong'];
+function route(){const h=location.hash.slice(1);let v=views.includes(h)?h:'lesson',tgt=null;if(!views.includes(h)&&h){tgt=document.getElementById(h);const pv=tgt&&tgt.closest('.view');if(pv)v=pv.id.slice(2);else tgt=null}$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='wrong')renderWrong();if(tgt)tgt.scrollIntoView();else if(views.includes(h))scrollTo({top:0})}
+addEventListener('hashchange',route);
+
+/* ---------- 캔버스 공통 ---------- */
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return null;if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,W:r.width,H:r.height}}
+function sizeAll(){}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function poly(x,pts,fill){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fillStyle=fill;x.fill()}
+function txt(x,s,X,Y,col='#fff',sz=13,al='center'){x.font=`700 ${sz}px "Noto Sans KR",sans-serif`;x.textAlign=al;x.fillStyle=col;x.fillText(s,X,Y)}
+function arrow(x,x1,y1,x2,y2,col='#fff'){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();const a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-10*Math.cos(a-.5),y2-10*Math.sin(a-.5));x.lineTo(x2-10*Math.cos(a+.5),y2-10*Math.sin(a+.5));x.fill()}
+function volcano(x,X,Y,h,t){poly(x,[[X-h,Y],[X+h,Y],[X+6,Y-h*1.2],[X-6,Y-h*1.2]],'#5b4636');x.fillStyle='#ff6a2b';x.beginPath();x.arc(X,Y-h*1.2-4-3*Math.sin(t*5),4,0,7);x.fill();poly(x,[[X-6,Y-h*1.2],[X+6,Y-h*1.2],[X,Y-h*1.2+6]],'#ff6a2b')}
+function quake(x,X,Y,t,ph){const a=(Math.sin(t*4+ph)+1)/2;x.fillStyle=`rgba(255,60,60,${.35+a*.65})`;x.beginPath();x.arc(X,Y,3+a*3,0,7);x.fill()}
+
+/* ---------- 판 경계 ---------- */
+const P={m:'together',l:'ocean',r:'cont'};
+const PI={
+ apart:{b:'Divergent (발산 경계)',s:'Tension',f:'Normal fault',land:{oo:'Mid-ocean ridge (중앙 해령) + 새 해양 지각',cc:'Rift valley (열곡), 나중에 새 바다',oc:'Ridge / rift — 새 지각 생성'},ex:{oo:'Mid-Atlantic Ridge, Iceland, Juan de Fuca Ridge',cc:'East African Rift, Kilimanjaro',oc:'Iceland'},eq:'얕은 지진 (shallow)',v:'있음 (마그마 상승)'},
+ together:{b:'Convergent (수렴 경계)',s:'Compression',f:'Reverse fault'},
+ slide:{b:'Transform (보존 경계)',s:'Shear',f:'Strike-slip fault',land:'Transform fault, 어긋난 도로·하천',ex:'San Andreas Fault, Izmit Turkey 1999, San Francisco 1906',eq:'얕은 지진 (shallow)',v:'없음'}};
+function plateInfo(){const k=(P.l==='ocean'?'o':'c')+(P.r==='ocean'?'o':'c');const i=PI[P.m];let rows;
+ if(P.m==='together'){
+  if(k==='cc')rows=[['경계',i.b+' — continent–continent'],['누가 가라앉나','둘 다 가벼워서 섭입 거의 없음'],['지형','높은 습곡 산맥 (tall mountains)'],['스트레스 / 단층',i.s+' / '+i.f],['지진','얕은~중간, 넓게 분포'],['화산','거의 없음'],['예시','Himalayas, Mount Everest (Indian + Eurasian)']];
+  else if(k==='oo')rows=[['경계',i.b+' — ocean–ocean'],['누가 가라앉나','더 오래되고 dense한 Plate 1이 섭입 (subduction)'],['지형','Ocean trench + island arc (호상열도)'],['스트레스 / 단층',i.s+' / '+i.f],['지진','섭입판을 따라 얕은→깊은 지진 (70 km 이상)'],['화산','있음 — 화산섬 줄'],['예시','Japan, Aleutian Islands, Krakatau']];
+  else rows=[['경계',i.b+' — ocean–continent'],['누가 가라앉나',`해양판(${k==='oc'?'Plate 1':'Plate 2'})이 섭입 — 해양 지각이 더 dense`],['지형','Ocean trench + 화산 산맥 (volcanic mountains)'],['스트레스 / 단층',i.s+' / '+i.f],['지진','섭입판을 따라 점점 깊어짐'],['화산','있음 — 대륙 위 화산'],['예시','Mount Rainier, Mt. St. Helens, Andes (Chile 1960)']];
+ } else if(P.m==='apart'){const kk=k==='oo'?'oo':k==='cc'?'cc':'oc';rows=[['경계',i.b],['지형',i.land[kk]],['스트레스 / 단층',i.s+' / '+i.f],['지진',i.eq],['화산',i.v],['예시',i.ex[kk]]]}
+ else rows=[['경계',i.b],['지형',i.land],['스트레스 / 단층',i.s+' / '+i.f],['지진',i.eq],['화산',i.v],['예시',i.ex]];
+ $('#plateOut').innerHTML=rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}
+function drawPlate(t){const c=fit($('#cPlate'));if(!c)return;const{x,W,H}=c,cx=W/2,sea=H*.36,th=34;x.clearRect(0,0,W,H);
+ const lc=P.l==='cont',rc=P.r==='cont';
+ const grd=x.createLinearGradient(0,sea,0,H);grd.addColorStop(0,'#7a3b1f');grd.addColorStop(1,'#a8461c');x.fillStyle='#0f2a44';x.fillRect(0,0,W,H);x.fillStyle='#16324f';x.fillRect(0,0,W,sea-4);
+ x.fillStyle='#1e5d8c';x.fillRect(0,sea,W,40);
+ const astTop=sea+40+th;x.fillStyle=grd;x.fillRect(0,astTop,W,H-astTop);txt(x,'Asthenosphere (맨틀)',W-12,H-12,'#ffd2b8',12,'right');
+ const ph=(t*30)%40;
+ const top=(isC)=>isC?sea-18:sea+40;
+ if(P.m==='slide'){x.fillStyle='#0f2a44';x.fillRect(0,0,W,H);const off=Math.sin(t*1.2)*30;
+  x.fillStyle='#3e6b3a';x.fillRect(0,0,cx-2,H);x.fillStyle='#4f7d44';x.fillRect(cx+2,0,W/2,H);
+  x.strokeStyle='#e9d8a6';x.lineWidth=8;x.beginPath();x.moveTo(0,H/2-off);x.lineTo(cx,H/2-off);x.stroke();x.beginPath();x.moveTo(cx,H/2+off);x.lineTo(W,H/2+off);x.stroke();
+  x.strokeStyle='#ff6a2b';x.setLineDash([6,6]);x.lineWidth=2;x.beginPath();x.moveTo(cx,0);x.lineTo(cx,H);x.stroke();x.setLineDash([]);
+  arrow(x,cx-60,H*.75,cx-60,H*.75-60);arrow(x,cx+60,H*.25,cx+60,H*.25+60);
+  [.2,.45,.7].forEach((f,i)=>quake(x,cx,H*f,t,i*2));txt(x,'위에서 본 모습 (map view) — 도로가 어긋남',12,22,'#fff',13,'left');txt(x,'Plate 1',cx/2,H-14);txt(x,'Plate 2',cx*1.5,H-14);return}
+ if(P.m==='apart'){const g=26;
+  [[0,cx-g,lc,-1],[cx+g,W,rc,1]].forEach(([a,b,isC,dir])=>{const T=top(isC);poly(x,[[a,T],[b,T],[b,astTop],[a,astTop]],isC?'#6b5a45':'#2d3e50');if(isC){x.fillStyle='#4f7d44';x.fillRect(a,T-4,b-a,5)}
+   x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;for(let s=0;s<W;s+=40){const X=dir>0?cx+g+((s+ph)%(W/2)):cx-g-((s+ph)%(W/2));if(X>a&&X<b){x.beginPath();x.moveTo(X,T+3);x.lineTo(X,astTop);x.stroke()}}});
+  poly(x,[[cx-g,astTop],[cx+g,astTop],[cx+8,(lc&&rc)?sea+8:sea+26],[cx-8,(lc&&rc)?sea+8:sea+26]],'#ff6a2b');
+  for(let i=0;i<5;i++){const y=H-((t*60+i*40)%(H-astTop+30));x.fillStyle='rgba(255,180,60,.8)';x.beginPath();x.arc(cx+Math.sin(i+t)*10,y,5,0,7);x.fill()}
+  arrow(x,cx-50,sea-40,cx-120,sea-40);arrow(x,cx+50,sea-40,cx+120,sea-40);[0,1].forEach(i=>quake(x,cx+(i?14:-14),sea+46,t,i*3));
+  txt(x,(lc&&rc)?'Rift valley':'Mid-ocean ridge',cx,sea-56,'#ffd2b8');txt(x,'Plate 1',cx/2,sea-60);txt(x,'Plate 2',cx*1.5,sea-60);return}
+ /* together */
+ if(lc&&rc){const h=40+20*((t*.25)%1);poly(x,[[0,sea-18],[cx-110,sea-18],[cx-40,sea-18-h],[cx,sea-28-h*1.3],[cx+40,sea-18-h],[cx+110,sea-18],[W,sea-18],[W,astTop+30],[cx,astTop+60],[0,astTop+30]],'#6b5a45');
+  poly(x,[[cx-110,sea-18],[cx-40,sea-18-h],[cx,sea-28-h*1.3],[cx+40,sea-18-h],[cx+110,sea-18]],'#4f7d44');
+  x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;for(let k=1;k<4;k++){x.beginPath();x.moveTo(cx-100,sea-10+k*14);x.quadraticCurveTo(cx,sea-10-h+k*14,cx+100,sea-10+k*14);x.stroke()}
+  arrow(x,40,sea-50,110,sea-50);arrow(x,W-40,sea-50,W-110,sea-50);[0,1,2].forEach(i=>quake(x,cx-30+i*30,sea+10+i*12,t,i));txt(x,'Mountains (Himalayas)',cx,26,'#ffd2b8');return}
+ const subL=!lc; /* 왼쪽 해양판이 섭입 (해양–해양이면 Plate 1) */
+ const sT=sea+40, slabAng=.6;
+ const sx=subL?1:-1;
+ /* overriding plate */
+ const oT=top(subL?rc:lc);
+ if(subL)poly(x,[[cx,oT],[W,oT],[W,astTop+(rc?20:0)],[cx+30,astTop+(rc?20:0)]],rc?'#6b5a45':'#2d3e50');else poly(x,[[0,oT],[cx,oT],[cx-30,astTop+(lc?20:0)],[0,astTop+(lc?20:0)]],lc?'#6b5a45':'#2d3e50');
+ if(subL?rc:lc){x.fillStyle='#4f7d44';subL?x.fillRect(cx,oT-4,W/2,5):x.fillRect(0,oT-4,cx,5)}
+ /* subducting slab */
+ const L=Math.hypot(W,H);const dx=Math.cos(slabAng)*sx,dy=Math.sin(slabAng);
+ x.save();x.beginPath();subL?x.rect(0,0,W,H):x.rect(0,0,W,H);
+ const A=[subL?0:W,sT],B=[cx,sT],C=[cx+dx*L,sT+dy*L],D=[cx+dx*L-dy*th*sx*-1,sT+dy*L+th],E=[cx+(sx*-th*.5),sT+th],F=[subL?0:W,sT+th];
+ poly(x,[A,B,C,[C[0]-th*Math.sin(slabAng)*sx,C[1]+th*Math.cos(slabAng)],[cx-th*Math.sin(slabAng)*sx*.5,sT+th],F],'#2d3e50');x.restore();
+ /* motion ticks */
+ x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=2;for(let s=0;s<W;s+=40){const d=(s+ph);const along=d-cx;if(along<0){const X=subL?d:W-d;x.beginPath();x.moveTo(X,sT+3);x.lineTo(X,sT+th);x.stroke()}else{const X=cx+dx*along,Y=sT+dy*along;x.beginPath();x.moveTo(X,Y);x.lineTo(X-th*Math.sin(slabAng)*sx,Y+th*Math.cos(slabAng));x.stroke()}}
+ /* trench */
+ poly(x,[[cx-24,sea+40],[cx+24,sea+40],[cx,sea+64]],'#0a1a2c');txt(x,'Trench',cx,sea+82,'#9fd0ff',12);
+ /* volcanoes & magma */
+ const vx=cx+sx*95,vB=oT;volcano(x,vx,vB,(subL?rc:lc)?26:20,t);volcano(x,vx+sx*45,vB,16,t+1);
+ x.strokeStyle='rgba(255,106,43,.7)';x.lineWidth=4;x.setLineDash([6,6]);x.lineDashOffset=-t*30;x.beginPath();x.moveTo(cx+dx*150,sT+dy*150);x.lineTo(vx,vB-20);x.stroke();x.setLineDash([]);
+ for(let i=0;i<6;i++){const a=30+i*45;quake(x,cx+dx*a+sx*-6,sT+dy*a-4,t,i)}
+ arrow(x,subL?30:W-30,sea-40,subL?100:W-100,sea-40);arrow(x,subL?W-30:30,sea-40,subL?W-100:100,sea-40);
+ txt(x,'Subduction ↘ 깊어지는 지진',cx+dx*230,sT+dy*230-14,'#ffd2b8',12);
+ txt(x,(subL?rc:lc)?'Volcanic mountains':'Island arc',vx+sx*20,vB-50,'#ffd2b8',12);
+ txt(x,'Plate 1',cx/2,22);txt(x,'Plate 2',cx*1.5,22)}
+$$('#s-plate [data-m],#s-plate [data-l],#s-plate [data-r]').forEach(b=>b.onclick=()=>{const k=b.dataset.m?'m':b.dataset.l?'l':'r';P[k]=b.dataset[k];b.parentElement.querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b));plateInfo()});
+plateInfo();
+
+/* ---------- 단층 ---------- */
+let F='tension';
+const FI={tension:[['단층','Normal fault (정단층)'],['움직임','상반(hanging wall)이 단층면을 따라 아래로 미끄러짐 → 땅이 늘어남'],['경계','Divergent'],['지형','Rift valley, mid-ocean ridge'],['학습지 그림','2번']],
+ compression:[['단층','Reverse fault (역단층)'],['움직임','상반(hanging wall)이 위로 밀려 올라감 → 땅이 짧아짐'],['경계','Convergent'],['지형','Mountains (Himalayas)'],['학습지 그림','3번']],
+ shear:[['단층','Strike-slip fault (주향이동 단층)'],['움직임','양쪽 블록이 수평으로 반대 방향 미끄러짐, 위아래 이동 거의 없음'],['경계','Transform'],['지형','어긋난 도로·울타리 — San Andreas Fault'],['학습지 그림','1번']]};
+function faultInfo(){$('#faultOut').innerHTML=FI[F].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}
+function drawFault(t){const c=fit($('#cFault'));if(!c)return;const{x,W,H}=c;x.clearRect(0,0,W,H);x.fillStyle='#0f2a44';x.fillRect(0,0,W,H);
+ const k=(1-Math.cos(Math.min(1,(t%5)/2.5)*Math.PI))/2*(t%5<4?1:Math.max(0,1-((t%5)-4)));
+ const L=W*.12,R=W*.88,T=H*.28,B=H*.88,cx=W/2,cols=['#c9a46b','#9a6b44','#d9c49a','#7a5638','#b38a5a'];
+ if(F==='shear'){const off=k*60;
+  [[L,cx,-off/2],[cx,R,off/2]].forEach(([a,b,o])=>{x.save();x.beginPath();x.rect(a,T-40,b-a,B-T+40);x.clip();x.fillStyle='#4f7d44';x.fillRect(a,T-40,b-a,B-T+40);
+   x.strokeStyle='#e9d8a6';x.lineWidth=8;x.beginPath();x.moveTo(a,(T+B)/2-20+o);x.lineTo(b,(T+B)/2-20+o);x.stroke();
+   x.strokeStyle='#5b4636';x.lineWidth=3;for(let X=a+10;X<b;X+=26){x.beginPath();x.moveTo(X,(T+B)/2+40+o-12);x.lineTo(X,(T+B)/2+40+o+12);x.stroke()}x.restore()});
+  x.strokeStyle='#ff6a2b';x.lineWidth=3;x.beginPath();x.moveTo(cx,T-40);x.lineTo(cx,B);x.stroke();arrow(x,cx-50,B-20,cx-50,B-80);arrow(x,cx+50,T-20,cx+50,T+40);txt(x,'위에서 본 모습: 도로와 울타리가 어긋남',12,22,'#fff',13,'left');return}
+ const ft=[cx-40,T],fb=[cx+40,B],ux=(fb[0]-ft[0]),uy=(fb[1]-ft[1]),ul=Math.hypot(ux,uy),dir=F==='tension'?1:-1,mv=k*60*dir,ox=ux/ul*mv,oy=uy/ul*mv;
+ const left=[[L,T],ft,fb,[L,B]],right=[[ft[0],T],[R,T],[R,B],[fb[0],B]];
+ const band=(pts,o)=>{x.save();x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0]+o[0],p[1]+o[1]):x.moveTo(p[0]+o[0],p[1]+o[1]));x.closePath();x.clip();const h=(B-T)/5;for(let i=0;i<5;i++){x.fillStyle=cols[i];x.fillRect(0,T+i*h+o[1],W,h+1)}x.fillStyle='#4f7d44';x.fillRect(0,T+o[1]-6,W,8);x.restore()};
+ band(left,[0,0]);
+ x.save();x.beginPath();x.rect(0,0,W,B);x.clip();band(right,[ox,oy]);x.restore();
+ x.strokeStyle='#ff6a2b';x.lineWidth=3;x.beginPath();x.moveTo(ft[0],ft[1]-30);x.lineTo(fb[0],fb[1]);x.stroke();
+ txt(x,'Footwall (하반)',(L+cx)/2-20,B+20,'#fff',12);txt(x,'Hanging wall (상반)',(cx+R)/2+20,B+20,'#fff',12);
+ if(F==='tension'){arrow(x,L+60,T-40,L+5,T-40);arrow(x,R-60,T-40,R-5,T-40)}else{arrow(x,L+5,T-40,L+60,T-40);arrow(x,R-5,T-40,R-60,T-40)}
+ txt(x,F==='tension'?'Tension → 상반 ↓':'Compression → 상반 ↑',W/2,22,'#ffd2b8',14)}
+$$('#s-fault [data-f]').forEach(b=>b.onclick=()=>{F=b.dataset.f;$$('#s-fault [data-f]').forEach(z=>z.classList.toggle('on',z===b));faultInfo()});faultInfo();
+
+/* ---------- 지진파 ---------- */
+let WV='P';
+const WI={P:[['입자 운동','앞뒤로 압축·팽창 — 진행 방향과 평행'],['속도','가장 빠름 → 가장 먼저 도착 (그래서 primary)'],['통과','고체·액체·기체 모두'],['시험 포인트','조기경보 센서가 감지하는 파동']],
+ S:[['입자 운동','위아래 — 진행 방향과 수직'],['속도','P파보다 느림 → 두 번째 도착 (secondary)'],['통과','고체만! 액체 통과 X'],['시험 포인트','P–S 시간 차로 진앙까지 거리 계산']],
+ R:[['입자 운동','구르듯 원을 그리며 위아래+앞뒤 (rolling)'],['속도','가장 느림'],['통과','지표면을 따라 이동, 깊어질수록 약해짐'],['시험 포인트','피해가 가장 큼 (most damage)']]};
+function waveInfo(){$('#waveOut').innerHTML=WI[WV].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}
+function drawWave(t){const c=fit($('#cWave'));if(!c)return;const{x,W,H}=c;x.clearRect(0,0,W,H);x.fillStyle='#0f2a44';x.fillRect(0,0,W,H);
+ const cols=Math.floor(W/16),rows=9,top=60,gap=(H-100)/rows;x.fillStyle='#3e6b3a';x.fillRect(0,top-12,W,4);
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const X0=12+i*16,Y0=top+j*gap,ph=X0*.035-t*4;let dx=0,dy=0;
+  if(WV==='P')dx=Math.sin(ph)*7;else if(WV==='S')dy=Math.sin(ph)*10;else{const a=Math.exp(-j*.35)*10;dx=Math.cos(ph)*a;dy=Math.sin(ph)*a}
+  x.fillStyle=j===4&&i%6===0?'#ff6a2b':'#cfe3f5';x.beginPath();x.arc(X0+dx,Y0+dy,j===4&&i%6===0?4:2.6,0,7);x.fill()}
+ arrow(x,W-130,26,W-20,26,'#ffd2b8');txt(x,'진행 방향',W-140,31,'#ffd2b8',12,'right');
+ txt(x,WV==='P'?'P-wave':WV==='S'?'S-wave':'Surface wave',14,31,'#fff',15,'left')}
+$$('#s-wave [data-w]').forEach(b=>b.onclick=()=>{WV=b.dataset.w;$$('#s-wave [data-w]').forEach(z=>z.classList.toggle('on',z===b));waveInfo()});waveInfo();
+
+/* ---------- 조기경보 ---------- */
+function warn(){const d=+$('#dist').value;$('#dv').textContent=d;const tp=d/6,ts=d/3.5,ta=5,w=ts-ta,mx=Math.max(ts,ta)+5;
+ const row=(lab,a,col)=>`<div style="font-size:14px;font-weight:700">${lab}: ${a.toFixed(1)}초</div><div class="bar"><i style="left:0;width:${(a/mx*100).toFixed(1)}%;background:${col}"></i></div>`;
+ $('#warnBars').innerHTML=row('P파 도착',tp,'var(--sea)')+row('휴대폰 경보 도착',ta,'#e0b100')+row('S파 도착 (강한 흔들림)',ts,'var(--magma)')+`<p style="font-size:14px">S–P 시간 차: <b>${(ts-tp).toFixed(1)}초</b> → 멀수록 길어짐</p>`;
+ if(w>0){$('#warnBig').textContent=w.toFixed(1)+'초 전에 경보';$('#warnTxt').textContent='P파가 S파보다 빨라서(faster) 센서가 먼저 감지 → 강한 흔들림 전에 몇 초를 벌 수 있어. 책상 밑으로 숨기, 가스 잠그기, 기차 멈추기 정도의 시간. 경보는 지진이 시작된 뒤(after)에만 보낼 수 있어서 길어야 몇십 초야.'}
+ else{$('#warnBig').textContent='경보보다 흔들림이 먼저';$('#warnTxt').textContent='진앙에 너무 가까우면 S파가 경보보다 먼저 도착 — 고베처럼 진원이 얕고 도시 바로 밑이면 경보로 피할 시간이 거의 없어. 그래서 내진 설계(earthquake-resistant buildings)가 중요해.'}}
+$('#dist').oninput=warn;warn();
+
+/* ---------- 삼각측량 ---------- */
+let TR;
+function triNew(){const r=()=>40+Math.random()*220;TR={e:[r(),r()],st:[[30+Math.random()*60,30+Math.random()*60],[210+Math.random()*60,40+Math.random()*80],[80+Math.random()*140,220+Math.random()*50]],circ:false,show:false,g:null};
+ TR.d=TR.st.map(s=>Math.hypot(s[0]-TR.e[0],s[1]-TR.e[1]));TR.lag=TR.d.map(d=>d/8.4);
+ $('#triT').innerHTML='<tr><th>관측소</th><th>S–P lag</th><th>거리</th></tr>'+TR.lag.map((l,i)=>`<tr><td>${'ABC'[i]}</td><td>${l.toFixed(1)}초</td><td id="trd${i}">?</td></tr>`).join('');$('#triMsg').textContent='';drawTri()}
+function drawTri(){const c=fit($('#cTri'));if(!c||!TR)return;const{x,W,H}=c,s=Math.min(W,H)/300,ox=(W-300*s)/2,oy=(H-300*s)/2,P=p=>[ox+p[0]*s,oy+p[1]*s];
+ x.fillStyle='#e8efe3';x.fillRect(0,0,W,H);x.strokeStyle='#cdd8c6';x.lineWidth=1;for(let i=0;i<=300;i+=50){x.beginPath();x.moveTo(...P([i,0]));x.lineTo(...P([i,300]));x.stroke();x.beginPath();x.moveTo(...P([0,i]));x.lineTo(...P([300,i]));x.stroke()}
+ TR.st.forEach((p,i)=>{const[X,Y]=P(p);if(TR.circ){x.strokeStyle=['#1f6fb2','#127a4a','#8a3ab9'][i];x.lineWidth=2;x.beginPath();x.arc(X,Y,TR.d[i]*s,0,7);x.stroke()}poly(x,[[X,Y-9],[X+8,Y+6],[X-8,Y+6]],'#151b24');txt(x,'관측소 '+'ABC'[i],X,Y+22,'#151b24',12)});
+ if(TR.g){const[X,Y]=P(TR.g);x.strokeStyle='#ff6a2b';x.lineWidth=3;x.beginPath();x.moveTo(X-8,Y-8);x.lineTo(X+8,Y+8);x.moveTo(X+8,Y-8);x.lineTo(X-8,Y+8);x.stroke()}
+ if(TR.show){const[X,Y]=P(TR.e);x.fillStyle='#c8322b';x.beginPath();x.arc(X,Y,8,0,7);x.fill();txt(x,'진앙',X,Y-14,'#c8322b',13)}
+ TR.px=[ox,oy,s]}
+$('#cTri').addEventListener('click',e=>{if(!TR||!TR.px)return;const r=e.currentTarget.getBoundingClientRect(),[ox,oy,s]=TR.px;TR.g=[(e.clientX-r.left-ox)/s,(e.clientY-r.top-oy)/s];const err=Math.hypot(TR.g[0]-TR.e[0],TR.g[1]-TR.e[1]);$('#triMsg').textContent=TR.circ?(err<15?`정답에 가까움! 오차 약 ${err.toFixed(0)} km`:`오차 약 ${err.toFixed(0)} km — 원 3개가 겹치는 점을 다시 찾아봐`):'먼저 원을 그려봐 (관측소 하나로는 방향을 몰라)';drawTri()});
+$('#triCircle').onclick=()=>{TR.circ=true;TR.d.forEach((d,i)=>$('#trd'+i).textContent=d.toFixed(0)+' km');drawTri()};
+$('#triShow').onclick=()=>{TR.show=true;TR.circ=true;TR.d.forEach((d,i)=>$('#trd'+i).textContent=d.toFixed(0)+' km');drawTri()};
+$('#triNew').onclick=triNew;
+
+/* ---------- 규모 ---------- */
+function mag(){const a=+$('#m1').value,b=+$('#m2').value;$('#m1v').textContent=a.toFixed(1);$('#m2v').textContent=b.toFixed(1);const r=Math.pow(10,1.5*(b-a));
+ $('#magBig').textContent=r>=1?`약 ${r>=100?Math.round(r).toLocaleString():r.toFixed(1)}배`:`약 1/${(1/r>=100?Math.round(1/r).toLocaleString():(1/r).toFixed(1))}`;
+ $('#magTxt').textContent=`규모 차이 ${(b-a).toFixed(1)}. 규모가 1 오를 때마다 에너지는 약 32배, 2 오르면 약 32×32 ≈ 1,000배. Magnitude는 지진마다 값이 하나지만, intensity(진도, Mercalli I–XII)는 장소마다 달라.`}
+$('#m1').oninput=mag;$('#m2').oninput=mag;$$('#s-mag [data-p]').forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.p.split(',');$('#m1').value=a;$('#m2').value=c;mag()});mag();
+
+/* ---------- 고베 건물 ---------- */
+const K={roof:'heavy',depth:'shallow',ground:'sand',run:0,t0:0};
+function kobeEval(){const I=(K.depth==='shallow'?2:1)*(K.ground==='sand'?1.4:1);return{I,collapse:K.roof==='heavy'&&I>=2,liq:K.ground==='sand'}}
+function kobeOut(done){const e=kobeEval();const rows=[['흔들림 세기',e.I>=2.5?'매우 강함':e.I>=2?'강함':'보통'],['이유',(K.depth==='shallow'?'진원이 얕아서 에너지가 덜 퍼진 채 지표에 도착':'진원이 깊어서 지표까지 오며 에너지가 퍼짐')+(K.ground==='sand'?' + 느슨한 매립지 모래는 더 많이 흔들림':'')]];
+ if(done){rows.push(['결과',e.collapse?'Pancake collapse — 무거운 기와 지붕이 얇은 기둥을 부수고 그대로 아래로 떨어짐':'건물 버팀']);if(e.liq)rows.push(['땅','Liquefaction — 흔들림이 모래를 다져서 물이 솟고 땅이 액체처럼 변해 건물이 기울어짐'])}
+ $('#kobeOut').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}
+function drawKobe(t){const c=fit($('#cKobe'));if(!c)return;const{x,W,H}=c,e=kobeEval();x.clearRect(0,0,W,H);x.fillStyle='#16324f';x.fillRect(0,0,W,H);
+ let p=0;if(K.run){p=Math.min(1,(t-K.t0)/4)}const shaking=K.run&&p<1;const amp=shaking?e.I*5*Math.sin(t*40):0;const gY=H*.7,cx=W/2;
+ const sink=K.run&&e.liq?p*18:0,tilt=K.run&&e.liq?p*.06:0,fall=K.run&&e.collapse?Math.min(1,Math.max(0,(p-.3)/.4)):0;
+ x.fillStyle=K.ground==='sand'?'#c9a46b':'#6b5a45';x.fillRect(0,gY,W,H-gY);
+ if(e.liq&&K.run){for(let i=0;i<14;i++){const X=(i*73)%W,hh=((t*80+i*30)%40)*p;x.fillStyle='rgba(120,190,255,.8)';x.fillRect(X,gY-hh,4,hh+2)}}
+ x.save();x.translate(cx+amp,gY+sink);x.rotate(tilt);
+ const bw=Math.min(220,W*.45),fh=46;
+ const wall=K.roof==='light'?'#d8dee6':'#a88c6a';
+ if(fall<1){x.fillStyle=wall;if(K.roof==='light'){x.fillRect(-bw/2,-fh*2,bw,fh*2);x.fillStyle='#2b4a6b';for(let i=0;i<4;i++){x.fillRect(-bw/2+20+i*(bw-40)/4,-fh*2+12,22,16);x.fillRect(-bw/2+20+i*(bw-40)/4,-fh+12,22,16)}}
+  else{x.fillStyle='#5b4636';for(let i=0;i<5;i++)x.fillRect(-bw/2+i*(bw-8)/4,-fh*2*(1-fall*.9),8,fh*2*(1-fall*.9));x.fillStyle='rgba(230,220,200,.5)';x.fillRect(-bw/2,-fh*2*(1-fall*.9),bw,fh*2*(1-fall*.9))}}
+ const roofY=-fh*2-(K.roof==='heavy'?0:0)+fall*fh*1.8,rh=K.roof==='heavy'?30:12;
+ poly(x,[[-bw/2-20,roofY],[bw/2+20,roofY],[bw/2-10,roofY-rh],[-bw/2+10,roofY-rh]],K.roof==='heavy'?'#2b2f36':'#8a9bb0');
+ if(K.roof==='heavy'){x.strokeStyle='#4a505a';x.lineWidth=2;for(let i=-bw/2;i<bw/2;i+=12){x.beginPath();x.moveTo(i,roofY);x.lineTo(i+6,roofY-rh);x.stroke()}}
+ x.restore();
+ if(K.run&&p>=1&&e.collapse)txt(x,'PANCAKE COLLAPSE',cx,40,'#ff6a2b',18);
+ if(K.run&&p>=1&&!e.collapse)txt(x,'버팀!',cx,40,'#4fd08f',18);
+ if(!K.run)txt(x,'조건을 고르고 지진 발생을 눌러',cx,40,'#cfe3f5',14);
+ const fy=K.depth==='shallow'?gY+20:H-12;x.fillStyle='#ff3c3c';x.beginPath();x.arc(cx-bw/2-40,fy,6,0,7);x.fill();txt(x,'Focus',cx-bw/2-40,fy-10,'#ffd2b8',11);
+ if(K.run&&p>=1&&!K.done){K.done=1;kobeOut(true)}}
+$$('#s-kobe [data-k]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.k.split(':');K[k]=v;K.run=0;b.parentElement.querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b));kobeOut(false)});
+$('#kobeGo').onclick=()=>{K.run=1;K.done=0;K.t0=performance.now()/1000;kobeOut(false)};kobeOut(false);
+
+/* ---------- 시뮬레이터 루프 ---------- */
+let SIM='plate';
+$$('#simNav button').forEach(b=>b.onclick=()=>{SIM=b.dataset.s;$$('#simNav button').forEach(z=>z.classList.toggle('on',z===b));$$('.sim').forEach(s=>s.classList.toggle('on',s.id==='s-'+SIM));if(SIM==='tri'){if(!TR)triNew();else drawTri()}});
+const draws={plate:drawPlate,fault:drawFault,wave:drawWave,kobe:drawKobe};
+function loop(ms){const t=RM?2:ms/1000;if($('#v-sim').classList.contains('on')&&draws[SIM])draws[SIM](SIM==='kobe'?ms/1000:t);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+const ro=new ResizeObserver(()=>{if(SIM==='tri')drawTri()});ro.observe($('#v-sim'));
+
+/* ---------- 플래시카드 ---------- */
+const FC=[['Pangaea','약 2억 년 전 모든 대륙이 붙어 있던 초대륙 (Wegener)'],['Alfred Wegener','대륙 이동설(continental drift)을 주장한 독일 과학자'],['Glossopteris','멀리 떨어진 대륙들에서 발견된 식물 화석 → fossil evidence'],['Seafloor spreading','중앙 해령에서 새 해양 지각이 생기며 해저가 넓어지는 과정'],['Mid-ocean ridge','해저의 발산 경계 산맥. 마그마 상승, 가장 젊은 지각'],['Tectonic plate','지구 암석권(lithosphere)의 크고 움직이는 조각'],['Pacific Plate','가장 큰 판'],['Divergent boundary','판이 서로 멀어지는 경계 → ridge, rift valley'],['Convergent boundary','판이 서로 충돌하는 경계 → trench, 화산, 산맥'],['Transform boundary','판이 서로 미끄러져 지나가는 경계 → San Andreas'],['Subduction','더 dense한 판이 다른 판 밑으로 가라앉는 것'],['Ocean trench','섭입이 일어나는 곳의 깊은 해구'],['Island arc','해양판끼리 충돌할 때 생기는 화산섬 줄 (Japan, Aleutians)'],['Rift valley','대륙이 갈라지는 발산 경계의 골짜기 (East African Rift)'],['Convection currents','맨틀의 대류: 뜨거운 물질 상승 → 식음 → 하강, 판을 움직임'],['GPS','판의 이동 속도를 측정하는 위성 시스템'],['Ring of Fire','태평양을 둘러싼 화산·지진대'],['Hot spot','판 경계가 아닌 곳에서 마그마가 솟는 곳 (Hawaii)'],['Compression','암석을 눌러 압축하는 스트레스 → convergent, reverse fault'],['Tension','암석을 잡아당기는 스트레스 → divergent, normal fault'],['Shear','암석을 반대 방향으로 미끄러뜨리는 스트레스 → transform, strike-slip'],['Mountain-building cycle','대륙이 갈라지고 다시 충돌해 산맥이 생기는 반복 과정'],['Erosion','풍화와 함께 산을 깎아 낮고 둥글게 만듦 (Appalachians)'],['Earthquake','단층을 따라 암석이 움직이며 생기는 땅의 진동'],['Fault','암석권의 균열, 그 면을 따라 암석이 움직임'],['Normal fault','상반이 아래로 이동 · tension'],['Reverse fault','상반이 위로 이동 · compression'],['Strike-slip fault','수평으로 엇갈려 이동 · shear'],['Focus (hypocenter)','땅속에서 지진이 처음 시작된 지점'],['Epicenter','focus 바로 위 지표면 지점'],['Seismic waves','지진 에너지가 사방으로 퍼지는 파동'],['P-wave','가장 빠름, 앞뒤 압축, 고체·액체·기체 통과'],['S-wave','P보다 느림, 위아래, 고체만 통과'],['Surface wave','가장 느림, 지표 따라 구르듯, 피해 최대'],['Seismometer','땅의 움직임을 기록하는 기계'],['Seismogram','지진계가 그린 그래프'],['Triangulation','관측소 3곳의 거리로 진앙을 찾는 방법'],['Magnitude','지진이 방출한 에너지 크기, 지진당 값 하나, +1 → 약 32배'],['Intensity','장소별 흔들림·피해 정도 (Modified Mercalli I–XII)'],['Foreshock','큰 지진 전에 일어나는 작은 지진'],['Liquefaction','흔들림으로 물에 젖은 느슨한 흙이 액체처럼 변하는 현상'],['Pancake collapse','무거운 지붕·층이 그대로 떨어져 아래층을 짓누르는 붕괴'],['Earthquake early warning','빠른 P파를 먼저 감지해 S파·표면파 오기 전 경보']];
+let fcI=0,fcB=false,fcRev=false,fcOnly=false,fcDeck=FC.map((c,i)=>i);const fcK=store.get('eq-fc',{});
+function fcList(){return fcOnly?fcDeck.filter(i=>fcK[i]==='no'):fcDeck}
+function fcShow(){const L=fcList();if(!L.length){$('#fcCard').textContent='몰라요 카드가 없어! 🎉'.replace(' 🎉','');$('#fcN').textContent='0 / 0';return}fcI=(fcI+L.length)%L.length;const c=FC[L[fcI]];const front=fcRev?c[1]:c[0],back=fcRev?c[0]:c[1];const el=$('#fcCard');el.textContent=fcB?back:front;el.classList.toggle('back',fcB);$('#fcN').textContent=`${fcI+1} / ${L.length}`;const y=Object.values(fcK).filter(v=>v==='yes').length,n=Object.values(fcK).filter(v=>v==='no').length;$('#fcStat').textContent=`알아요 ${y} · 몰라요 ${n} · 아직 ${FC.length-y-n}`}
+$('#fcCard').onclick=()=>{fcB=!fcB;fcShow()};$('#fcNext').onclick=()=>{fcI++;fcB=false;fcShow()};$('#fcPrev').onclick=()=>{fcI--;fcB=false;fcShow()};
+const mark=v=>{const L=fcList();if(!L.length)return;fcK[L[fcI]]=v;store.set('eq-fc',fcK);if(!(fcOnly&&v==='yes'))fcI++;fcB=false;fcShow()};
+$('#fcYes').onclick=()=>mark('yes');$('#fcNo').onclick=()=>mark('no');
+$('#fcShuf').onclick=()=>{fcDeck=shuffle(fcDeck);fcI=0;fcB=false;fcShow()};
+$('#fcRev').onclick=()=>{fcRev=!fcRev;$('#fcRev').classList.toggle('on',fcRev);fcB=false;fcShow()};
+$('#fcOnly').onclick=()=>{fcOnly=!fcOnly;$('#fcOnly').classList.toggle('on',fcOnly);fcI=0;fcB=false;fcShow()};
+addEventListener('keydown',e=>{if(!$('#v-cards').classList.contains('on')||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('#fcNext').click();else if(e.key==='ArrowLeft')$('#fcPrev').click();else if(e.key===' '){e.preventDefault();$('#fcCard').click()}});
+fcShow();
+
+/* ---------- 문제 은행 ---------- */
+/* [범위, 문제, 보기(null=주관식), 정답(index 또는 허용답 배열), 해설] */
+const QB=[
+['7','Who proposed that all continents were once joined in a supercontinent?',['Alfred Wegener','Charles Darwin','Isaac Newton','Harry Hess'],0,'독일 과학자 Alfred Wegener가 약 100년 전 대륙 이동설을 주장했어.'],
+['7','The supercontinent that broke apart to form today\'s continents is called ______.',null,['pangaea','pangea'],'Pangaea. 철자 주의 (P-a-n-g-a-e-a).'],
+['7','Fossils of the plant Glossopteris found on continents far apart are an example of:',['Fossil evidence','Climate evidence','Rock evidence','Continent fit'],0,'Glossopteris 화석 = fossil evidence.'],
+['7','Glacial deposits found in places that are now too warm for glaciers are:',['Climate evidence','Fossil evidence','Rock evidence','Seafloor evidence'],0,'과거 기후가 지금과 달랐다 = 대륙이 위치를 옮겼다 → climate evidence.'],
+['7','The coastlines of South America and Africa fitting together like a puzzle is called:',['Continent fit','Rock evidence','Seafloor spreading','Subduction'],0,'퍼즐처럼 맞는 해안선 = continent fit.'],
+['7','Why did most scientists NOT accept Wegener\'s idea?',['He could not explain how or why continents move','He had no fossil evidence','Continents did not fit together','He studied only Africa'],0,'증거는 있었지만 how/why(메커니즘)를 설명 못 했어.'],
+['7','The evidence Wegener was missing was hidden on the ______.',null,['seafloor','sea floor','ocean floor','seafloor.'],'seafloor (해저). 해저 확장이 발견되면서 판 구조론으로 발전.'],
+['7','Where does new oceanic crust form?',['At a mid-ocean ridge','At an ocean trench','In the center of continents','At a hot spot only'],0,'중앙 해령에서 마그마 상승 → 용암 → 식어서 새 해양 지각.'],
+['7','The closer oceanic crust is to a mid-ocean ridge, the ______ it is.',['younger','older','thicker','colder'],0,'해령에서 새로 생기니까 가까울수록 young, 멀수록 old.'],
+['7','If the seafloor spreads, what else must be moving?',['The continents','The core','The Moon','Only the oceans'],0,'해저가 퍼지면 대륙도 움직여야 해 → Wegener 아이디어 뒷받침.'],
+['7','The largest tectonic plate is the ______ Plate.',null,['pacific'],'Pacific Plate가 가장 큰 판.'],
+['7','At a divergent boundary, plates:',['move apart','collide','slide past each other','stay still'],0,'Divergent = 발산 = 서로 멀어짐.'],
+['7','Which is an example of a transform boundary?',['San Andreas Fault','Himalayas','East African Rift','Mount Rainier'],0,'San Andreas Fault = transform (판이 옆으로 미끄러짐).'],
+['7','When an oceanic plate meets a continental plate, what forms?',['An ocean trench and volcanic mountains','A mid-ocean ridge','A rift valley','Only flat plains'],0,'해양판이 섭입 → 해구 + 대륙 위 화산 산맥 (Mount Rainier).'],
+['7','The Himalayas formed at which type of boundary?',['Convergent (continent–continent)','Divergent','Transform','Convergent (ocean–ocean)'],0,'인도판 + 유라시아판, 대륙끼리 충돌.'],
+['7','When two oceanic plates collide, a line of volcanoes called an ______ forms.',null,['island arc','islandarc','an island arc'],'island arc (호상열도). 일본, 알류샨 열도.'],
+['7','When two oceanic plates collide, which plate subducts?',['The older, denser plate','The younger, lighter plate','Neither plate','The thicker continental plate'],0,'더 오래되고 dense한 판이 섭입.'],
+['7','Scientists measure how fast plates move using satellites called the:',['Global Positioning System (GPS)','Hubble Telescope','Seismometers','Radar towers'],0,'GPS 위성으로 판 이동 속도 측정.'],
+['7','Plates move because of ______ in the mantle.',null,['convection currents','convection current','convection'],'convection currents (대류). 뜨거운 맨틀 상승 → 식음 → 하강.'],
+['7','In mantle convection, hot mantle material:',['rises, cools, and sinks','sinks, heats, and rises','stays in one place','moves only sideways'],0,'뜨거우면 밀도 낮아 상승(rises) → 식으면 하강.'],
+['7','The East African Rift is an example of a ______ boundary.',['divergent','convergent','transform','hot spot'],0,'아프리카가 갈라지는 중 = divergent.'],
+['7','Most earthquakes and volcanoes occur near:',['plate boundaries','the center of plates','the North Pole','deserts'],0,'Figure 12: 지진·화산이 판 경계를 따라 분포.'],
+['7','Mount Rainier formed at which boundary?',['Convergent (ocean–continent)','Divergent','Transform','Convergent (continent–continent)'],0,'Juan de Fuca(해양)판이 북미(대륙)판 밑으로 섭입 → 화산.'],
+['7','How fast does Earth\'s surface move each year?',['A few centimeters','A few kilometers','A few meters','It does not move'],0,'1년에 몇 cm.'],
+['8','Compression stress is found mainly at ______ boundaries.',['convergent','divergent','transform','no'],0,'압축 = 충돌 = convergent.'],
+['8','Tension stress pulls rock apart. It occurs at ______ boundaries.',['divergent','convergent','transform','all'],0,'잡아당김 = 발산.'],
+['8','Shear stress slides rock past in opposite directions. It occurs at ______ boundaries.',['transform','divergent','convergent','hot spot'],0,'Shear = transform.'],
+['8','Which landform is created mainly by tension?',['Rift valley','Himalayas','Aleutian Islands','Folded mountains'],0,'Tension → mid-ocean ridge, rift valley.'],
+['8','The Himalayas formed when the ______ Plate collided with the Eurasian Plate.',['Indian','Pacific','African','Nazca'],0,'Indian + Eurasian. 지금도 매년 몇 mm씩 높아짐.'],
+['8','What may eventually fill the space as the East African Rift splits Africa?',['A new ocean','A new mountain range','A glacier','A desert'],0,'언젠가 새로운 바다가 생길 수 있어.'],
+['8','Continents split apart and later collide again, forming new mountains. This repeating process is the mountain-building ______.',null,['cycle'],'mountain-building cycle.'],
+['8','Over time, weathering and ______ wear mountains down.',null,['erosion'],'erosion (침식).'],
+['8','Why are the Appalachian Mountains low and rounded compared to the Rocky Mountains?',['They are older and have been eroded longer','They are younger','They formed at a divergent boundary','They are made of ice'],0,'오래될수록 풍화·침식으로 낮고 둥글어짐. 로키는 젊어서 높고 뾰족.'],
+['8','The Aleutian Islands formed from:',['Compression (ocean–ocean subduction)','Tension','Shear','A hot spot'],0,'Compression 예시: Himalayas, Aleutian Islands.'],
+['A','In Tectonic Explorer, both arrows point AWAY from the boundary. Which boundary forms?',['Divergent','Convergent','Transform','None'],0,'멀어짐 = divergent.'],
+['A','In Tectonic Explorer, both arrows point TOWARD the boundary. Which boundary forms?',['Convergent','Divergent','Transform','Hot spot'],0,'가까워짐 = convergent.'],
+['A','Arrows point in opposite directions, parallel to the boundary. Which boundary forms?',['Transform','Convergent','Divergent','Rift'],0,'나란히 반대 = transform.'],
+['A','Rule from Investigation 2: the ______ plate sinks.',['denser','lighter','younger','bigger'],0,'밀도 큰(denser) 판이 가라앉음.'],
+['A','A dense plate sinking under another plate is called ______.',null,['subduction'],'subduction (섭입).'],
+['A','On Earth, which crust is denser?',['Oceanic crust','Continental crust','They are the same','It depends on the season'],0,'해양 지각이 더 dense → 해양판이 대륙 밑으로.'],
+['A','In Tectonic Explorer, with a continent on BOTH plates colliding, what formed?',['Mountains','A trench and island arc','A mid-ocean ridge','Nothing'],0,'대륙–대륙 충돌 = 산맥.'],
+['A','With NO continents and plates colliding (ocean–ocean), what formed?',['A trench and volcanoes','Tall mountains only','A rift valley','A transform fault'],0,'해양–해양 섭입 → 해구 + 화산섬(island arc).'],
+['A','Which place is NOT on a plate boundary?',['Hawaii','Iceland','Mount Fuji','San Francisco'],0,'Hawaii는 태평양판 한가운데 hot spot 위에서 형성.'],
+['A','Iceland sits on which type of boundary?',['Divergent (spreading)','Convergent (subduction)','Transform (slip)','Collision'],0,'북미판–유라시아판 spreading → mid-ocean ridge 위.'],
+['A','Izmit, Turkey (1999) and San Francisco (1906) earthquakes happened at:',['Transform boundaries (slip)','Divergent boundaries','Hot spots','Collision boundaries'],0,'AMNH의 slip = transform.'],
+['A','Mount Everest is the result of:',['Collision (continent–continent)','Subduction','Spreading','Slip'],0,'Indian + Eurasian 충돌.'],
+['A','Mount Fuji, Krakatau, Mount Etna, and Mt. St. Helens all formed by:',['Subduction','Spreading','Slip','Hot spot'],0,'모두 한 판이 다른 판 밑으로 섭입 → 화산.'],
+['A','Kilimanjaro (Tanzania) is near which type of boundary?',['Divergent (rift valley)','Transform','Convergent','None'],0,'아프리카판이 갈라지는 East African Rift.'],
+['A','The chain of volcanoes and earthquakes around the Pacific Ocean is called the ______.',null,['ring of fire','the ring of fire'],'Ring of Fire (환태평양 조산대).'],
+['A','Why does Japan have so many earthquakes and volcanoes?',['It sits on convergent boundaries where the Pacific and Philippine plates subduct','It sits on a hot spot','It is on a divergent boundary','It is in the center of a plate'],0,'일본은 여러(4개) 판이 만나는 수렴 경계, 섭입대.'],
+['9','An earthquake is the vibration of the ground caused by movement along breaks in Earth\'s lithosphere called:',['faults','plates','ridges','trenches'],0,'이 균열 = faults.'],
+['9','Stress builds until rocks suddenly break and move, releasing ______.',null,['energy'],'energy가 방출되며 지진파로 퍼짐.'],
+['9','Deep earthquakes (more than about 70 km deep) occur at ______ boundaries.',['convergent','divergent','transform','no'],0,'섭입판을 따라 깊이까지 지진 → convergent.'],
+['9','Shallow earthquakes occur at:',['divergent and transform boundaries','only convergent boundaries','hot spots only','the core'],0,'해령(divergent)과 San Andreas(transform).'],
+['9','In Tectonic Explorer, earthquakes got ______ along the sinking plate.',['deeper','shallower','weaker','fewer'],0,'섭입판을 따라 점점 깊어짐.'],
+['9','In a normal fault, the hanging wall moves:',['down','up','sideways','does not move'],0,'Normal = tension = 상반 아래로.'],
+['9','A reverse fault is caused by ______ stress.',['compression','tension','shear','no'],0,'Reverse = compression = 상반 위로 = convergent.'],
+['9','Which fault is found at transform boundaries?',['Strike-slip fault','Normal fault','Reverse fault','Thrust ridge'],0,'Strike-slip = shear = transform.'],
+['9','The place INSIDE Earth where rocks first move along the fault is the:',['focus','epicenter','fault scarp','seismogram'],0,'Focus (hypocenter, 진원).'],
+['9','The place on Earth\'s surface directly above the focus is the ______.',null,['epicenter'],'epicenter (진앙).'],
+['9','Energy from an earthquake travels as ______ in all directions.',null,['seismic waves','seismic wave'],'seismic waves.'],
+['9','The farther you are from the epicenter, the ground moves:',['less','more','the same','faster'],0,'에너지는 진앙 근처가 가장 강함.'],
+['9','Which seismic wave is the fastest?',['P-wave','S-wave','Surface wave','All the same'],0,'P(primary) = 가장 빠름, 가장 먼저 도착.'],
+['9','Which wave CANNOT travel through liquids?',['S-wave','P-wave','Sound waves','All can'],0,'S파는 고체만 통과.'],
+['9','Which wave usually causes the most damage?',['Surface wave','P-wave','S-wave','Radio wave'],0,'가장 느리지만 지표를 따라 구르며 피해 최대.'],
+['9','In which wave do particles move back and forth, parallel to the wave direction?',['P-wave','S-wave','Surface wave','None'],0,'P파 = 압축·팽창, 평행.'],
+['9','In which wave do particles move up and down, perpendicular to the wave direction?',['S-wave','P-wave','Surface wave','Sound'],0,'S파 = 수직.'],
+['9','A ______ records ground motion as a graph called a seismogram.',null,['seismometer','seismograph'],'seismometer (지진계).'],
+['9','The farther a station is from the epicenter, the time between P- and S-wave arrivals is:',['longer','shorter','the same','zero'],0,'멀수록 P–S 간격이 길어짐.'],
+['9','Locating an epicenter using data from at least three stations is called ______.',null,['triangulation'],'triangulation (삼각측량).'],
+['9','Magnitude measures:',['the energy an earthquake releases','the damage at one place','the depth of the focus','the number of aftershocks'],0,'Magnitude = 에너지, 지진 하나에 값 하나.'],
+['9','Intensity is measured with the Modified Mercalli scale. Intensity describes:',['shaking and damage at a location','total energy released','the speed of P-waves','the size of the fault'],0,'Intensity는 장소마다 다름 (I–XII 로마숫자).'],
+['9','Each increase of 1 in magnitude releases about ______ times more energy.',['32','10','2','100'],0,'약 32배. (2 차이면 약 1,000배)'],
+['9','How much more energy does a magnitude 8 earthquake release than a magnitude 6?',['About 1,000 times','About 64 times','About 2 times','About 20 times'],0,'32 × 32 ≈ 1,000.'],
+['9','The largest earthquake ever recorded was magnitude ______, in Chile in 1960.',null,['9.5'],'9.5, 칠레 1960 (Nazca판 섭입).'],
+['9','Areas built on loose sediment shake ______ than areas on solid bedrock.',['more','less','the same','never'],0,'느슨한 퇴적층은 더 많이 흔들림 → Kobe Port Island.'],
+['9','What CAN scientists forecast about earthquakes?',['Where they are likely to happen','The exact day and hour','The exact magnitude in advance','Nothing at all'],0,'Where는 가능, when은 불가능.'],
+['9','Why are volcanic eruptions easier to predict than earthquakes?',['They often show warning signs first','They only happen at night','They are smaller','Scientists can stop them'],0,'화산·태풍은 전조가 있음, 지진은 갑자기.'],
+['9','The 2016 Gyeongju earthquake (magnitude 5.8) shows that:',['Earthquakes can happen far from plate boundaries','Korea is on a plate boundary','Earthquakes only happen in Japan','Magnitude 5.8 is the largest ever'],0,'한국은 판 경계에서 멀지만 지진 발생.'],
+['9','Engineers design ______ buildings for places with high earthquake risk.',null,['earthquake-resistant','earthquake resistant','earthquakeresistant'],'earthquake-resistant (내진).'],
+['9','Earthquake early warning works because P-waves travel ______ than S-waves and surface waves.',['faster','slower','deeper','shorter'],0,'P파 먼저 감지 → 휴대폰 경보.'],
+['9','Why can early warning give only a few seconds of warning?',['The alert can only be sent after the earthquake starts','Phones are too slow','P-waves are the most damaging','Scientists predict it a day ahead'],0,'지진이 시작된 뒤에만 감지·경보 가능 → 느리고 더 damaging한 파가 오기 전 짧은 시간.'],
+['9','Why does Japan have both shallow and very deep earthquakes?',['The Pacific Plate subducts under Japan, so quakes occur along the sinking plate','Japan is on a hot spot','Japan is on a divergent boundary','Japan is in the middle of a plate'],0,'수렴 경계, 섭입판을 따라 얕은 곳부터 맨틀 깊이까지.'],
+['K','When did the Kobe earthquake strike?',['January 17, 1995, 5:46 a.m.','January 16, 1995, 11 p.m.','March 11, 2011','September 12, 2016'],0,'1995년 1월 17일 오전 5:46.'],
+['K','What was the magnitude of the Kobe earthquake?',['7.2','5.8','9.5','8.1'],0,'7.2. (8.1은 Hanshin Expressway 설계 기준)'],
+['K','How long did the violent shaking in Kobe last?',['About 14 seconds','About 14 minutes','About 1 hour','About 2 seconds'],0,'약 14초.'],
+['K','Why were people in Kobe not worried about earthquakes before 1995?',['Kobe had not had a major earthquake in 400 years','There were no faults under Kobe','Japan never has earthquakes','Kobe is on a hot spot'],0,'400년간 큰 지진이 없었음 (밑에 단층은 많았지만).'],
+['K','A smaller earthquake that happens before a larger one is a:',['foreshock','aftershock','tsunami','magnitude'],0,'foreshock (전진). 1월 16일 밤 Akashi Channel 밑 진동들.'],
+['K','The water the firefighter saw spurting up at Port Island was caused by:',['Liquefaction','A broken water pipe','Rain','A tsunami'],0,'파이프가 아님! 흔들림이 모래를 다져 지하수가 솟음 = liquefaction.'],
+['K','When shaking makes wet, loose soil act like a liquid, it is called ______.',null,['liquefaction'],'liquefaction (액상화).'],
+['K','How many people were killed in the Kobe earthquake?',['5,502','235,000','100,000','65'],0,'5,502명. 23만 5천+은 이재민, 10만+은 파괴된 건물 수.'],
+['K','When a heavy roof or floor falls straight down and crushes the floors below, it is called a ______.',null,['pancake collapse','pancake'],'pancake collapse.'],
+['K','The heavy tiled roofs on traditional Japanese houses were built to protect against:',['typhoons','earthquakes','fires','snow only'],0,'태풍엔 도움, 지진엔 치명적.'],
+['K','Why did Kobe get a direct hit even though the epicenter was near Awaji Island?',['A previously unknown fault linked the Awaji fault to a fault under Kobe','Kobe is on a mid-ocean ridge','The Nankai Trough is under Kobe','A tsunami carried the energy'],0,'Akashi Channel 밑 알려지지 않은 단층이 연결 → 6초 뒤 도시 밑 단층 파괴.'],
+['K','How deep was the focus of the Kobe earthquake?',['About 15 km','About 200 km','About 700 km','About 1 km'],0,'약 15 km로 얕았음(shallow).'],
+['K','Why does a shallow focus cause stronger shaking at the surface?',['The waves travel a shorter distance, so less energy spreads out before reaching the surface','Shallow quakes always have higher magnitude','S-waves cannot reach deep','The ocean adds energy'],0,'지표까지 거리가 짧아 에너지가 덜 퍼지고 감쇠됨.'],
+['K','Why did the Hanshin Expressway pillars fail?',['They snapped where the inner steel bars stopped, and new building codes only applied to new structures','They were made of wood','They were designed for magnitude 9.5','A tsunami knocked them down'],0,'1964 기준으로 지어져 철근이 1.5 m에서 끝남. 개정 기준은 새 건물에만.'],
+['K','Japan sits on the boundaries of how many tectonic plates?',['Four','Two','One','Seven'],0,'4개 판 (Pacific, Philippine, Eurasian, North American).'],
+['K','Why can\'t small tremors be used to predict a big earthquake?',['You only know a tremor was a foreshock after the big quake happens; many tremors are not followed by big quakes','Small tremors never happen before big quakes','Seismometers cannot detect small tremors','Small tremors are always aftershocks'],0,'전진인지는 본진 이후에야 알 수 있음 → 지금도 예측 불가.'],
+['K','Which was NOT part of rebuilding Kobe?',['Heavier tiled roofs on houses','Deeper foundations for dock walls','More reinforcing bars and steel sheathing for columns','Solid walls and light roofs on new houses'],0,'재건은 가벼운 지붕! 무거운 지붕은 pancake collapse 원인.'],
+['K','In liquefaction at Port Island, what did the shaking do to the sand?',['Packed the grains tightly together and forced water up under pressure','Melted the sand','Turned the sand into rock','Dried the sand out'],0,'모래가 다져지며 물이 고압으로 밀려 올라옴 (coffee grounds 예시).'],
+['K','Why couldn\'t emergency vehicles move easily after the quake?',['Streets were blocked by rubble','There was too much snow','Roads were flooded by a tsunami','All vehicles were destroyed'],0,'무너진 건물 잔해(rubble)로 도로가 막힘.'],
+['K','In the 2004 Niigata earthquake, how quickly did rescue teams arrive thanks to Japan\'s new disaster strategy?',['Within hours','After two weeks','After one month','They never arrived'],0,'고베 이후 국가 재난 전략 → 몇 시간 안에.']
+];
+$('#sQ').textContent=QB.length;
+const CH={'7':'Ch.7','8':'Ch.8','A':'활동','9':'Ch.9','K':'Kobe'};
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9.\-가-힣]/g,'').replace(/^(the|an|a)(?=[a-z])/,'');
+let WR=store.get('eq-wrong',{});
+function updStats(){$('#sW').textContent=Object.keys(WR).length;const b=store.get('eq-best',null);$('#sB').textContent=b==null?'–':b+'%'}
+updStats();
+
+let T=null,timer=null;
+function startTest(ids,mode){const qs=ids.map(i=>{const q=QB[i];const o=q[2]?shuffle(q[2].map((c,j)=>[c,j])):null;return{i,o,ans:null,done:false}});
+ T={qs,mode,t0:Date.now(),graded:false};$('#tSetup').style.display='none';$('#tRun').style.display='block';$('#tRes').innerHTML='';$('#tSubmit').style.display='';
+ $('#tQs').innerHTML=qs.map((s,k)=>{const q=QB[s.i];return `<div class="qz" id="q${k}"><div class="qh">${k+1}. <span class="tag s">${CH[q[0]]}</span>${esc(q[1])}</div>${s.o?`<div class="ch">${s.o.map((c,j)=>`<button data-q="${k}" data-j="${c[1]}">${'ABCD'[j]}. ${esc(c[0])}</button>`).join('')}</div>`:`<input type="text" data-q="${k}" placeholder="영어로 입력" autocomplete="off" autocapitalize="off">${mode==='prac'?'<div class="ctrl"><button data-chk="'+k+'">확인</button></div>':''}`}<div class="ex"></div></div>`}).join('');
+ clearInterval(timer);timer=setInterval(()=>{const s=(Date.now()-T.t0)/1000|0;$('#tTime').textContent=`⏱ ${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`.replace('⏱ ','')},1000);prog();scrollTo({top:$('#v-test').offsetTop-60})}
+function prog(){const a=T.qs.filter(s=>s.ans!==null&&s.ans!=='').length;$('#tProg').textContent=`${a} / ${T.qs.length} 답함`}
+function gradeOne(k){const s=T.qs[k],q=QB[s.i],el=$('#q'+k);let ok;
+ if(q[2]){ok=s.ans===q[3];el.querySelectorAll('.ch button').forEach(b=>{const j=+b.dataset.j;b.disabled=true;if(j===q[3])b.classList.add('right');else if(j===s.ans)b.classList.add('wrongc')})}
+ else{ok=q[3].some(a=>norm(a)===norm(s.ans||''));el.querySelector('input').disabled=true}
+ s.done=true;s.ok=ok;el.classList.add('done',ok?'ok':'no');
+ el.querySelector('.ex').innerHTML=`<b style="color:var(${ok?'--ok':'--bad'})">${ok?'정답!':'오답'}</b> ${q[2]?'':`정답: <b>${esc(q[3][0])}</b> · `}${esc(q[4])}`;
+ const key=String(s.i);if(ok){if(WR[key]){WR[key].streak=(WR[key].streak||0)+1;if(WR[key].streak>=3)delete WR[key]}}else WR[key]={streak:0,n:((WR[key]||{}).n||0)+1};store.set('eq-wrong',WR);updStats()}
+$('#tQs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!T)return;
+ if(b.dataset.chk!==undefined){const k=+b.dataset.chk;if(!T.qs[k].done){gradeOne(k);b.remove()}return}
+ if(b.dataset.q===undefined)return;const k=+b.dataset.q;if(T.qs[k].done)return;T.qs[k].ans=+b.dataset.j;b.parentElement.querySelectorAll('button').forEach(z=>z.classList.toggle('sel',z===b));prog();if(T.mode==='prac')gradeOne(k)});
+$('#tQs').addEventListener('input',e=>{if(e.target.dataset.q===undefined)return;T.qs[+e.target.dataset.q].ans=e.target.value;prog()});
+$('#tQs').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&T.mode==='prac'){const k=+e.target.dataset.q;if(!T.qs[k].done){gradeOne(k);const c=$('#q'+k+' [data-chk]');if(c)c.remove()}}});
+$('#tSubmit').onclick=()=>{if(!T)return;clearInterval(timer);T.qs.forEach((s,k)=>{if(!s.done)gradeOne(k)});$$('#tQs [data-chk]').forEach(b=>b.remove());
+ const n=T.qs.length,c=T.qs.filter(s=>s.ok).length,pct=Math.round(c/n*100);const best=store.get('eq-best',null);if(best==null||pct>best)store.set('eq-best',pct);updStats();
+ const by={};T.qs.forEach(s=>{const g=QB[s.i][0];by[g]=by[g]||[0,0];by[g][1]++;if(s.ok)by[g][0]++});
+ const sec=(Date.now()-T.t0)/1000|0;
+ $('#tRes').innerHTML=`<div class="res"><div class="big">${c} / ${n} · ${pct}점</div><p style="margin:.3em 0 1em;color:#c4cfdc">걸린 시간 ${sec/60|0}분 ${sec%60}초 · ${pct>=90?'완벽해, 내일 이대로만!':pct>=70?'좋아. 틀린 단원만 워크시트 해설 다시 보고 오답노트 돌려.':'워크시트 해설 탭 한 번 더 읽고 플래시카드 → 오답노트 다시 풀기 추천.'}</p>${['7','8','A','9','K'].filter(g=>by[g]).map(g=>`<div class="rrow"><span>${CH[g]}</span><div class="bar"><i style="left:0;width:${by[g][0]/by[g][1]*100}%;background:var(--magma)"></i></div><span>${by[g][0]}/${by[g][1]}</span></div>`).join('')}</div>`;
+ $('#tSubmit').style.display='none';scrollTo({top:$('#v-test').offsetTop-60})};
+$('#tStart').onclick=()=>{const sc=$$('#tScope input:checked').map(i=>i.value);if(!sc.length){$('#tStart').textContent='범위를 하나 이상 골라';return}$('#tStart').textContent='시작하기';const cnt=+document.querySelector('input[name=tc]:checked').value,mode=document.querySelector('input[name=tm]:checked').value;
+ const pool=shuffle(QB.map((q,i)=>i).filter(i=>sc.includes(QB[i][0]))).slice(0,cnt);const order=['7','8','A','9','K'];pool.sort((a,b)=>order.indexOf(QB[a][0])-order.indexOf(QB[b][0]));startTest(pool,mode)};
+$('#tAgain').onclick=()=>{clearInterval(timer);T=null;$('#tRun').style.display='none';$('#tSetup').style.display='grid'};
+
+/* ---------- 오답노트 ---------- */
+function renderWrong(){const ks=Object.keys(WR);if(!ks.length){$('#wList').innerHTML='<div class="box">아직 틀린 문제가 없어. 모의고사부터 풀어봐!</div>';return}
+ $('#wList').innerHTML=ks.map(k=>{const q=QB[+k];if(!q)return'';const a=q[2]?q[2][q[3]]:q[3][0];return `<div class="qz done no"><div class="qh"><span class="tag s">${CH[q[0]]}</span>${esc(q[1])}</div><div class="ex" style="display:block">정답: <b>${esc(a)}</b> · ${esc(q[4])} <span class="note">(틀린 횟수 ${WR[k].n||1} · 연속 정답 ${WR[k].streak||0}/3)</span></div></div>`}).join('')}
+$('#wRetry').onclick=()=>{const ks=Object.keys(WR).map(Number).filter(i=>QB[i]);if(!ks.length)return;location.hash='test';startTest(shuffle(ks),'prac')};
+$('#wClear').onclick=()=>{if($('#wClear').dataset.c){WR={};store.set('eq-wrong',WR);updStats();renderWrong();$('#wClear').textContent='오답노트 비우기';delete $('#wClear').dataset.c}else{$('#wClear').dataset.c=1;$('#wClear').textContent='한 번 더 누르면 삭제'}};
+
+route();
+}
+</script>
+<script src="../common/blip.js" data-game="earthsci"></script>
+</body>
+</html>
