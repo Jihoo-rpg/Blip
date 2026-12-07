@@ -21,7 +21,7 @@ function furFill(g, S, t, x0, y0, x1, y1) {
   if (S.pattern === 'robot') { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, '#e3e9f1'); gr.addColorStop(.5, S.fur); gr.addColorStop(1, '#93a0b2'); return gr; }
   return S.fur;
 }
-const OUT = 'rgba(40,30,45,.85)';
+const OUT = 'rgba(59,35,20,.92)'; // 갈색 외곽선 (냥냥 시리즈 느낌)
 // 꼬리: 몸 뒤에서 나와 바람 · 움직임에 따라 흔들림
 function tail(g, S, t, P) {
   const sw = Math.sin(t * 5 + P.ph) * .35, lag = P.tailLag;

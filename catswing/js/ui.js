@@ -92,7 +92,7 @@ function daily() {
 function ach() {
   const A = STORE.ACH, got = A.filter(a => D.ach[a.id]).length;
   $('[data-acount]').textContent = `${got} / ${A.length} 달성`;
-  $('[data-alist]').innerHTML = A.map(a => { const ok = !!D.ach[a.id]; return `<div class="li ${ok ? 'done' : 'lock'}"><div class="rk" style="background:${ok ? '#ffd84a' : '#efe8f8'}">${ok ? '★' : '?'}</div><div class="mid">${a.name}<small>${a.desc}</small></div><div style="display:flex;align-items:center;gap:4px;font-family:Fredoka"><i class="coin" style="width:16px;height:16px"></i>${a.reward}</div></div>`; }).join('');
+  $('[data-alist]').innerHTML = A.map(a => { const ok = !!D.ach[a.id]; return `<div class="li ${ok ? 'done' : 'lock'}"><div class="rk" style="background:${ok ? '#ffd84a' : '#efe8f8'}">${ok ? '★' : '?'}</div><div class="mid">${a.name}<small>${a.desc}</small></div><div style="display:flex;align-items:center;gap:4px;font-family:'Bagel Fat One'"><i class="coin" style="width:16px;height:16px"></i>${a.reward}</div></div>`; }).join('');
 }
 // ---------------- 설정 ----------------
 function settings() {

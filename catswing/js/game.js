@@ -523,8 +523,8 @@ function drawPart(p) {
 function drawPop(p) {
   const k = p.t / 1.1, s = p.s * (k < .15 ? .6 + k / .15 * .5 : 1.1 - (k - .15) * .15);
   g.save(); g.translate(p.x, p.y - k * 50); g.scale(s, s); g.globalAlpha = k > .7 ? 1 - (k - .7) / .3 : 1;
-  g.font = "900 34px 'Jua', 'Black Han Sans', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.lineWidth = 7; g.strokeStyle = 'rgba(40,20,50,.85)'; g.lineJoin = 'round'; g.strokeText(p.txt, 0, 0); g.fillStyle = p.col; g.fillText(p.txt, 0, 0);
+  g.font = "34px 'Bagel Fat One', 'Sunflower', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 8; g.strokeStyle = '#3b2314'; g.lineJoin = 'round'; g.strokeText(p.txt, 0, 0); g.fillStyle = p.col; g.fillText(p.txt, 0, 0);
   g.restore();
 }
 // ---------------- 루프 ----------------
