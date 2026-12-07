@@ -43,6 +43,7 @@ const S = {
   hit() { if (!ac) return; const t = now(); noise(t, .15, .6, 'bandpass', 1400, 2); osc('square', 200, t, .25, .2, null, 60); S.meow(); },
   snap() { if (!ac) return; const t = now(); noise(t, .08, .6, 'highpass', 3000, 1); osc('triangle', 900, t, .1, .15, null, 300); },
   wind(k) { if (!ac) return; if (!S._w) { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = .8; f.frequency.value = 500; const g = ac.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(sfxG); s.start(); S._w = { g, f }; } S._w.g.gain.setTargetAtTime(Math.min(.18, k * .14), now(), .08); S._w.f.frequency.setTargetAtTime(400 + k * 900, now(), .1); },
+  speedUp() { if (!ac) return; const t = now(); osc('sawtooth', 300, t, .35, .12, null, 1200); noise(t, .35, .25, 'bandpass', 800, 1, null, 4000); [659, 880, 1175].forEach((f, i) => osc('square', f, t + .05 + i * .05, .12, .06)); },
   click() { if (!ac) return; const t = now(); osc('triangle', 880, t, .06, .15); osc('sine', 1320, t + .03, .06, .08); },
   buy() { if (!ac) return; const t = now(); [523, 659, 784, 1047].forEach((f, i) => osc('triangle', f, t + i * .07, .25, .18)); },
   over() { if (!ac) return; const t = now(); [523, 466, 392, 330].forEach((f, i) => osc('triangle', f, t + .1 + i * .14, .3, .16)); },
@@ -94,7 +95,7 @@ let song = 0, nextT = 0, step = 0, timer = 0, playing = false, fadeTo = -1;
 function schedule() {
   if (!ac || !playing) return;
   while (nextT < ac.currentTime + .2) {
-    const S0 = SONGS[song], e = 60 / S0.bpm / 2;
+    const S0 = SONGS[song], e = 60 / S0.bpm / 2 / (S.tempo || 1);
     S0.play(step, nextT, e);
     nextT += e; step++;
     // 곡 바꾸기는 마디 시작에서 (뚝 끊기지 않게)

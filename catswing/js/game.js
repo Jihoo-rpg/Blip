@@ -131,7 +131,7 @@ function obsPos(o, t) { return o.kind === 'flyer' ? { x: o.x + Math.sin(t * o.sp
 // ---------------- 시작 ----------------
 function reset(mode) {
   S.mode = mode; S.t = 0; S.slow = 1; S.slowT = 0; S.ropes = []; S.obs = []; S.coins = []; S.parts = []; S.pops = []; S.trail = [];
-  S.score = 0; S.coinsRun = 0; S.combo = 0; S.maxCombo = 0; S.perfects = 0; S.grabs = 0; S.fades = 0; S.lastGrabT = -9; S.nextIdx = 1; S.dead = null; S.themesSeen = new Set([0]);
+  S.boost = 1; S.score = 0; S.coinsRun = 0; S.combo = 0; S.maxCombo = 0; S.perfects = 0; S.grabs = 0; S.fades = 0; S.lastGrabT = -9; S.nextIdx = 1; S.dead = null; S.themesSeen = new Set([0]);
   S.theme = 0; S.themeFrom = 0; S.themeK = 1; S.gm = 1; S.gust = 0; S.gustT = 6; S.updrafts = [];
   const r0 = makeRope(0, 0, -60, 190, 'static'); r0.visited = true; S.ropes.push(r0);
   while (S.ropes.length < 8) genNext();
@@ -227,6 +227,12 @@ function grab(r, a) {
   // 점수: 1점 + 빠르게 연속으로 잡으면 콤보
   const quick = S.t - S.lastGrabT < 2.2 && S.t - c.relT < 1.3;
   S.combo = quick ? S.combo + 1 : 1; S.maxCombo = Math.max(S.maxCombo, S.combo); S.lastGrabT = S.t;
+  // 연속으로 잡을수록 빨라짐: 게임 속도 ↑ + 잡는 순간 앞으로 휙 밀어줌
+  if (S.combo >= 2) {
+    const tgt = boostFor(S.combo), up = tgt > S.boostT + .001; S.boostT = tgt;
+    const sp = Math.hypot(c.vx, c.vy) || 1, add = Math.min(160, 40 + S.combo * 12); c.vx += c.vx / sp * add; c.vy += c.vy / sp * add * .5;
+    if (up && (S.combo === 3 || S.combo === 6 || S.combo === 10 || S.combo === 15)) { pop('SPEED UP!', 0, -VH * .3, '#ff6a3a', 1.15, true); SND.speedUp(); S.cam.shake = Math.max(S.cam.shake, 5); }
+  } else S.boostT = 1;
   const bonus = S.combo >= 3 ? Math.min(5, Math.floor((S.combo - 1) / 2)) : 0;
   S.score += 1 + bonus;
   pop('+' + (1 + bonus), a.x, a.y + 30, '#ffffff', .9);
@@ -236,6 +242,8 @@ function grab(r, a) {
   if (S.tut === 2 && S.grabs >= 3) { S.tut = 0; STORE.data.tutDone = true; STORE.save(); emit('tutDone'); }
   emit('grab', S.combo); emit('hud');
 }
+// 콤보 → 빠르기 (최대 1.45배)
+function boostFor(n) { return n < 2 ? 1 : Math.min(1.45, 1 + (n - 1) * .05); }
 function comboColor(n) { return n >= 10 ? '#ff5ad1' : n >= 6 ? '#ff8a3a' : '#7fe7ff'; }
 
 // ---------------- 줄 모양 (출렁이는 밧줄) ----------------
@@ -308,7 +316,8 @@ function update(dtR) {
   dtR = Math.min(.05, dtR);
   if (S.slowT > 0) { S.slowT -= dtR; if (S.slowT <= 0) S.slow = 1; }
   const tutSlow = S.tut ? .8 : 1;
-  const dt = dtR * S.slow * tutSlow;
+  S.boost = lerp(S.boost || 1, S.boostT || 1, Math.min(1, dtR * (S.boostT > S.boost ? 4 : 1.5)));
+  const dt = dtR * S.slow * tutSlow * S.boost; SND.tempo = 1 + (S.boost - 1) * .5;
   acc += dt;
   while (acc >= STEP) { acc -= STEP; S.t += STEP; physics(STEP); }
   ropeSim(dt || .0001);
@@ -320,7 +329,7 @@ function update(dtR) {
   if (TH.id === 'desert' && S.mode === 'play') { S.gustT -= dtR; if (S.gust > 0) S.gust -= dtR; if (S.gustT <= 0) { S.gust = 1.8; S.gustT = 5 + Math.random() * 4; emit('gust'); SND.wind(.9); } } else S.gust = 0;
   S.updrafts = S.updrafts.filter(u => u.x > S.cam.x - VW);
   // 콤보 끊김
-  if (S.combo > 0 && S.t - S.lastGrabT > 3.2 && c.mode === 'hang') { if (S.combo >= 3) emit('comboEnd', S.combo); S.combo = 0; emit('hud'); }
+  if (S.combo > 0 && S.t - S.lastGrabT > 3.2 && c.mode === 'hang') { S.boostT = 1; if (S.combo >= 3) emit('comboEnd', S.combo); S.combo = 0; emit('hud'); }
   // 거리 · 맵
   if (c.x > S.maxX) S.maxX = c.x;
   while (S.ropes[S.ropes.length - 1].bx < S.cam.x + VW * 1.6) genNext();
@@ -353,6 +362,7 @@ function update(dtR) {
   // 바람 · 속도선 · 무지개 꼬리
   const sp = Math.hypot(c.vx, c.vy);
   SND.wind(c.mode === 'fly' ? clamp((sp - 400) / 900, 0, 1) : 0);
+  if (S.boost > 1.08 && Math.random() < dtR * 40 * (S.boost - 1) * (STORE.set.quality === 'low' ? .4 : 1)) part({ k: 'wind', x: S.cam.x + VW * .6, y: S.cam.y + (Math.random() - .5) * VH, vx: -2200, vy: 0, life: .5, t: 0, r: 60 + Math.random() * 80, c: 'rgba(255,255,255,.55)', g: 0, ang: 0 });
   if (c.mode === 'fly' && sp > 700 && Math.random() < dtR * 30 * (STORE.set.quality === 'low' ? .4 : 1)) part({ k: 'wind', x: c.x + (Math.random() - .5) * 140 + c.vx * .1, y: c.y + (Math.random() - .5) * 120, vx: -c.vx * .3, vy: -c.vy * .3, life: .3, t: 0, r: 30 + sp * .03, c: 'rgba(255,255,255,.7)', g: 0, ang: Math.atan2(c.vy, c.vx) });
   skinFx(dtR); ambient(dtR);
   const sk = STORE.skin();
@@ -370,7 +380,7 @@ function update(dtR) {
   const ty = lerp(ropeY, nextR ? nextR.by : ropeY, .5) + 210;
   cam.x = lerp(cam.x, c.x + VW * (VW < 560 ? .2 : .14) + lead, dtR * 3.2);
   if (c.mode !== 'dead') cam.y = lerp(cam.y, clamp(ty, c.y - VH * .32, c.y + VH * .35), dtR * 2.2);
-  cam.z = lerp(cam.z, clamp(1.04 - sp / 9000, .9, 1.04), dtR * 1.5);
+  cam.z = lerp(cam.z, clamp(1.04 - sp / 9000 - (S.boost - 1) * .2, .86, 1.04), dtR * 1.5);
   cam.shake = Math.max(0, cam.shake - dtR * 30);
   if (S.dead) { S.dead.t += dtR; if (S.dead.t > .9 && !S.dead.done) { S.dead.done = true; emit('over'); } }
 }
@@ -390,7 +400,7 @@ function autoPlay() {
 }
 function die(why, o) {
   const c = S.cat; if (c.mode === 'dead' || S.mode !== 'play') return;
-  c.mode = 'dead'; c.mood = 'scared'; S.dead = { why, t: 0 };
+  c.mode = 'dead'; c.mood = 'scared'; S.dead = { why, t: 0 }; S.boostT = 1;
   if (why === 'hit') { o.hit = true; c.vx = -Math.sign(c.vx || 1) * 300; c.vy = -500; SND.hit(); S.cam.shake = 14; burst(c.x, c.y, 20, ['#fff', '#ffd0d0', '#ffe14a'], 320); pop('아야!', c.x, c.y - 60, '#ff6a6a', 1.1); }
   else { SND.fall(); const sk = STORE.skin(); SND.meow(sk.voice, sk.robo); }
   if (navigator.vibrate && STORE.set.vibe) navigator.vibrate(why === 'hit' ? [40, 30, 60] : 60);

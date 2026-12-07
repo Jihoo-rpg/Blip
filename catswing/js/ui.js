@@ -27,7 +27,7 @@ function play() {
 }
 function hud() {
   $('[data-score]').textContent = S.score; $('[data-rcoins]').textContent = S.coinsRun;
-  const c = $('[data-combo]'); c.classList.toggle('on', S.combo >= 3); c.textContent = 'COMBO x' + S.combo; c.style.color = S.combo >= 10 ? '#ff5ad1' : S.combo >= 6 ? '#ff9a3a' : '#7fe7ff';
+  const c = $('[data-combo]'); c.classList.toggle('on', S.combo >= 3); c.textContent = 'COMBO x' + S.combo + (S.combo >= 2 ? `  ⚡${(1 + Math.min(.45, (S.combo - 1) * .05)).toFixed(2)}배` : ''); c.style.color = S.combo >= 10 ? '#ff5ad1' : S.combo >= 6 ? '#ff9a3a' : '#7fe7ff';
 }
 GAME.on.hud = hud;
 GAME.on.grab = () => { const e = $('[data-score]'); e.classList.add('bump'); setTimeout(() => e.classList.remove('bump'), 120); };
