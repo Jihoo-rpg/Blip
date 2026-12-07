@@ -111,6 +111,22 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 /* 알림 */
 #toast{border:2px solid var(--ink);position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 12vh);transform:translate(-50%,30px);opacity:0;z-index:20;background:#fff6e2;border-radius:16px;padding:10px 16px;font-size:16px;box-shadow:var(--shadow);transition:.3s;pointer-events:none;display:flex;align-items:center;gap:8px;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#region{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%) scale(.8);z-index:7;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+#region.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#region small{display:inline-block;padding:3px 14px;border-radius:999px;background:#ff8a3a;color:#fff;border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-size:15px}
+#region b{display:block;margin-top:6px;font-family:var(--fat);font-weight:400;font-size:clamp(40px,10vw,64px);color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink);white-space:nowrap}
+#region span{display:inline-block;margin-top:8px;background:#fff6e2;border:2px solid var(--ink);border-radius:14px;padding:6px 14px;font-size:16px;box-shadow:0 3px 0 var(--ink)}
+#region em{display:block;margin-top:8px;font-style:normal;font-size:13px;color:#fff;-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill}
+#ui-dummy{}
+.inp{display:block;width:100%;margin:8px 0;padding:12px 14px;border-radius:14px;border:2.5px solid var(--ink);background:#fffdf6;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text;box-shadow:inset 0 2px 0 rgba(0,0,0,.06)}
+.inp:focus{outline:none;border-color:#ff8a3a}
+.note{font-size:13px;line-height:1.55;opacity:.75;margin-top:10px}
+.acwho{display:flex;align-items:center;gap:12px;background:#fffdf6;border:2px solid var(--ink);border-radius:16px;padding:12px;box-shadow:0 3px 0 var(--ink);margin-bottom:12px}
+.acwho b{font-family:var(--fat);font-weight:400;font-size:22px}.acwho small{display:block;font-size:12px;opacity:.65}
+.chip.acc{font-family:inherit;font-size:14px;cursor:pointer}
+.myrank{background:#ffe9a8;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;margin-bottom:10px;font-size:15px;box-shadow:0 3px 0 var(--ink);display:none}.myrank.on{display:block}
+.li.me{background:#ffe9a8}
+.li .sk2{width:34px;height:34px;flex:none}
 #fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30;transition:opacity .25s}
 #fade.on{opacity:1}
 @media (max-height:560px){.logo{margin-top:2vh}.logo h1{font-size:56px}.menu{gap:8px;margin-bottom:2vh}.btn.play{font-size:26px;padding:10px 40px}#hud .score{font-size:52px}}
@@ -121,7 +137,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 
 <!-- 메인 -->
 <div class="scr on" id="home">
-  <div class="topbar"><div class="chip"><i class="coin"></i><span data-coins>0</span></div><div style="display:flex;gap:8px"><button class="roundb" data-go="ach" aria-label="업적"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3h10v3a5 5 0 0 1-10 0z M5 4H3v2a4 4 0 0 0 4 4 M19 4h2v2a4 4 0 0 1-4 4 M10 13h4v3h3v3H7v-3h3z" fill="#ffd84a" stroke="#2b2140" stroke-width="1.6" stroke-linejoin="round"/></svg></button><button class="roundb" data-fs aria-label="전체 화면"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#2b2140" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
+  <div class="topbar"><div style="display:flex;gap:8px"><div class="chip"><i class="coin"></i><span data-coins>0</span></div><button class="chip acc" data-go="acct"><svg class="ico" viewBox="0 0 24 24" style="width:18px;height:18px"><circle cx="12" cy="8" r="4" fill="#fff" stroke="#3b2314" stroke-width="1.8"/><path d="M4 21a8 8 0 0 1 16 0" fill="#fff" stroke="#3b2314" stroke-width="1.8"/></svg><span data-nick>손님</span></button></div><div style="display:flex;gap:8px"><button class="roundb" data-go="ach" aria-label="업적"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3h10v3a5 5 0 0 1-10 0z M5 4H3v2a4 4 0 0 0 4 4 M19 4h2v2a4 4 0 0 1-4 4 M10 13h4v3h3v3H7v-3h3z" fill="#ffd84a" stroke="#2b2140" stroke-width="1.6" stroke-linejoin="round"/></svg></button><button class="roundb" data-fs aria-label="전체 화면"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#2b2140" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
   <div class="logo"><div class="series">냥냥 스윙</div><h1>Cat<br><span>Swing</span></h1><div class="sub">줄을 놓고, 날고, 다시 잡아라!</div><div class="best">최고 기록 <b data-best>0</b><span style="opacity:.5">·</span><b data-bestd style="font-size:16px">0m</b></div></div>
   <div class="menu">
     <button class="btn play" data-go="play">PLAY</button>
@@ -167,7 +183,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 <div class="scr dim" id="skins"><div class="card wide"><button class="x" data-go="home">✕</button><h2>SKINS</h2><div style="text-align:center;margin:-6px 0 12px"><span class="chip" style="display:inline-flex"><i class="coin"></i><span data-coins>0</span></span></div><div class="skins" data-skinlist></div><div class="hint" style="text-align:center">스킨은 모습과 날 때 효과만 달라요. 능력은 모두 같아요.</div></div></div>
 
 <!-- 랭킹 -->
-<div class="scr dim" id="board"><div class="card"><button class="x" data-go="home">✕</button><h2>LEADERBOARD</h2><div class="tabs"><button class="on" data-bt="score">점수</button><button data-bt="dist">거리</button></div><div class="list" data-blist></div><div class="hint" style="text-align:center">이 기기에서 플레이한 기록이에요 (온라인 랭킹 아님)</div></div></div>
+<div class="scr dim" id="board"><div class="card"><button class="x" data-go="home">✕</button><h2>LEADERBOARD</h2><div class="tabs"><button class="on" data-bt="all">전체</button><button data-bt="week">이번 주</button><button data-bt="recent">방금 한 판</button><button data-bt="mine">내 기록</button></div><div class="myrank" data-myrank></div><div class="list" data-blist></div><div class="hint" style="text-align:center" data-bhint></div></div></div>
 
 <!-- 오늘의 도전 -->
 <div class="scr dim" id="daily"><div class="card"><button class="x" data-go="home">✕</button><h2>오늘의 도전</h2><div class="list" data-dlist></div><div class="hint" style="text-align:center" data-dtime></div></div></div>
@@ -182,18 +198,21 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   <div class="set">볼륨<input type="range" min="0" max="100" data-vol></div>
   <div class="set">진동<button class="tog" data-tog="vibe"></button></div>
   <div class="set">그래픽<div class="seg" data-q><button data-v="high">고화질</button><button data-v="low">절전</button></div></div>
-  <div class="set">기록 이름<input type="text" maxlength="10" data-name></div>
+  <div class="set">닉네임<input type="text" maxlength="10" data-name></div>
   <div class="set">전체 화면<button class="btn gray" data-fs style="padding:8px 14px;font-size:15px">전환</button></div>
   <div class="set">튜토리얼 다시 보기<button class="btn gray" data-retut style="padding:8px 14px;font-size:15px">켜기</button></div>
   <div class="set" style="border:0">모든 기록 지우기<button class="btn gray" data-wipe style="padding:8px 14px;font-size:15px;color:#d9334f">지우기</button></div>
 </div></div>
 
+<div id="region"><small data-rno>지역 1</small><b data-rname>푸른 숲</b><span data-rtip></span><em data-rsong></em></div>
+<div class="scr dim" id="acct"><div class="card"><button class="x" data-go="home">✕</button><h2>계정</h2><div data-acbody></div></div></div>
 <div id="toast"></div>
 <div id="fade"></div>
 <script src="js/cat.js"></script>
 <script src="js/bg.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/store.js"></script>
+<script src="js/net.js"></script>
 <script src="js/game.js"></script>
 <script src="js/ui.js"></script>
 <script src="../common/blip.js" data-game="catswing"></script>

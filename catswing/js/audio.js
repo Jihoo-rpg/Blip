@@ -33,10 +33,10 @@ const S = {
   perfect() { if (!ac) return; const t = now(); [784, 988, 1175, 1568].forEach((f, i) => { osc('triangle', f, t + i * .05, .3, .22); osc('sine', f * 2, t + i * .05, .2, .06); }); noise(t, .4, .12, 'highpass', 6000, .5); },
   coin(i = 0) { if (!ac) return; const t = now(), b = 988 * Math.pow(1.0595, Math.min(12, i)); osc('square', b, t, .07, .09); osc('square', b * 1.335, t + .06, .16, .09); osc('sine', b * 2, t + .06, .2, .05); },
   combo(n) { if (!ac) return; const t = now(); const base = 523 * Math.pow(1.0595, Math.min(14, n)); osc('sawtooth', base, t, .12, .05); osc('triangle', base * 1.5, t + .05, .2, .12); },
-  meow() { if (!ac) return; const t = now(); const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
-    o.type = 'sawtooth'; o2.type = 'square'; o.frequency.setValueAtTime(620, t); o.frequency.linearRampToValueAtTime(900, t + .12); o.frequency.exponentialRampToValueAtTime(480, t + .45);
-    o2.frequency.setValueAtTime(625, t); o2.frequency.linearRampToValueAtTime(905, t + .12); o2.frequency.exponentialRampToValueAtTime(485, t + .45);
-    f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(2200, t + .15); f.frequency.linearRampToValueAtTime(1100, t + .45);
+  meow(v = 1, robo) { if (!ac) return; const t = now(); const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = robo ? 'square' : 'sawtooth'; o2.type = 'square'; const b = 620 * v;
+    for (const x of [o, o2]) { const d = x === o2 ? 1.008 : 1; x.frequency.setValueAtTime(b * d, t); x.frequency.linearRampToValueAtTime(b * 1.45 * d, t + .12); x.frequency.exponentialRampToValueAtTime(b * .78 * d, t + .45); }
+    f.type = 'bandpass'; f.Q.value = robo ? 8 : 3; f.frequency.setValueAtTime(900 * v, t); f.frequency.linearRampToValueAtTime(2200 * v, t + .15); f.frequency.linearRampToValueAtTime(1100 * v, t + .45);
     env(g, t, .04, .18, .5); o.connect(f); o2.connect(f); f.connect(g); g.connect(sfxG); o.start(t); o2.start(t); o.stop(t + .6); o2.stop(t + .6); },
   fall() { if (!ac) return; const t = now(); osc('triangle', 700, t, .9, .22, null, 90, .02); osc('sine', 350, t + .05, .9, .1, null, 60); },
   thud() { if (!ac) return; const t = now(); osc('sine', 120, t, .3, .6, null, 40); noise(t, .2, .4, 'lowpass', 500, .8); },
@@ -47,37 +47,65 @@ const S = {
   buy() { if (!ac) return; const t = now(); [523, 659, 784, 1047].forEach((f, i) => osc('triangle', f, t + i * .07, .25, .18)); },
   over() { if (!ac) return; const t = now(); [523, 466, 392, 330].forEach((f, i) => osc('triangle', f, t + .1 + i * .14, .3, .16)); },
 };
-// ---------------- 배경음악 (테마마다 조성 · 악기 · 빠르기가 다름) ----------------
-const SONGS = [
-  { bpm: 112, root: 60, prog: [0, 5, 7, 5], scale: [0, 2, 4, 7, 9], lead: 'triangle', bass: 'triangle' },  // 숲: 밝은 장조
-  { bpm: 118, root: 57, prog: [0, 3, 5, 7], scale: [0, 3, 5, 7, 10], lead: 'square', bass: 'sawtooth' },   // 도시
-  { bpm: 104, root: 62, prog: [0, 1, 0, 7], scale: [0, 1, 4, 5, 7, 8], lead: 'triangle', bass: 'triangle' }, // 사막
-  { bpm: 96, root: 64, prog: [0, 5, 3, 7], scale: [0, 2, 4, 7, 11], lead: 'sine', bass: 'triangle' },      // 설산
-  { bpm: 108, root: 65, prog: [0, 4, 5, 7], scale: [0, 2, 4, 7, 9], lead: 'sine', bass: 'sine' },          // 구름
-  { bpm: 100, root: 55, prog: [0, 8, 3, 10], scale: [0, 2, 3, 7, 10], lead: 'sawtooth', bass: 'sine' },    // 우주
-];
+// ---------------- 배경음악: 지역마다 따로 만든 곡 (장르 · 악기 · 빠르기 · 멜로디가 다 다름) ----------------
 const mf = (m) => 440 * Math.pow(2, (m - 69) / 12);
-let song = 0, nextT = 0, step = 0, timer = 0, playing = false, melSeed = 1;
-function rnd() { melSeed = (melSeed * 16807) % 2147483647; return melSeed / 2147483647; }
+let delay = null;
+function echo() { if (delay) return delay; const d = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(); d.delayTime.value = .33; fb.gain.value = .38; wet.gain.value = .5; d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(musG); return delay = d; }
+// 악기
+const I = {
+  pluck(m, t, d, v = .1, out) { osc('triangle', mf(m), t, d, v, out || musG); osc('sine', mf(m + 12), t, d * .5, v * .3, out || musG); },
+  flute(m, t, d, v = .07) { const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'sine'; o.frequency.value = mf(m); l.frequency.value = 5.5; lg.gain.value = mf(m) * .012; l.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .06); g.gain.setValueAtTime(v, t + d * .7); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(musG); o.start(t); l.start(t); o.stop(t + d + .05); l.stop(t + d + .05); },
+  saw(m, t, d, v = .05, cut = 1800) { const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = o2.type = 'sawtooth'; o.frequency.value = mf(m); o2.frequency.value = mf(m) * 1.006; f.type = 'lowpass'; f.frequency.setValueAtTime(cut, t); f.frequency.exponentialRampToValueAtTime(cut * .3, t + d); env(g, t, .01, v, d); o.connect(f); o2.connect(f); f.connect(g); g.connect(musG); o.start(t); o2.start(t); o.stop(t + d + .05); o2.stop(t + d + .05); },
+  pad(ms, t, d, v = .025) { for (const m of ms) { const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = mf(m); o.detune.value = (Math.random() - .5) * 14; f.type = 'lowpass'; f.frequency.value = 900; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + d * .3); g.gain.linearRampToValueAtTime(.0001, t + d); o.connect(f); f.connect(g); g.connect(musG); o.start(t); o.stop(t + d + .05); } },
+  bell(m, t, d, v = .08) { osc('sine', mf(m), t, d, v, musG); osc('sine', mf(m) * 2.76, t, d * .4, v * .35, musG); osc('triangle', mf(m + 24), t, d * .2, v * .15, musG); },
+  oud(m, t, d, v = .09) { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(mf(m) * 1.01, t); o.frequency.exponentialRampToValueAtTime(mf(m), t + .04); f.type = 'bandpass'; f.frequency.value = mf(m) * 3; f.Q.value = 2; env(g, t, .004, v, d); o.connect(f); f.connect(g); g.connect(musG); o.start(t); o.stop(t + d + .05); },
+  sq(m, t, d, v = .045, wet) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = mf(m); env(g, t, .005, v, d); o.connect(g); g.connect(musG); if (wet) g.connect(echo()); o.start(t); o.stop(t + d + .05); },
+  bass(m, t, d, v = .2, type = 'triangle') { osc(type, mf(m), t, d, v, musG); },
+  kick(t, v = .5) { osc('sine', 150, t, .18, v, musG, 45); },
+  snare(t, v = .16) { noise(t, .12, v, 'bandpass', 2200, .8, musG); osc('triangle', 220, t, .06, v * .5, musG, 140); },
+  hat(t, v = .05) { noise(t, .035, v, 'highpass', 8000, .6, musG); },
+  shaker(t, v = .04) { noise(t, .06, v, 'bandpass', 5500, 1.5, musG); },
+  doum(t) { osc('sine', 95, t, .22, .45, musG, 60); }, tek(t) { noise(t, .05, .2, 'bandpass', 3200, 3, musG); osc('triangle', 600, t, .03, .08, musG, 400); },
+  jingle(t) { for (let i = 0; i < 3; i++) noise(t + i * .012, .08, .05, 'highpass', 9000, 2, musG); },
+};
+const _ = null;
+// 각 곡: bpm · 8분음표 기준 마디 수 · 멜로디(8분음표마다 음 / null 쉼) · 반주 함수
+const SONGS = [
+  { name: '숲속 산책', bpm: 104, // 포크: 플루트 멜로디 + 기타 아르페지오 + 셰이커
+    mel: [72, _, 74, 76, _, 79, 76, _, 74, _, 72, 74, 76, _, _, _, 77, _, 76, 74, _, 72, 71, _, 72, _, 74, _, 67, _, _, _, 72, _, 74, 76, _, 79, 81, _, 79, _, 76, 74, 76, _, _, _, 77, 76, 74, _, 72, _, 74, 71, 72, _, _, _, _, _, _, _],
+    chords: [[60, 64, 67], [53, 57, 60], [55, 59, 62], [60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62], [60, 64, 67]],
+    play(st, t, e) { const ch = this.chords[(st / 8 | 0) % 8], s8 = st % 8; I.pluck(ch[[0, 1, 2, 1, 0, 2, 1, 2][s8]] + (s8 > 3 ? 12 : 0), t, e * 2, .07); if (s8 === 0 || s8 === 4) I.bass(ch[0] - 12, t, e * 3.5, .18); I.shaker(t, s8 % 2 ? .03 : .045); const m = this.mel[st % 64]; if (m) I.flute(m, t, e * 1.7, .075); } },
+  { name: '네온 시티', bpm: 118, // 신스웨이브: 킥 · 스네어 · 옥타브 베이스 · 패드 · 사각파 리드(메아리)
+    mel: [69, _, 72, _, 76, _, 74, 72, _, _, 71, _, 72, _, 67, _, 69, _, 72, _, 76, _, 79, 77, _, _, 76, _, 74, _, 72, _, 77, _, 76, _, 74, _, 72, 71, _, _, 72, _, 74, _, 76, _, 74, _, 72, _, 71, _, 69, 68, 69, _, _, _, _, _, _, _],
+    roots: [57, 53, 48, 55], play(st, t, e) { const r = this.roots[(st / 16 | 0) % 4], s8 = st % 8; I.bass(r - 12 + (st % 2 ? 12 : 0), t, e * .9, .16, 'sawtooth'); if (s8 % 4 === 0) I.kick(t); if (s8 === 4) I.snare(t); I.hat(t, st % 2 ? .06 : .03); if (st % 16 === 0) I.pad([r, r + 3 + (r === 48 || r === 53 ? 1 : 0), r + 7], t, e * 16, .02); const m = this.mel[st % 64]; if (m) I.sq(m, t, e * .9, .04, true); } },
+  { name: '모래 언덕', bpm: 96, // 아랍풍(히자즈 음계): 다르부카 둠-텍 + 우드 + 드론
+    mel: [62, _, 63, _, 66, _, 67, 69, _, 67, 66, _, 63, _, 62, _, 69, _, 70, 69, 67, _, 66, _, 67, 66, 63, _, 62, _, _, _, 74, _, 72, 70, 69, _, 70, _, 69, 67, 66, _, 67, _, 69, _, 66, _, 67, 66, 63, _, 66, 63, 62, _, _, _, _, _, _, _],
+    play(st, t, e) { const s8 = st % 8; if (s8 === 0 || s8 === 3) I.doum(t); if (s8 === 2 || s8 === 5 || s8 === 6 || s8 === 7) I.tek(t); if (st % 16 === 0) { I.bass(38, t, e * 15, .1, 'sawtooth'); I.pad([50, 57], t, e * 16, .018); } const m = this.mel[st % 64]; if (m) { I.oud(m, t, e * 1.2, .1); if (st % 2 === 0) I.oud(m - 12, t, e, .04); } } },
+  { name: '눈 내리는 산', bpm: 80, // 오르골: 종소리 멜로디 + 느린 패드 + 썰매 방울
+    mel: [76, _, 80, _, 83, _, 80, _, 81, _, 80, 78, 76, _, _, _, 78, _, 80, _, 81, _, 83, _, 85, _, 83, _, 80, _, _, _, 76, _, 80, _, 83, _, 88, _, 87, _, 85, 83, 81, _, 80, _, 78, _, 76, _, 75, _, 76, _, _, _, _, _, _, _, _, _],
+    chords: [[52, 56, 59], [57, 61, 64], [52, 56, 59], [59, 63, 66]], play(st, t, e) { const ch = this.chords[(st / 16 | 0) % 4]; if (st % 16 === 0) { I.pad(ch, t, e * 16, .022); I.bass(ch[0] - 12, t, e * 8, .14, 'sine'); } if (st % 4 === 2) I.jingle(t); if (st % 2 === 0) I.bell(ch[(st / 2 | 0) % 3] + 12, t, e * 2, .03); const m = this.mel[st % 64]; if (m) I.bell(m, t, e * 3, .085); } },
+  { name: '구름 위 정원', bpm: 100, // 몽글몽글: 하프 아르페지오(maj7) + 박수 + 부드러운 리드
+    mel: [79, _, _, 81, 83, _, 81, 79, 76, _, _, _, 74, _, 76, _, 79, _, _, 81, 83, _, 86, _, 83, _, _, _, _, _, _, _, 84, _, 83, 81, 79, _, 76, _, 79, _, 81, _, 79, 76, 74, _, 76, _, _, _, 74, _, 72, _, 74, _, _, _, _, _, _, _],
+    chords: [[67, 71, 74, 78], [64, 67, 71, 74], [60, 64, 67, 71], [62, 66, 69, 72]], play(st, t, e) { const ch = this.chords[(st / 16 | 0) % 4]; I.pluck(ch[st % 4] + (st % 8 > 3 ? 12 : 0), t, e * 3, .06); if (st % 8 === 0) I.bass(ch[0] - 24, t, e * 7, .16, 'sine'); if (st % 8 === 4) { noise(t, .1, .1, 'bandpass', 1500, .7, musG); noise(t + .012, .1, .08, 'bandpass', 1700, .7, musG); } if (st % 16 === 0) I.pad(ch.slice(0, 3), t, e * 16, .016); const m = this.mel[st % 64]; if (m) I.flute(m, t, e * 2.2, .06); } },
+  { name: '별빛 궤도', bpm: 90, // 우주 앰비언트: 메아리 아르페지오 + 서브 베이스 + 넓은 패드
+    arp: [57, 60, 64, 67, 69, 67, 64, 60], roots: [45, 41, 43, 40], play(st, t, e) { const r = this.roots[(st / 16 | 0) % 4], up = r - 45; I.sq(this.arp[st % 8] + up + 12, t, e * .6, .03, true); if (st % 16 === 0) { I.bass(r - 12, t, e * 15, .2, 'sine'); I.pad([r + 12, r + 19, r + 24], t, e * 16, .02); } if (st % 8 === 6) noise(t, .3, .03, 'highpass', 4000, .5, musG); if (st % 32 === 12 || st % 32 === 28) I.bell(r + 36 + (st % 32 === 12 ? 7 : 4), t, e * 6, .05); } },
+];
+let song = 0, nextT = 0, step = 0, timer = 0, playing = false, fadeTo = -1;
 function schedule() {
   if (!ac || !playing) return;
-  const S0 = SONGS[song], spb = 60 / S0.bpm / 2; // 8분음표
   while (nextT < ac.currentTime + .2) {
-    const bar = (step / 8 | 0) % 4, s8 = step % 8, ch = S0.root + S0.prog[bar], t = nextT;
-    if (s8 % 4 === 0) osc(S0.bass, mf(ch - 24), t, spb * 1.8, .22, musG);
-    if (s8 % 4 === 2) osc(S0.bass, mf(ch - 12), t, spb * .9, .12, musG);
-    if (s8 === 0 || s8 === 3 || s8 === 6) [0, 4, 7].forEach(k => osc('square', mf(ch + k + (S0.scale.includes(4) ? 0 : (k === 4 ? -1 : 0))), t, spb * .7, .025, musG));
-    if (s8 % 2 === 1) noise(t, .04, .05, 'highpass', 7000, .6, musG);
-    if (s8 === 4) noise(t, .1, .07, 'bandpass', 1800, 1, musG);
-    if (rnd() < .62) { const n = S0.scale[(rnd() * S0.scale.length) | 0] + (rnd() < .3 ? 12 : 0); osc(S0.lead, mf(S0.root + 12 + n), t, spb * (rnd() < .3 ? 1.8 : .9), .07, musG, null, .01); }
-    nextT += spb; step++;
-    if (step % 32 === 0) melSeed = 7 + song * 13; // 4마디마다 같은 멜로디 반복 → 귀에 남게
+    const S0 = SONGS[song], e = 60 / S0.bpm / 2;
+    S0.play(step, nextT, e);
+    nextT += e; step++;
+    // 곡 바꾸기는 마디 시작에서 (뚝 끊기지 않게)
+    if (fadeTo >= 0 && step % 16 === 0) { song = fadeTo; fadeTo = -1; step = 0; }
   }
 }
 S.music = {
-  start(i) { init(); if (!ac) return; song = i || 0; if (!playing) { playing = true; nextT = ac.currentTime + .05; step = 0; melSeed = 7 + song * 13; clearInterval(timer); timer = setInterval(schedule, 50); } },
-  theme(i) { if (i !== song) { song = i; melSeed = 7 + song * 13; } },
+  start(i) { init(); if (!ac) return; if (!playing) { song = i || 0; playing = true; nextT = ac.currentTime + .05; step = 0; clearInterval(timer); timer = setInterval(schedule, 50); } else S.music.theme(i || 0); },
+  theme(i) { if (i !== song) fadeTo = i; },
   stop() { playing = false; clearInterval(timer); },
+  name(i) { return SONGS[i] ? SONGS[i].name : ''; },
 };
 window.SND = S;
 })();

@@ -7,7 +7,7 @@ const DEF = () => ({ coins: 0, best: 0, bestDist: 0, owned: ['basic'], skin: 'ba
   set: { music: true, sfx: true, vibe: true, quality: 'high', vol: .8 } });
 let data;
 try { data = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || '{}')); data.set = Object.assign(DEF().set, data.set); data.stats = Object.assign(DEF().stats, data.stats); } catch (e) { data = DEF(); }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { } }
+function save() { data.savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { } }
 
 // ---- 업적 ----
 const ACH = [
