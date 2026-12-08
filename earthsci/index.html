@@ -112,7 +112,7 @@ details.ck[open] summary{margin-bottom:6px}
 <h2>워크시트 해설 — 한 줄씩 따라가기</h2>
 <p style="color:var(--mut);max-width:75ch">학습지 순서 그대로야. 파란 박스는 <b>워크시트 원문</b>이고 <mark class="f">주황 밑줄</mark>이 빈칸 답이야. 그 밑에 쉬운 설명, 초록은 <b>암기 팁</b>, 빨강은 <b>시험 함정</b>, 파랑 테두리는 <b>Think 문제 영어 모범답안</b>. 회색 질문은 눌러서 답 확인.</p>
 <div class="lnav">
-<a href="#L1">대륙 이동 증거</a><a href="#L2">해저 확장</a><a href="#L3">판·경계</a><a href="#L4">증거·판 운동</a><a href="#L5">Ch.8 지형</a><a href="#L6">Tectonic Explorer</a><a href="#L7">AMNH</a><a href="#E1">지진이란</a><a href="#E2">지진 위치</a><a href="#E3">단층</a><a href="#E4">진원·진앙</a><a href="#E5">지진파</a><a href="#E6">진앙 찾기</a><a href="#E7">규모·진도</a><a href="#E8">예보·피해 줄이기</a><a href="#K0">Kobe 용어</a><a href="#K1">STOP 1–2</a><a href="#K3">STOP 3–4</a><a href="#K5">STOP 5–6</a><a href="#K7">STOP 7–8</a>
+<a href="#L1">대륙 이동 증거</a><a href="#L2">해저 확장</a><a href="#L3">판·경계</a><a href="#CV" style="border-color:var(--magma);color:var(--magma)">★ Convergent 부위 이름</a><a href="#L4">증거·판 운동</a><a href="#L5">Ch.8 지형</a><a href="#L6">Tectonic Explorer</a><a href="#L7">AMNH</a><a href="#E1">지진이란</a><a href="#E2">지진 위치</a><a href="#E3">단층</a><a href="#E4">진원·진앙</a><a href="#E5">지진파</a><a href="#E6">진앙 찾기</a><a href="#E7">규모·진도</a><a href="#E8">예보·피해 줄이기</a><a href="#K0">Kobe 용어</a><a href="#K1">STOP 1–2</a><a href="#K3">STOP 3–4</a><a href="#K5">STOP 5–6</a><a href="#K7">STOP 7–8</a>
 </div>
 
 <div class="part"><h2>PDF 1 · Plate Tectonics</h2><p>Chapter 7 Lessons 1–3 + Chapter 8 + Activity 1·2 (9 Nov)</p></div>
@@ -211,6 +211,156 @@ details.ck[open] summary{margin-bottom:6px}
 <li><b>대륙–대륙</b>: 둘 다 가벼워서 아무도 안 가라앉음 → 땅이 구겨지면서 솟아올라 <b>거대한 산맥</b>. 예: 히말라야 (인도판 + 유라시아판).</li></ul></li></ul></div>
 <div class="mem"><b>암기 팁</b>Divergent = <b>D</b>ivide(나뉨) · Convergent = <b>C</b>ollide/<b>C</b>ome together(만남) · Transform = <b>T</b>ransport sideways(옆으로)</div>
 <div class="trap"><b>시험 함정</b>① 대륙–대륙 충돌에는 화산이 <b>거의 없어</b> (섭입이 없으니까). ② Transform에는 화산 <b>없음</b>, 지진만. ③ 해양–해양에서 섭입하는 건 <b>older, denser</b> 판 (younger 아님).</div>
+</div>
+
+<style>
+.cvbox{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start;margin:14px 0}
+@media(max-width:820px){.cvbox{grid-template-columns:minmax(0,1fr)}}
+.cvbox .fig2{margin:0}
+.parts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.parts li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.parts .n{width:28px;height:28px;border-radius:50%;background:var(--magma);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}
+.parts b{display:block}.parts small{color:var(--mut);font-size:14px;line-height:1.45;display:block}
+.quizon .parts .a{filter:blur(7px);cursor:pointer;user-select:none}
+.quizon .parts .a.show{filter:none}
+.cvt td:first-child{font-weight:700;white-space:nowrap}
+.cvhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:12px 0}
+.vs .box h4{margin:0 0 6px}
+</style>
+<div class="ls" id="CV"><h3>★ Convergent 경계 완전 정복 — 부위 이름까지</h3>
+<div class="ez"><p>시험에서 제일 많이 틀리는 곳이 여기야. <b>Convergent(수렴) = 두 판이 서로 다가와서 부딪히는 경계</b>인데, <b>어떤 판끼리 부딪히냐</b>에 따라 3가지로 나뉘고, 생기는 것(부위 이름)이 달라.</p>
+<p>딱 하나만 기억해: <b>무거운(dense) 판이 밑으로 들어간다.</b> 해양판은 무겁고 대륙판은 가벼워. 해양판끼리 만나면 <b>더 오래된</b> 해양판이 더 차갑고 무거워서 들어가.</p></div>
+<div class="scroll"><table class="stack cvt"><thead><tr><th>종류</th><th>누가 가라앉나?</th><th>Trench (해구)</th><th>화산은 어디에?</th><th>산</th><th>지진</th><th>예시</th></tr></thead><tbody>
+<tr><td>Ocean–Ocean</td><td>더 <b>오래되고 dense한</b> 해양판</td><td>있음</td><td>바다 위 화산섬 줄 = <b>island arc</b></td><td>없음 (섬)</td><td>얕음 → 깊음</td><td>Japan, Aleutian Islands, Philippines, Mariana</td></tr>
+<tr><td>Ocean–Continent</td><td><b>해양판</b> (항상)</td><td>있음</td><td>대륙 위 화산 산맥 = <b>volcanic mountains</b> (volcanic arc)</td><td>화산 산맥</td><td>얕음 → 깊음</td><td>Mount Rainier, Mt. St. Helens (Cascades), Andes (Chile)</td></tr>
+<tr><td>Continent–Continent</td><td><b>아무도 안 가라앉음</b> (둘 다 가벼움)</td><td><b>없음</b></td><td><b>거의 없음</b></td><td>아주 높은 <b>folded mountains</b> (습곡 산맥)</td><td>얕음, 넓게</td><td>Himalayas, Mount Everest (Indian + Eurasian)</td></tr>
+</tbody></table></div>
+<div class="mem"><b>암기 팁 — 한 줄 공식</b>바다+바다 = <b>섬</b>(island arc) · 바다+대륙 = <b>대륙 위 화산</b>(volcanic mountains) · 대륙+대륙 = <b>큰 산</b>(Himalayas). "섬 · 화산 · 산"</div>
+
+<div class="cvhead"><h4>① Ocean–Ocean (해양판 + 해양판)</h4><button class="cvq">이름 가리고 셀프 테스트</button></div>
+<div class="cvbox"><figure class="fig2"><svg viewBox="0 0 640 360" role="img" aria-label="해양-해양 수렴 경계 단면도">
+<rect width="640" height="360" fill="#16324f"/><rect y="90" width="640" height="60" fill="#1e5d8c"/>
+<rect y="215" width="640" height="145" fill="#9a4318"/>
+<polygon points="0,150 300,150 640,330 640,380 590,380 270,190 0,190" fill="#3a4f66"/>
+<polygon points="300,150 640,150 640,215 330,215 310,170" fill="#2d3e50"/>
+<polygon points="285,150 325,150 305,182" fill="#081422"/>
+<polygon points="410,150 450,80 490,150" fill="#5b4636"/><polygon points="510,150 540,100 570,150" fill="#5b4636"/>
+<circle cx="450" cy="72" r="8" fill="#ff6a2b"/><circle cx="540" cy="93" r="6" fill="#ff6a2b"/>
+<path d="M470 280 Q460 210 450 85" stroke="#ff6a2b" stroke-width="6" fill="none" stroke-dasharray="12 9"/>
+<ellipse cx="475" cy="290" rx="34" ry="14" fill="#ff6a2b"/>
+<g fill="#ff3c3c"><circle cx="330" cy="175" r="6"/><circle cx="380" cy="215" r="6"/><circle cx="440" cy="255" r="6"/><circle cx="520" cy="300" r="6"/></g>
+<g fill="#fff"><polygon points="110,120 160,120 160,113 175,124 160,135 160,128 110,128"/><polygon points="620,120 570,120 570,113 555,124 570,135 570,128 620,128"/></g>
+<g font-family="Noto Sans KR,sans-serif" font-weight="900" font-size="15" text-anchor="middle" fill="#1b2533">
+<circle cx="305" cy="205" r="13" fill="#ffd2b8"/><text x="305" y="210">1</text>
+<circle cx="120" cy="172" r="13" fill="#ffd2b8"/><text x="120" y="177">2</text>
+<circle cx="600" cy="185" r="13" fill="#ffd2b8"/><text x="600" y="190">3</text>
+<circle cx="395" cy="250" r="13" fill="#ffd2b8"/><text x="370" y="255" dx="0"></text><text x="395" y="255">4</text>
+<circle cx="520" cy="290" r="13" fill="#ffd2b8"/><text x="520" y="295">5</text>
+<circle cx="490" cy="55" r="13" fill="#ffd2b8"/><text x="490" y="60">6</text>
+<circle cx="555" cy="320" r="13" fill="#ffd2b8"/><text x="555" y="325">7</text>
+<circle cx="80" cy="300" r="13" fill="#ffd2b8"/><text x="80" y="305">8</text></g>
+<g font-family="Noto Sans KR,sans-serif" font-size="12" font-weight="700" fill="#cfe3f5"><text x="20" y="80">Older, denser ocean plate →</text><text x="620" y="80" text-anchor="end">← Younger ocean plate</text></g>
+</svg><figcaption>왼쪽 해양판이 더 오래되고 무거워서 오른쪽 해양판 밑으로 들어가는 모습.</figcaption></figure>
+<ol class="parts">
+<li><span class="n">1</span><div class="a"><b>Ocean trench (해구)</b><small>판이 꺾여 들어가는 곳에 생긴 바다에서 가장 깊은 골짜기. 예: Mariana Trench(세계에서 가장 깊음)</small></div></li>
+<li><span class="n">2</span><div class="a"><b>Subducting (sinking) oceanic plate — older, denser</b><small>밑으로 들어가는 판. 오래될수록 식어서 무거워짐</small></div></li>
+<li><span class="n">3</span><div class="a"><b>Overriding oceanic plate — younger</b><small>위에 올라타는 판</small></div></li>
+<li><span class="n">4</span><div class="a"><b>Subduction zone (섭입대)</b><small>판이 맨틀 속으로 비스듬히 가라앉는 구역 전체</small></div></li>
+<li><span class="n">5</span><div class="a"><b>Magma (마그마)</b><small>가라앉은 판이 뜨거운 맨틀 깊은 곳에서 녹아 생긴 마그마. 가벼워서 위로 올라감</small></div></li>
+<li><span class="n">6</span><div class="a"><b>Island arc (호상열도 = 화산섬 줄)</b><small>마그마가 바다 바닥을 뚫고 분출해 생긴 화산섬들이 활(arc) 모양으로 줄지어 있음. 일본, 알류샨 열도</small></div></li>
+<li><span class="n">7</span><div class="a"><b>Earthquakes — shallow → deep</b><small>가라앉는 판을 따라 지진. 해구 쪽은 얕고, 섬 쪽으로 갈수록 깊어짐 (70 km 이상 deep earthquakes)</small></div></li>
+<li><span class="n">8</span><div class="a"><b>Asthenosphere (연약권, 맨틀)</b><small>판 밑의 말랑한 층</small></div></li>
+</ol></div>
+<div class="trap"><b>시험 함정</b>"When two oceanic plates collide, a line of volcanoes called an ______ forms." → <b>island arc</b>. "volcanic mountains"나 "mid-ocean ridge" 쓰면 틀려. 그리고 가라앉는 건 <b>older, denser</b> 판 (younger 아님!).</div>
+
+<div class="cvhead"><h4>② Ocean–Continent (해양판 + 대륙판)</h4><button class="cvq">이름 가리고 셀프 테스트</button></div>
+<div class="cvbox"><figure class="fig2"><svg viewBox="0 0 640 360" role="img" aria-label="해양-대륙 수렴 경계 단면도">
+<rect width="640" height="360" fill="#16324f"/><rect y="100" width="300" height="50" fill="#1e5d8c"/>
+<rect y="215" width="640" height="145" fill="#9a4318"/>
+<polygon points="0,150 300,150 640,330 640,380 590,380 270,190 0,190" fill="#3a4f66"/>
+<polygon points="300,150 330,100 640,100 640,225 340,225" fill="#6b5a45"/>
+<polygon points="330,100 640,100 640,108 333,107" fill="#4f7d44"/>
+<polygon points="285,150 325,150 305,182" fill="#081422"/>
+<polygon points="420,104 460,30 500,104" fill="#5b4636"/><polygon points="500,104 530,55 560,104" fill="#5b4636"/>
+<circle cx="460" cy="22" r="8" fill="#ff6a2b"/>
+<path d="M470 285 Q465 200 460 40" stroke="#ff6a2b" stroke-width="6" fill="none" stroke-dasharray="12 9"/>
+<ellipse cx="475" cy="290" rx="34" ry="14" fill="#ff6a2b"/>
+<g fill="#ff3c3c"><circle cx="330" cy="175" r="6"/><circle cx="380" cy="215" r="6"/><circle cx="440" cy="255" r="6"/><circle cx="520" cy="300" r="6"/></g>
+<g fill="#fff"><polygon points="110,125 160,125 160,118 175,129 160,140 160,133 110,133"/><polygon points="620,80 570,80 570,73 555,84 570,95 570,88 620,88"/></g>
+<g font-family="Noto Sans KR,sans-serif" font-weight="900" font-size="15" text-anchor="middle" fill="#1b2533">
+<circle cx="305" cy="205" r="13" fill="#ffd2b8"/><text x="305" y="210">1</text>
+<circle cx="120" cy="172" r="13" fill="#ffd2b8"/><text x="120" y="177">2</text>
+<circle cx="600" cy="165" r="13" fill="#ffd2b8"/><text x="600" y="170">3</text>
+<circle cx="520" cy="290" r="13" fill="#ffd2b8"/><text x="520" y="295">4</text>
+<circle cx="505" cy="25" r="13" fill="#ffd2b8"/><text x="505" y="30">5</text>
+<circle cx="395" cy="250" r="13" fill="#ffd2b8"/><text x="395" y="255">6</text>
+<circle cx="400" cy="160" r="13" fill="#ffd2b8"/><text x="400" y="165">7</text></g>
+<g font-family="Noto Sans KR,sans-serif" font-size="12" font-weight="700" fill="#cfe3f5"><text x="20" y="85">Oceanic plate (dense) →</text></g>
+</svg><figcaption>무거운 해양판이 가벼운 대륙판 밑으로 들어가는 모습. 화산이 바다가 아니라 대륙 위에 생겨.</figcaption></figure>
+<ol class="parts">
+<li><span class="n">1</span><div class="a"><b>Ocean trench (해구)</b><small>대륙 바로 앞바다에 생긴 깊은 골짜기. 예: Peru–Chile Trench</small></div></li>
+<li><span class="n">2</span><div class="a"><b>Subducting oceanic plate</b><small>해양 지각이 대륙 지각보다 dense해서 <b>항상</b> 해양판이 들어감</small></div></li>
+<li><span class="n">3</span><div class="a"><b>Continental plate (overriding)</b><small>위에 남는 가벼운 대륙판</small></div></li>
+<li><span class="n">4</span><div class="a"><b>Magma</b><small>가라앉은 판이 녹아서 생김 → 위로 상승</small></div></li>
+<li><span class="n">5</span><div class="a"><b>Volcanic mountains (화산 산맥 / continental volcanic arc)</b><small>마그마가 대륙을 뚫고 올라와 대륙 위에 화산 줄이 생김. Mount Rainier, Mt. St. Helens(Cascades), Andes</small></div></li>
+<li><span class="n">6</span><div class="a"><b>Subduction zone + earthquakes (shallow → deep)</b><small>해구에서 대륙 안쪽으로 갈수록 지진이 깊어짐. Chile 1960 M9.5가 여기서</small></div></li>
+<li><span class="n">7</span><div class="a"><b>Continental crust (대륙 지각)</b><small>가볍고 두꺼움 → 가라앉지 않음</small></div></li>
+</ol></div>
+<div class="trap"><b>시험 함정</b>Ocean–continent에서 생기는 건 <b>trench + volcanic mountains</b>. "island arc"는 바다끼리일 때만! Mount Rainier / Mt. St. Helens = <b>Juan de Fuca(해양판) → North American(대륙판)</b> = ocean–continent.</div>
+
+<div class="cvhead"><h4>③ Continent–Continent (대륙판 + 대륙판)</h4><button class="cvq">이름 가리고 셀프 테스트</button></div>
+<div class="cvbox"><figure class="fig2"><svg viewBox="0 0 640 340" role="img" aria-label="대륙-대륙 수렴 경계 단면도">
+<rect width="640" height="340" fill="#16324f"/>
+<rect y="230" width="640" height="110" fill="#9a4318"/>
+<polygon points="0,160 200,160 270,80 320,30 370,80 440,160 640,160 640,240 400,240 320,300 240,240 0,240" fill="#6b5a45"/>
+<polygon points="200,160 270,80 320,30 370,80 440,160" fill="#4f7d44"/>
+<g stroke="#ffffff55" stroke-width="3" fill="none"><path d="M210 185 Q320 80 430 185"/><path d="M215 210 Q320 115 425 210"/><path d="M230 235 Q320 160 410 235"/></g>
+<line x1="320" y1="40" x2="320" y2="300" stroke="#1a1208" stroke-width="2" stroke-dasharray="6 6"/>
+<g fill="#ff3c3c"><circle cx="280" cy="170" r="6"/><circle cx="350" cy="190" r="6"/><circle cx="310" cy="215" r="6"/><circle cx="400" cy="200" r="6"/></g>
+<g fill="#fff"><polygon points="40,130 100,130 100,123 115,134 100,145 100,138 40,138"/><polygon points="600,130 540,130 540,123 525,134 540,145 540,138 600,138"/></g>
+<g font-family="Noto Sans KR,sans-serif" font-weight="900" font-size="15" text-anchor="middle" fill="#1b2533">
+<circle cx="370" cy="35" r="13" fill="#ffd2b8"/><text x="370" y="40">1</text>
+<circle cx="250" cy="200" r="13" fill="#ffd2b8"/><text x="250" y="205">2</text>
+<circle cx="320" cy="320" r="13" fill="#ffd2b8"/><text x="320" y="325">3</text>
+<circle cx="440" cy="225" r="13" fill="#ffd2b8"/><text x="440" y="230">4</text>
+<circle cx="80" cy="200" r="13" fill="#ffd2b8"/><text x="80" y="205">5</text></g>
+<g font-family="Noto Sans KR,sans-serif" font-size="12" font-weight="700" fill="#cfe3f5"><text x="20" y="110">Indian Plate →</text><text x="620" y="110" text-anchor="end">← Eurasian Plate</text></g>
+</svg><figcaption>둘 다 가벼운 대륙이라 아무도 안 들어가고, 부딪힌 자리가 구겨지며 위로 솟아.</figcaption></figure>
+<ol class="parts">
+<li><span class="n">1</span><div class="a"><b>Folded mountains / tall mountain range (습곡 산맥)</b><small>Himalayas, Mount Everest. 지금도 매년 몇 mm씩 높아짐</small></div></li>
+<li><span class="n">2</span><div class="a"><b>Folded rock layers (습곡)</b><small>압축(compression)으로 지층이 물결처럼 구겨짐 → reverse fault도 생김</small></div></li>
+<li><span class="n">3</span><div class="a"><b>Thickened continental crust (mountain root)</b><small>구겨진 지각이 아래로도 두꺼워짐</small></div></li>
+<li><span class="n">4</span><div class="a"><b>Earthquakes — shallow, spread out</b><small>섭입이 없어서 깊은 지진 거의 없음</small></div></li>
+<li><span class="n">5</span><div class="a"><b>Continental plate (둘 다 low density)</b><small>둘 다 가벼워서 No subduction → No trench, few volcanoes</small></div></li>
+</ol></div>
+<div class="trap"><b>시험 함정</b>"Continent–continent collisions form volcanoes and trenches" → 틀림! 섭입이 없으니까 <b>trench 없음, 화산 거의 없음</b>. 생기는 건 오직 <b>tall folded mountains</b>.</div>
+
+<h4>헷갈리는 이름 비교</h4>
+<div class="vs">
+<div class="box"><h4>Trench vs Rift valley vs Ridge</h4><ul><li><b>Trench(해구)</b>: <u>convergent</u>, 판이 <b>들어가는</b> 곳, 바다에서 가장 깊음</li><li><b>Mid-ocean ridge(해령)</b>: <u>divergent</u>, 바다 밑 판이 <b>벌어지는</b> 산맥, 새 지각 생성</li><li><b>Rift valley(열곡)</b>: <u>divergent</u>, 판이 벌어지며 <b>꺼진</b> 골짜기 (대륙: East African Rift / 해령 꼭대기 가운데도 있음)</li></ul><p class="note">"깊이 파인 곳"이라도 trench = 수렴, rift = 발산!</p></div>
+<div class="box"><h4>Island arc vs Volcanic mountains vs Hot spot</h4><ul><li><b>Island arc</b>: 바다+바다 섭입 → <b>바다 위</b> 화산섬 줄 (Japan, Aleutians)</li><li><b>Volcanic mountains</b>: 바다+대륙 섭입 → <b>대륙 위</b> 화산 (Rainier, Andes)</li><li><b>Hot spot</b>: 경계 <b>아님</b>, 판 한가운데 (Hawaii). 하와이는 island arc 아님!</li></ul></div>
+<div class="box"><h4>Subduction vs Collision</h4><ul><li><b>Subduction(섭입)</b>: 한 판이 다른 판 <b>밑으로 들어감</b> → ocean–ocean, ocean–continent</li><li><b>Collision(충돌)</b>: AMNH 게임에서는 대륙끼리 부딪혀 <b>둘 다 안 들어감</b> → continent–continent</li><li>둘 다 <b>convergent</b>, 둘 다 <b>compression</b>, 단층은 <b>reverse</b></li></ul></div>
+<div class="box"><h4>Subducting plate vs Overriding plate</h4><ul><li><b>Subducting / sinking plate</b>: 밑으로 들어가는 판 = 더 dense (해양판 / 오래된 해양판)</li><li><b>Overriding plate</b>: 위에 남는 판 = 덜 dense</li><li>화산은 항상 <b>overriding plate 위</b>에 생겨 (해구에서 조금 떨어진 곳)</li></ul></div>
+</div>
+
+<h4>왜 섭입하면 화산이 생겨?</h4>
+<div class="ez"><ol><li>dense한 판이 해구에서 맨틀 속으로 가라앉아.</li><li>깊이 내려갈수록 뜨거워지고, 판에 들어 있던 물이 빠져나와 주변 맨틀을 녹여.</li><li>녹은 암석 = <b>magma</b>. 주변보다 가벼워서 위로 올라가(rises).</li><li>위에 있는 판(overriding plate)을 뚫고 분출 → 바다면 <b>island arc</b>, 대륙이면 <b>volcanic mountains</b>.</li></ol>
+<p>그래서 화산은 해구 <b>바로 위가 아니라 조금 안쪽</b>(판이 충분히 깊이 들어간 곳 위)에 줄지어 생겨.</p></div>
+
+<h4>어떤 경계인지 판별하는 순서 (시험장에서 이대로)</h4>
+<div class="ez"><ol><li>판이 <b>멀어지나?</b> → Divergent (ridge / rift valley)</li><li>판이 <b>옆으로 스치나?</b> → Transform (fault, 지진만)</li><li>판이 <b>부딪히나?</b> → Convergent. 그럼 어떤 판끼리?
+<ul><li>바다+바다 → trench + <b>island arc</b></li><li>바다+대륙 → trench + <b>volcanic mountains</b></li><li>대륙+대륙 → <b>folded mountains</b> (no trench, no volcanoes)</li></ul></li></ol></div>
+
+<h4>예시로 연습 (눌러서 답 확인)</h4>
+<details class="ck"><summary>Q1. Aleutian Islands (Alaska 앞바다 화산섬 줄)</summary>Ocean–ocean convergent → <b>island arc</b>. (Pacific Plate가 섭입) Ch.8 표에서 Compression 예시.</details>
+<details class="ck"><summary>Q2. Andes Mountains (남미 서쪽 해안 화산 산맥)</summary>Ocean–continent convergent → Nazca Plate가 South American Plate 밑으로 섭입 → <b>trench + volcanic mountains</b>. Chile 1960 지진.</details>
+<details class="ck"><summary>Q3. Mount Everest</summary>Continent–continent convergent (collision) → Indian + Eurasian → <b>folded mountains</b>. 화산 아님!</details>
+<details class="ck"><summary>Q4. Mariana Trench (세계에서 가장 깊은 곳)</summary>Ocean–ocean convergent. 해구(trench) 옆에 Mariana Islands(island arc)가 있어.</details>
+<details class="ck"><summary>Q5. Mount Fuji</summary>Convergent (subduction) → Pacific/Philippine 해양판이 섭입하면서 생긴 화산.</details>
+<details class="ck"><summary>Q6. Hawaii는 island arc야?</summary>아니! Hawaii는 판 경계가 아니라 <b>hot spot</b> 위에서 생긴 화산섬.</details>
+<details class="ck"><summary>Q7. Tectonic Explorer에서 대륙 없이 두 판을 부딪히면?</summary>Ocean–ocean → 더 dense한 판이 가라앉으면서 <b>trench + volcano</b>(island arc).</details>
+<details class="ck"><summary>Q8. 수렴 경계의 stress / fault / earthquake depth는?</summary>Stress = <b>compression</b>, Fault = <b>reverse</b>, 지진 = 섭입대에서는 <b>shallow부터 deep(70 km 이상)까지</b>.</details>
 </div>
 
 <div class="ls" id="L4"><h3>7. Evidence for Plate Tectonics — Figure 12<span class="pg">p.237</span></h3>
@@ -958,7 +1108,7 @@ requestAnimationFrame(loop);
 const ro=new ResizeObserver(()=>{if(SIM==='tri')drawTri()});ro.observe($('#v-sim'));
 
 /* ---------- 플래시카드 ---------- */
-const FC=[['Pangaea','약 2억 년 전 모든 대륙이 붙어 있던 초대륙 (Wegener)'],['Alfred Wegener','대륙 이동설(continental drift)을 주장한 독일 과학자'],['Glossopteris','멀리 떨어진 대륙들에서 발견된 식물 화석 → fossil evidence'],['Seafloor spreading','중앙 해령에서 새 해양 지각이 생기며 해저가 넓어지는 과정'],['Mid-ocean ridge','해저의 발산 경계 산맥. 마그마 상승, 가장 젊은 지각'],['Tectonic plate','지구 암석권(lithosphere)의 크고 움직이는 조각'],['Pacific Plate','가장 큰 판'],['Divergent boundary','판이 서로 멀어지는 경계 → ridge, rift valley'],['Convergent boundary','판이 서로 충돌하는 경계 → trench, 화산, 산맥'],['Transform boundary','판이 서로 미끄러져 지나가는 경계 → San Andreas'],['Subduction','더 dense한 판이 다른 판 밑으로 가라앉는 것'],['Ocean trench','섭입이 일어나는 곳의 깊은 해구'],['Island arc','해양판끼리 충돌할 때 생기는 화산섬 줄 (Japan, Aleutians)'],['Rift valley','대륙이 갈라지는 발산 경계의 골짜기 (East African Rift)'],['Convection currents','맨틀의 대류: 뜨거운 물질 상승 → 식음 → 하강, 판을 움직임'],['GPS','판의 이동 속도를 측정하는 위성 시스템'],['Ring of Fire','태평양을 둘러싼 화산·지진대'],['Hot spot','판 경계가 아닌 곳에서 마그마가 솟는 곳 (Hawaii)'],['Compression','암석을 눌러 압축하는 스트레스 → convergent, reverse fault'],['Tension','암석을 잡아당기는 스트레스 → divergent, normal fault'],['Shear','암석을 반대 방향으로 미끄러뜨리는 스트레스 → transform, strike-slip'],['Mountain-building cycle','대륙이 갈라지고 다시 충돌해 산맥이 생기는 반복 과정'],['Erosion','풍화와 함께 산을 깎아 낮고 둥글게 만듦 (Appalachians)'],['Earthquake','단층을 따라 암석이 움직이며 생기는 땅의 진동'],['Fault','암석권의 균열, 그 면을 따라 암석이 움직임'],['Normal fault','상반이 아래로 이동 · tension'],['Reverse fault','상반이 위로 이동 · compression'],['Strike-slip fault','수평으로 엇갈려 이동 · shear'],['Focus (hypocenter)','땅속에서 지진이 처음 시작된 지점'],['Epicenter','focus 바로 위 지표면 지점'],['Seismic waves','지진 에너지가 사방으로 퍼지는 파동'],['P-wave','가장 빠름, 앞뒤 압축, 고체·액체·기체 통과'],['S-wave','P보다 느림, 위아래, 고체만 통과'],['Surface wave','가장 느림, 지표 따라 구르듯, 피해 최대'],['Seismometer','땅의 움직임을 기록하는 기계'],['Seismogram','지진계가 그린 그래프'],['Triangulation','관측소 3곳의 거리로 진앙을 찾는 방법'],['Magnitude','지진이 방출한 에너지 크기, 지진당 값 하나, +1 → 약 32배'],['Intensity','장소별 흔들림·피해 정도 (Modified Mercalli I–XII)'],['Foreshock','큰 지진 전에 일어나는 작은 지진'],['Liquefaction','흔들림으로 물에 젖은 느슨한 흙이 액체처럼 변하는 현상'],['Pancake collapse','무거운 지붕·층이 그대로 떨어져 아래층을 짓누르는 붕괴'],['Earthquake early warning','빠른 P파를 먼저 감지해 S파·표면파 오기 전 경보']];
+const FC=[['Pangaea','약 2억 년 전 모든 대륙이 붙어 있던 초대륙 (Wegener)'],['Alfred Wegener','대륙 이동설(continental drift)을 주장한 독일 과학자'],['Glossopteris','멀리 떨어진 대륙들에서 발견된 식물 화석 → fossil evidence'],['Seafloor spreading','중앙 해령에서 새 해양 지각이 생기며 해저가 넓어지는 과정'],['Mid-ocean ridge','해저의 발산 경계 산맥. 마그마 상승, 가장 젊은 지각'],['Tectonic plate','지구 암석권(lithosphere)의 크고 움직이는 조각'],['Pacific Plate','가장 큰 판'],['Divergent boundary','판이 서로 멀어지는 경계 → ridge, rift valley'],['Convergent boundary','판이 서로 충돌하는 경계 → trench, 화산, 산맥'],['Transform boundary','판이 서로 미끄러져 지나가는 경계 → San Andreas'],['Subduction','더 dense한 판이 다른 판 밑으로 가라앉는 것'],['Ocean trench','섭입이 일어나는 곳의 깊은 해구'],['Island arc','해양판끼리 충돌할 때 생기는 화산섬 줄 (Japan, Aleutians)'],['Overriding plate','섭입대에서 위에 남는 덜 dense한 판, 화산이 그 위에 생김'],['Volcanic mountains','바다+대륙 수렴에서 대륙 위에 생기는 화산 산맥 (Rainier, Andes)'],['Folded mountains','대륙+대륙 충돌로 지층이 구겨져 솟은 높은 산맥 (Himalayas)'],['Rift valley','대륙이 갈라지는 발산 경계의 골짜기 (East African Rift)'],['Convection currents','맨틀의 대류: 뜨거운 물질 상승 → 식음 → 하강, 판을 움직임'],['GPS','판의 이동 속도를 측정하는 위성 시스템'],['Ring of Fire','태평양을 둘러싼 화산·지진대'],['Hot spot','판 경계가 아닌 곳에서 마그마가 솟는 곳 (Hawaii)'],['Compression','암석을 눌러 압축하는 스트레스 → convergent, reverse fault'],['Tension','암석을 잡아당기는 스트레스 → divergent, normal fault'],['Shear','암석을 반대 방향으로 미끄러뜨리는 스트레스 → transform, strike-slip'],['Mountain-building cycle','대륙이 갈라지고 다시 충돌해 산맥이 생기는 반복 과정'],['Erosion','풍화와 함께 산을 깎아 낮고 둥글게 만듦 (Appalachians)'],['Earthquake','단층을 따라 암석이 움직이며 생기는 땅의 진동'],['Fault','암석권의 균열, 그 면을 따라 암석이 움직임'],['Normal fault','상반이 아래로 이동 · tension'],['Reverse fault','상반이 위로 이동 · compression'],['Strike-slip fault','수평으로 엇갈려 이동 · shear'],['Focus (hypocenter)','땅속에서 지진이 처음 시작된 지점'],['Epicenter','focus 바로 위 지표면 지점'],['Seismic waves','지진 에너지가 사방으로 퍼지는 파동'],['P-wave','가장 빠름, 앞뒤 압축, 고체·액체·기체 통과'],['S-wave','P보다 느림, 위아래, 고체만 통과'],['Surface wave','가장 느림, 지표 따라 구르듯, 피해 최대'],['Seismometer','땅의 움직임을 기록하는 기계'],['Seismogram','지진계가 그린 그래프'],['Triangulation','관측소 3곳의 거리로 진앙을 찾는 방법'],['Magnitude','지진이 방출한 에너지 크기, 지진당 값 하나, +1 → 약 32배'],['Intensity','장소별 흔들림·피해 정도 (Modified Mercalli I–XII)'],['Foreshock','큰 지진 전에 일어나는 작은 지진'],['Liquefaction','흔들림으로 물에 젖은 느슨한 흙이 액체처럼 변하는 현상'],['Pancake collapse','무거운 지붕·층이 그대로 떨어져 아래층을 짓누르는 붕괴'],['Earthquake early warning','빠른 P파를 먼저 감지해 S파·표면파 오기 전 경보']];
 let fcI=0,fcB=false,fcRev=false,fcOnly=false,fcDeck=FC.map((c,i)=>i);const fcK=store.get('eq-fc',{});
 function fcList(){return fcOnly?fcDeck.filter(i=>fcK[i]==='no'):fcDeck}
 function fcShow(){const L=fcList();if(!L.length){$('#fcCard').textContent='몰라요 카드가 없어! 🎉'.replace(' 🎉','');$('#fcN').textContent='0 / 0';return}fcI=(fcI+L.length)%L.length;const c=FC[L[fcI]];const front=fcRev?c[1]:c[0],back=fcRev?c[0]:c[1];const el=$('#fcCard');el.textContent=fcB?back:front;el.classList.toggle('back',fcB);$('#fcN').textContent=`${fcI+1} / ${L.length}`;const y=Object.values(fcK).filter(v=>v==='yes').length,n=Object.values(fcK).filter(v=>v==='no').length;$('#fcStat').textContent=`알아요 ${y} · 몰라요 ${n} · 아직 ${FC.length-y-n}`}
@@ -974,6 +1124,20 @@ fcShow();
 /* ---------- 문제 은행 ---------- */
 /* [범위, 문제, 보기(null=주관식), 정답(index 또는 허용답 배열), 해설] */
 const QB=[
+['7','In an ocean–ocean convergent boundary, the deep valley where the plate sinks is called the:',['ocean trench','rift valley','mid-ocean ridge','island arc'],0,'판이 꺾여 들어가는 깊은 골짜기 = ocean trench (해구). rift valley는 divergent!'],
+['7','In an ocean–ocean convergent boundary, the line of volcanic islands that forms is called an ______.',null,['island arc','an island arc','islandarc'],'island arc (호상열도). 예: Japan, Aleutian Islands.'],
+['7','At an ocean–continent convergent boundary, volcanoes form:',['on the continent, as volcanic mountains','on the ocean floor as an island arc','at the mid-ocean ridge','nowhere'],0,'대륙 위에 volcanic mountains (Mount Rainier, Andes). island arc는 바다+바다일 때.'],
+['7','Which convergent boundary has NO trench and almost NO volcanoes?',['Continent–continent','Ocean–ocean','Ocean–continent','All convergent boundaries have trenches'],0,'대륙끼리는 둘 다 가벼워서 섭입이 없음 → 해구·화산 없음, 큰 습곡 산맥만.'],
+['7','At an ocean–continent boundary, which plate subducts and why?',['The oceanic plate, because oceanic crust is denser','The continental plate, because it is thicker','The continental plate, because it is older','Neither plate'],0,'해양 지각이 더 dense → 해양판이 항상 섭입.'],
+['7','The plate that stays on top at a subduction zone is called the:',['overriding plate','subducting plate','transform plate','divergent plate'],0,'위에 남는 판 = overriding plate. 화산은 overriding plate 위에 생겨.'],
+['7','In subduction zones, magma forms because:',['the sinking plate goes deep into the hot mantle and rock melts','the plates pull apart and magma rises','the plates slide past each other','sunlight heats the rock'],0,'섭입판이 깊이 들어가 뜨거운 맨틀에서 녹음 → magma 상승 → 화산.'],
+['7','The Andes Mountains formed where the Nazca Plate subducts under the South American Plate. This is a(n):',['ocean–continent convergent boundary','ocean–ocean convergent boundary','continent–continent convergent boundary','divergent boundary'],0,'Nazca(해양) → South American(대륙) = ocean–continent → volcanic mountains.'],
+['7','The Aleutian Islands are an example of:',['an island arc at an ocean–ocean boundary','volcanic mountains at an ocean–continent boundary','a hot spot','a rift valley'],0,'알래스카 앞바다 화산섬 줄 = island arc.'],
+['7','Which landform is found at BOTH ocean–ocean and ocean–continent convergent boundaries?',['Ocean trench','Island arc','Folded mountains like the Himalayas','Mid-ocean ridge'],0,'섭입이 있으면 둘 다 trench가 생김. island arc는 바다+바다만.'],
+['7','Is Hawaii an island arc?',['No, it formed over a hot spot in the middle of a plate','Yes, at an ocean–ocean boundary','Yes, at an ocean–continent boundary','No, it formed at a mid-ocean ridge'],0,'Hawaii = hot spot. island arc 아님!'],
+['7','A trench forms at a ______ boundary, while a rift valley forms at a ______ boundary.',['convergent; divergent','divergent; convergent','transform; convergent','divergent; transform'],0,'trench = 수렴(판이 들어감), rift valley = 발산(판이 벌어짐).'],
+['7','Where are the volcanoes located compared to the trench in a subduction zone?',['A short distance inland on the overriding plate','Exactly inside the trench','On the sinking plate far out at sea','At the mid-ocean ridge'],0,'판이 충분히 깊이 들어가 녹은 곳 위 = 해구에서 조금 안쪽, overriding plate 위.'],
+['7','What type of stress and fault are common at convergent boundaries?',['Compression; reverse fault','Tension; normal fault','Shear; strike-slip fault','Tension; reverse fault'],0,'수렴 = compression = reverse fault.'],
 ['7','Who proposed that all continents were once joined in a supercontinent?',['Alfred Wegener','Charles Darwin','Isaac Newton','Harry Hess'],0,'독일 과학자 Alfred Wegener가 약 100년 전 대륙 이동설을 주장했어.'],
 ['7','The supercontinent that broke apart to form today\'s continents is called ______.',null,['pangaea','pangea'],'Pangaea. 철자 주의 (P-a-n-g-a-e-a).'],
 ['7','Fossils of the plant Glossopteris found on continents far apart are an example of:',['Fossil evidence','Climate evidence','Rock evidence','Continent fit'],0,'Glossopteris 화석 = fossil evidence.'],
@@ -1118,6 +1282,8 @@ function renderWrong(){const ks=Object.keys(WR);if(!ks.length){$('#wList').inner
 $('#wRetry').onclick=()=>{const ks=Object.keys(WR).map(Number).filter(i=>QB[i]);if(!ks.length)return;location.hash='test';startTest(shuffle(ks),'prac')};
 $('#wClear').onclick=()=>{if($('#wClear').dataset.c){WR={};store.set('eq-wrong',WR);updStats();renderWrong();$('#wClear').textContent='오답노트 비우기';delete $('#wClear').dataset.c}else{$('#wClear').dataset.c=1;$('#wClear').textContent='한 번 더 누르면 삭제'}};
 
+$$('.cvq').forEach(b=>b.onclick=()=>{const box=b.parentElement.nextElementSibling;box.classList.toggle('quizon');b.textContent=box.classList.contains('quizon')?'이름 다시 보기':'이름 가리고 셀프 테스트';box.querySelectorAll('.a').forEach(x=>x.classList.remove('show'))});
+document.addEventListener('click',e=>{const x=e.target.closest('.quizon .parts .a');if(x)x.classList.toggle('show')});
 route();
 }
 </script>
