@@ -33,6 +33,7 @@
     sandbox: { name: '흐물 파크', icon: '🧸', path: 'sandbox/' },
     cagekings: { name: '케이지 킹스', icon: '🥊', path: 'cagekings/' },
     catswing: { name: 'Cat Swing', icon: '🐱', path: 'catswing/' },
+    ember: { name: '엠버 피크', icon: '🦊', path: 'ember/' },
     carcrash: { name: '차를 부수세요', icon: '💥', path: 'carcrash/' },
     phonetycoon: { name: '폰 공장 타이쿤', icon: '📱', path: 'phonetycoon/' },
     billiards: { name: '당구 마스터 3D', icon: '🎱', path: 'billiards/' },
