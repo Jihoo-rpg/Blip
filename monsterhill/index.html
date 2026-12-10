@@ -12,6 +12,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#62d3f2;font-family:'H
 #top{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));display:flex;gap:clamp(18px,6vw,70px);align-items:center;z-index:2;pointer-events:none}
 .lab{display:flex;align-items:center;gap:clamp(8px,2.4vw,24px);font-size:clamp(15px,2.6vw,22px);color:#111;font-weight:500}
 .box{min-width:clamp(62px,10.5vw,98px);padding:clamp(3px,.8vw,6px) 12px;background:#ff8c1a;border:2px solid #ffb46a;border-radius:6px;color:#fff;font-size:clamp(18px,3.4vw,30px);text-align:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+#dist{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));z-index:2;pointer-events:none;font-size:clamp(14px,2.2vw,19px);font-weight:700;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+#dist small{display:block;font-size:.75em;opacity:.9;font-weight:600}
 .pedal{position:fixed;bottom:max(0px,env(safe-area-inset-bottom));width:clamp(96px,15vw,142px);height:clamp(110px,17vw,150px);z-index:3;border-radius:8px 8px 0 0;
   background:linear-gradient(90deg,#9a9a9a,#e6e6e6 18%,#fafafa 50%,#e0e0e0 82%,#8e8e8e);border:2px solid #7a7a7a;border-bottom:0;
   box-shadow:inset 0 3px 0 #fff,inset 0 -6px 10px rgba(0,0,0,.15),0 4px 10px rgba(0,0,0,.25);transform-origin:50% 100%;transition:transform .06s}
@@ -22,370 +24,541 @@ html,body{margin:0;height:100%;overflow:hidden;background:#62d3f2;font-family:'H
 .pedal b::before{content:'';position:absolute;left:8%;right:8%;top:-8px;height:2px;background:#bbb;box-shadow:0 1px 0 #fff}
 #brake{left:max(26px,env(safe-area-inset-left))}
 #gas{right:max(26px,env(safe-area-inset-right))}
-#msg{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:4;text-align:center;display:none}
-#msg.on{display:block}
-.panel{background:#fff;border:4px solid #ff8c1a;border-radius:14px;padding:20px 30px;box-shadow:0 8px 0 #c46410,0 14px 30px rgba(0,0,0,.25);min-width:280px}
+#pops{position:fixed;left:0;right:0;top:15%;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pop{font:900 clamp(22px,4.4vw,40px) 'Arial Black',Arial,sans-serif;color:#ffe03a;letter-spacing:1px;-webkit-text-stroke:2px #8a3a00;text-shadow:0 4px 0 #8a3a00,0 6px 12px rgba(0,0,0,.25);animation:pop 1.8s ease-out forwards;white-space:nowrap}
+.pop.big{font-size:clamp(28px,6vw,56px);color:#fff;-webkit-text-stroke:2px #c2186b;text-shadow:0 4px 0 #c2186b,0 6px 14px rgba(0,0,0,.3)}
+.pop.small{font-size:clamp(16px,3vw,26px);color:#c8ff7a;-webkit-text-stroke:1.5px #2c6a10;text-shadow:0 3px 0 #2c6a10}
+.pop.combo{font-size:clamp(18px,3.4vw,30px);color:#7ae8ff;-webkit-text-stroke:1.5px #0a4a7a;text-shadow:0 3px 0 #0a4a7a}
+@keyframes pop{0%{transform:scale(.3);opacity:0}12%{transform:scale(1.25);opacity:1}22%{transform:scale(1)}75%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-30px)}}
+#live{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:4;pointer-events:none;font:900 clamp(18px,3.2vw,28px) 'Arial Black',Arial,sans-serif;color:#fff;-webkit-text-stroke:1.5px #333;text-shadow:0 3px 0 #333;opacity:0;transition:opacity .15s;white-space:nowrap}
+#live.on{opacity:1}
+#msg{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:5;text-align:center;display:none}
+#msg.on{display:block;animation:pin .35s ease-out}
+@keyframes pin{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.panel{background:#fff;border:4px solid #ff8c1a;border-radius:14px;padding:18px 28px;box-shadow:0 8px 0 #c46410,0 14px 30px rgba(0,0,0,.25);min-width:290px}
 .panel h1{margin:0 0 6px;font-size:28px;color:#e2561a}
-.panel p{margin:4px 0;font-size:16px;color:#333}
-.panel .big{font-size:42px;font-weight:800;color:#ff8c1a;margin:6px 0}
-.panel button{margin-top:12px;font:700 20px Arial,sans-serif;padding:10px 34px;border:0;border-radius:10px;background:#46c22e;color:#fff;box-shadow:0 5px 0 #2c8a1a;cursor:pointer}
+.panel .rows{margin:8px 0;font-size:15px;color:#444;text-align:left}
+.panel .rows div{display:flex;justify-content:space-between;gap:30px;padding:3px 0;border-bottom:1px dashed #eee}
+.panel .big{font-size:42px;font-weight:800;color:#ff8c1a;margin:4px 0}
+.panel button{margin-top:10px;font:700 20px Arial,sans-serif;padding:10px 34px;border:0;border-radius:10px;background:#46c22e;color:#fff;box-shadow:0 5px 0 #2c8a1a;cursor:pointer}
 .panel button:active{transform:translateY(3px);box-shadow:0 2px 0 #2c8a1a}
-#hint{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:2;font-size:18px;font-weight:700;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35);pointer-events:none;transition:opacity .5s;text-align:center}
-#tip{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);font-size:13px;color:#fff;font-weight:700;text-shadow:0 1px 0 rgba(0,0,0,.3);z-index:2;pointer-events:none;opacity:0;transition:opacity .4s}
-#tip.on{opacity:1}
+#hint{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:2;font-size:17px;font-weight:700;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35);pointer-events:none;transition:opacity .5s;text-align:center;line-height:1.5}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
+<div id="dist">0 m<small id="bonusL">스턴트 +0</small></div>
 <div id="top">
   <div class="lab">Score<span class="box" id="score">0</span></div>
   <div class="lab">Personal Best<span class="box" id="best">0</span></div>
 </div>
-<div id="tip"></div>
-<div id="hint">GAS를 눌러 출발! (→ 키 / D 키도 돼요)</div>
+<div id="pops"></div>
+<div id="live"></div>
+<div id="hint">GAS를 눌러 출발!<br><small>공중에서 GAS = 뒤로 돌기 · BRAKE = 앞으로 돌기</small></div>
 <div class="pedal" id="brake"><div class="holes"><i></i><i></i><i></i><i></i><i></i><i></i></div><b>BRAKE</b></div>
 <div class="pedal" id="gas"><div class="holes"><i></i><i></i><i></i><i></i><i></i><i></i></div><b>GAS</b></div>
-<div id="msg"><div class="panel"><h1 id="mTitle">뒤집혔어요!</h1><p>이번 점수</p><div class="big" id="mScore">0</div><p id="mBest"></p><button id="again">다시 하기</button></div></div>
+<div id="msg"><div class="panel"><h1 id="mTitle">부서졌어요!</h1>
+  <div class="rows"><div><span>거리</span><b id="mDist">0</b></div><div><span>스턴트 보너스</span><b id="mBonus">0</b></div><div><span>가장 좋았던 기술</span><b id="mTrick">-</b></div></div>
+  <div class="big" id="mScore">0</div><div id="mBest" style="color:#666;font-size:14px"></div>
+  <button id="again">다시 하기</button></div></div>
 
 <script>
 (() => {
 'use strict';
 /* =========================================================
-   몬스터 힐 — 언덕길을 몬스터 트럭으로 달리는 게임
-   - 차체(강체) + 바퀴 2개(스프링 서스펜션) + 끝없는 언덕
-   - GAS: 앞으로 / 공중에서는 차가 뒤로 젖혀짐
-   - BRAKE: 멈춤 → 멈춰 있으면 후진 / 공중에서는 앞으로 숙임
-   - 지붕이 땅에 닿으면 끝
+   몬스터 힐 — 몬스터 트럭 언덕 드라이빙
+   - 차체(강체) + 바퀴 2개(스프링 서스펜션)
+   - 지형: 언덕 · 급경사 · 점프대 · 절벽 · 계단 · 계곡 (멀리 갈수록 커져요)
+   - 스턴트: SKY TIME · 백플립/프론트플립(더블·트리플) · 윌리 · 스토피 · 빅 에어 · 퍼펙트 착지 · 콤보
+   - 지붕이 땅에 닿으면 트럭이 조각조각 부서져요
    ========================================================= */
 const cv = document.getElementById('cv'), g = cv.getContext('2d');
-const VH = 600; let VW = 900, S = 1, dpr = 1;
+const VH0 = 600; let VW = 900, VH = 600, S = 1, dpr = 1, zoom = 1;
 function fit() {
   dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
   cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
-  S = cv.height / VH; VW = cv.width / S;
-  if (VW < 700) { S = cv.width / 700; VW = 700; } // 세로 폰: 너무 좁지 않게
 }
 addEventListener('resize', fit); fit();
+function view() {
+  S = cv.height / VH0 * zoom;
+  if (cv.width / S < 700 / zoom) S = cv.width / 700 * zoom; // 세로 폰: 너무 좁지 않게
+  VW = cv.width / S; VH = cv.height / S;
+}
 
 /* ---------- 지형 ---------- */
-let seed = 1, pts = [];
-const SEG = 260;
+const DX = 16;
+let seed = 1, elev = [];
 function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-function makeTerrain(s) {
-  seed = s; pts = [];
-  let y = 0;
-  for (let i = 0; i < 3; i++) pts.push(0);
-}
-function ensure(i) {
-  while (pts.length <= i + 2) {
-    const n = pts.length, d = n * SEG;
-    const amp = Math.min(150, 25 + d / 90);           // 멀리 갈수록 언덕이 커져요
-    let ny = pts[n - 1] + (rnd() - 0.5) * amp * 1.6 - pts[n - 1] * 0.06;
-    if (rnd() < 0.18 && d > 2500) ny -= amp * 0.9;      // 가끔 큰 오르막
-    // 기울기 제한: 트럭이 오를 수 있을 만큼만 (멀리 갈수록 조금씩 가팔라져요)
-    const maxD = Math.min(96, 40 + d / 160);
-    ny = Math.max(pts[n - 1] - maxD, Math.min(pts[n - 1] + maxD, ny));
-    pts.push(ny);
+const sm = t => t * t * (3 - 2 * t);
+const last = () => elev[elev.length - 1];
+function seg(len, f) { const e0 = last(), n = Math.max(1, Math.round(len / DX)); for (let i = 1; i <= n; i++) elev.push(e0 + f(i / n)); }
+function feature() {
+  const d = elev.length * DX, k = Math.min(1, d / 14000); // 0 → 1 로 점점 어려워져요
+  const e = last();
+  let r = rnd();
+  if (e > 700) r = 0.45 + rnd() * 0.3; else if (e < -500) r = rnd() * 0.25;
+  if (r < 0.14) { // 오르막
+    const rise = 80 + rnd() * (120 + k * 200);
+    seg(rise * (2.3 - k * 0.3), t => rise * sm(t));
+  } else if (r < 0.26) { // 울퉁불퉁 언덕
+    const amp = 25 + rnd() * (30 + k * 50), n = 1 + ((rnd() * 3) | 0);
+    seg(n * (220 + rnd() * 100), t => amp * Math.sin(Math.PI * t * n) * (n % 2 ? 1 : 0.7));
+  } else if (r < 0.45) { // 점프대 → 내리막 착지
+    const rise = 40 + rnd() * (50 + k * 70), len = rise * (2.4 - k * 0.5);
+    seg(120, () => 0);
+    seg(len, t => rise * t * t);
+    const fall = rise + 60 + rnd() * (100 + k * 220);
+    seg(DX * 2, t => -fall * 0.35 * t);
+    seg(260 + rnd() * 200, t => -fall * 0.35 - fall * 0.65 * sm(t));
+  } else if (r < 0.6) { // 절벽
+    const drop = 90 + rnd() * (120 + k * 300);
+    seg(160 + rnd() * 120, () => 0);
+    seg(DX, t => -drop * t);
+    if (rnd() < 0.5) seg(240, t => -40 * sm(t)); else seg(140, () => 0);
+  } else if (r < 0.7) { // 계단 내리막
+    const n = 3 + ((rnd() * 3) | 0), h = 30 + rnd() * (30 + k * 30);
+    for (let i = 0; i < n; i++) { seg(90 + rnd() * 40, () => 0); seg(DX, t => -h * t); }
+  } else if (r < 0.8) { // 계곡
+    const depth = 80 + rnd() * (90 + k * 150);
+    seg(depth * 4.2, t => -depth * Math.sin(Math.PI * t));
+  } else if (r < 0.9) { // 높은 언덕 넘기
+    const hgt = 90 + rnd() * (100 + k * 140);
+    seg(hgt * 2.2, t => hgt * sm(t));
+    seg(60, () => 0);
+    seg(hgt * 1.2, t => -hgt * sm(t));
+  } else { // 큰 점프
+    const rise = 70 + rnd() * (60 + k * 80);
+    seg(200, () => 0);
+    seg(rise * 2.2, t => rise * t * t);
+    const fall = 260 + rnd() * (200 + k * 300);
+    seg(DX * 2, t => -rise * 0.6 * t);
+    seg(500, t => -rise * 0.6 - (fall - rise * 0.6) * sm(t));
   }
 }
-function H(x) { // 땅 높이 (아래가 +)
-  const i = Math.floor(x / SEG); ensure(Math.max(0, i));
-  if (i < 0) return 420 + pts[0];
-  const t = x / SEG - i, k = (1 - Math.cos(t * Math.PI)) / 2;
-  return 420 + pts[i] + (pts[i + 1] - pts[i]) * k;
+function makeTerrain(s) {
+  seed = s; elev = [];
+  for (let i = 0; i < 60; i++) elev.push(0);
+  seg(500, t => 30 * Math.sin(Math.PI * t));
 }
-const dH = x => (H(x + 1) - H(x - 1)) / 2;
+function E(x) {
+  const f = x / DX; const i = Math.floor(f);
+  if (i < 0) return elev[0];
+  while (elev.length <= i + 2) feature();
+  return elev[i] + (elev[i + 1] - elev[i]) * (f - i);
+}
+const H = x => 420 - E(x);
+const dH = x => (H(x + 2) - H(x - 2)) / 4;
 
 /* ---------- 트럭 ---------- */
 const GR = 900, DT = 1 / 480;
-const BODY = { w: 176, h: 70, M: 4 };
+const BODY = { w: 160, h: 56, M: 4 };
 BODY.I = BODY.M * (BODY.w * BODY.w + BODY.h * BODY.h) / 12;
-const WR = 34, WM = 0.6, WI = 0.5 * WM * WR * WR;
-const ANCH = [[-52, 20], [54, 20]], REST = 24;
+const WR = 31, WM = 0.6, WI = 0.5 * WM * WR * WR;
+const ANCH = [[-54, 4], [54, 4]], REST = 30;
 const KS = 260, CS = 22, KP = 3500, CP = 90;
-const MU = 1.3, MAXSPIN = 640 / WR, TORQUE = 70000, BRAKE = 90000, AIRTQ = 10;
-// 차체 충돌 점(범퍼·지붕)
-const HULL = [[-90, 14], [-90, -22], [-72, -60], [20, -60], [86, -22], [86, 14], [0, 18]];
-const ROOF = [[-60, -60], [0, -60], [16, -60]];
-let T, alive, dist, best = +(localStorage.getItem('monsterhill.best') || 0), started, deadT, flipT;
+const MU = 1.35, MAXSPIN = 680 / WR, TORQUE = 72000, BRAKE = 90000, AIRTQ = 13, MAXW = 8.5;
+const HULL = [[-80, 2], [-80, -24], [-24, -26], [-20, -48], [14, -50], [32, -30], [76, -24], [78, 2], [0, 6]];
+const ROOF = [[-20, -48], [-4, -50], [12, -50]];
+let T, alive, dist, bonus, best = +(localStorage.getItem('monsterhill.best') || 0), started, deadT, flipT, slow = 1;
+const cam = { x: 0, y: 0 };
+const st = { air: false, airT: 0, a0: 0, y0: 0, peak: 0, wheelie: 0, stoppie: 0, bestTrick: '', bestPts: 0, chain: 0, chainT: 0 };
 function reset(sd) {
   makeTerrain(sd || ((Math.random() * 1e9) | 0) || 7);
-  const x = 200, y = H(x) - 90;
-  T = { x, y, vx: 0, vy: 0, a: 0, w: 0, wh: ANCH.map(([ax, ay]) => ({ x: x + ax, y: y + ay + REST, vx: 0, vy: 0, spin: 0, ang: 0, ground: false })) };
-  alive = true; dist = 0; started = false; deadT = 0; flipT = 0;
-  cam.x = x - VW * 0.28; cam.y = y - VH * 0.55;
+  const x = 220, y = H(x) - 100;
+  T = { x, y, vx: 0, vy: 0, a: 0, w: 0, wh: ANCH.map(([ax, ay]) => ({ x: x + ax, y: y + ay + REST, vx: 0, vy: 0, spin: 0, ang: 0, ground: false, load: 0, hit: 0 })) };
+  alive = true; dist = 0; bonus = 0; started = false; deadT = 0; flipT = 0; slow = 1; zoom = 1;
+  Object.assign(st, { air: false, airT: 0, wheelie: 0, stoppie: 0, bestTrick: '', bestPts: 0, chain: 0, chainT: 0 });
+  debris.length = 0; parts.length = 0;
+  view(); cam.x = x - VW * 0.3; cam.y = y - VH * 0.55;
   document.getElementById('msg').classList.remove('on');
   document.getElementById('hint').style.opacity = 1;
+  document.getElementById('pops').innerHTML = '';
+  liveEl.classList.remove('on');
 }
-const cam = { x: 0, y: 0 };
 const toW = (lx, ly) => { const c = Math.cos(T.a), s = Math.sin(T.a); return [T.x + lx * c - ly * s, T.y + lx * s + ly * c]; };
 const velAt = (px, py) => [T.vx - T.w * (py - T.y), T.vy + T.w * (px - T.x)];
-function applyF(px, py, fx, fy, dt) { // 차체에 힘
-  T.vx += fx / BODY.M * dt; T.vy += fy / BODY.M * dt;
-  T.w += ((px - T.x) * fy - (py - T.y) * fx) / BODY.I * dt;
-}
-function applyJ(px, py, jx, jy) { // 차체에 충격
-  T.vx += jx / BODY.M; T.vy += jy / BODY.M;
-  T.w += ((px - T.x) * jy - (py - T.y) * jx) / BODY.I;
+function applyF(px, py, fx, fy, dt) { T.vx += fx / BODY.M * dt; T.vy += fy / BODY.M * dt; T.w += ((px - T.x) * fy - (py - T.y) * fx) / BODY.I * dt; }
+function applyJ(px, py, jx, jy) { T.vx += jx / BODY.M; T.vy += jy / BODY.M; T.w += ((px - T.x) * jy - (py - T.y) * jx) / BODY.I; }
+
+/** 바퀴(원)와 땅의 가장 가까운 점 → [겹친 깊이, 법선x, 법선y] (절벽 모서리도 잡아요) */
+function circleGround(cx, cy, r) {
+  const gy = H(cx);
+  if (cy > gy) { const sl = dH(cx), nl = Math.hypot(sl, 1); return [r + (cy - gy) / nl, sl / nl, -1 / nl]; }
+  let bd = 1e9, bx = 0, by = 0;
+  for (let ox = -r; ox <= r; ox += 3) {
+    const sx = cx + ox, sy = H(sx), d = Math.hypot(sx - cx, sy - cy);
+    if (d < bd) { bd = d; bx = sx; by = sy; }
+  }
+  if (bd >= r + 2) return [r - bd, 0, -1];
+  return [r - bd, (cx - bx) / (bd || 1), (cy - by) / (bd || 1)];
 }
 
 const inp = { gas: false, brake: false };
 function step(dt) {
   const c = Math.cos(T.a), s = Math.sin(T.a);
   const ground = T.wh.some(w => w.ground);
-  // 중력
   T.vy += GR * dt;
   for (const w of T.wh) w.vy += GR * dt;
-  // 서스펜션
   T.wh.forEach((w, i) => {
     const [tx, ty] = toW(ANCH[i][0], ANCH[i][1] + REST);
     const dx = w.x - tx, dy = w.y - ty;
     const [bvx, bvy] = velAt(tx, ty);
     const rvx = w.vx - bvx, rvy = w.vy - bvy;
-    // 차체 기준 축: 위아래(서스펜션) / 옆
     const ux = -s, uy = c, px = c, py = s;
     const du = dx * ux + dy * uy, dp = dx * px + dy * py;
     const vu = rvx * ux + rvy * uy, vp = rvx * px + rvy * py;
     let fu = -KS * du * 8 - CS * vu * 2, fp = -KP * dp - CP * vp;
-    // 서스펜션 끝까지 늘어나거나 눌리면 단단하게
-    if (du > 16) fu -= (du - 16) * 6000; if (du < -20) fu -= (du + 20) * 6000;
+    if (du > 18) fu -= (du - 18) * 6000; if (du < -22) fu -= (du + 22) * 6000;
     w.load = Math.max(0, fu);
     const fx = fu * ux + fp * px, fy = fu * uy + fp * py;
     w.vx += fx / WM * dt; w.vy += fy / WM * dt;
     applyF(tx, ty, -fx, -fy, dt);
   });
-  // 엔진 · 브레이크 (네 바퀴 굴림)
   for (const w of T.wh) {
-    if (!alive) { w.spin *= 0.995; continue; }
     if (inp.gas) w.spin = Math.min(MAXSPIN, w.spin + TORQUE / WI * dt * (w.spin < 0 ? 2 : 1));
     else if (inp.brake) {
       if (w.spin > 0.5) w.spin = Math.max(0, w.spin - BRAKE / WI * dt);
-      else w.spin = Math.max(-MAXSPIN * 0.45, w.spin - TORQUE * 0.6 / WI * dt); // 후진
+      else w.spin = Math.max(-MAXSPIN * 0.45, w.spin - TORQUE * 0.6 / WI * dt);
     } else w.spin *= 1 - 0.4 * dt;
   }
-  // 공중 자세 바꾸기
-  if (alive && !ground) {
+  if (!ground) {
     if (inp.gas) T.w -= AIRTQ * dt;
     if (inp.brake) T.w += AIRTQ * dt;
+    T.w = Math.max(-MAXW, Math.min(MAXW, T.w));
   }
-  // 바퀴와 땅
   for (const w of T.wh) {
     w.x += w.vx * dt; w.y += w.vy * dt;
-    const sl = dH(w.x), nl = Math.hypot(sl, 1);
-    const nx = sl / nl, ny = -1 / nl;          // 땅 위쪽 방향
-    const dist2 = (H(w.x) - w.y) / nl;           // 바퀴 중심 ~ 땅 거리
-    const pen = WR - dist2;
+    const [pen, nx, ny] = circleGround(w.x, w.y, WR);
     w.ground = pen > -1.5;
     if (pen > 0) {
       w.x += nx * pen; w.y += ny * pen;
       const vn = w.vx * nx + w.vy * ny;
       let pn = 0;
-      if (vn < 0) { w.vx -= nx * vn * 1.05; w.vy -= ny * vn * 1.05; pn = -vn * WM; }
-      // 굴러가는 마찰
-      const tx = -ny, ty = nx;                   // 앞쪽(+x) 방향 접선
-      const vt = w.vx * tx + w.vy * ty;
+      if (vn < 0) { w.vx -= nx * vn * 1.05; w.vy -= ny * vn * 1.05; pn = -vn * WM; if (-vn > w.hit) w.hit = -vn; }
+      const tx = -ny, ty = nx, vt = w.vx * tx + w.vy * ty;
       let P = (w.spin * WR - vt) / (1 / WM + WR * WR / WI);
-      const lim = MU * (pn + ((w.load || 0) + WM * GR) * dt);
+      const lim = MU * (pn + (w.load + WM * GR) * dt);
       P = Math.max(-lim, Math.min(lim, P));
       w.vx += tx * P / WM; w.vy += ty * P / WM;
       w.spin -= P * WR / WI;
     }
     w.ang += w.spin * dt;
   }
-  // 차체
   T.x += T.vx * dt; T.y += T.vy * dt; T.a += T.w * dt;
-  T.vx *= 1 - 0.02 * dt; T.w *= 1 - 0.6 * dt;
-  // 차체와 땅 (범퍼가 땅에 박히지 않게)
+  T.vx *= 1 - 0.02 * dt; T.w *= 1 - (ground ? 0.6 : 0.15) * dt;
   for (const [lx, ly] of HULL) {
-    const [px, py] = toW(lx, ly);
+    const [px, py] = toW(lx, ly), gy = H(px);
+    if (py <= gy) continue;
     const sl = dH(px), nl = Math.hypot(sl, 1), nx = sl / nl, ny = -1 / nl;
-    const pen = (py - H(px)) / nl;
-    if (pen > 0) {
-      T.x += nx * pen * 0.8; T.y += ny * pen * 0.8;
-      const [vx, vy] = velAt(px, py);
-      const vn = vx * nx + vy * ny;
-      if (vn < 0) {
-        const rx = px - T.x, ry = py - T.y, rn = rx * ny - ry * nx;
-        const j = -(1.2) * vn / (1 / BODY.M + rn * rn / BODY.I);
-        applyJ(px, py, nx * j, ny * j);
-        // 미끄러짐 마찰
-        const tx = -ny, ty = nx, vt = vx * tx + vy * ty;
-        const jt = Math.max(-j * 0.5, Math.min(j * 0.5, -vt / (1 / BODY.M + 1e-9) * 0.3));
-        applyJ(px, py, tx * jt, ty * jt);
+    const pen = (py - gy) / nl;
+    T.x += nx * pen * 0.8; T.y += ny * pen * 0.8;
+    const [vx, vy] = velAt(px, py), vn = vx * nx + vy * ny;
+    if (vn < 0) {
+      const rx = px - T.x, ry = py - T.y, rn = rx * ny - ry * nx;
+      const j = -1.2 * vn / (1 / BODY.M + rn * rn / BODY.I);
+      applyJ(px, py, nx * j, ny * j);
+      const tx = -ny, ty = nx, vt = vx * tx + vy * ty;
+      const jt = Math.max(-j * 0.5, Math.min(j * 0.5, -vt * BODY.M * 0.3));
+      applyJ(px, py, tx * jt, ty * jt);
+      if (-vn > 120 && Math.random() < 0.3) spark(px, py, 4);
+    }
+  }
+  if (alive) for (const [lx, ly] of ROOF) { const [px, py] = toW(lx, ly); if (py > H(px) - 2) { crash(px, py); break; } }
+}
+
+/* ---------- 부서지기 ---------- */
+const debris = [];
+const PIECES = [
+  { poly: [[-80, -24], [-24, -26], [-24, 0], [-80, 0]], col: '#ffcc00', dark: '#d9a400' },
+  { poly: [[-24, -26], [-20, -48], [14, -50], [32, -30], [32, 0], [-24, 0]], col: '#ffd21a', dark: '#d9a400', win: true },
+  { poly: [[32, -30], [76, -24], [78, 0], [32, 0]], col: '#ffd21a', dark: '#d9a400' },
+  { poly: [[-74, 0], [74, 0], [74, 7], [-74, 7]], col: '#3c4048', dark: '#24272d' },
+  { poly: [[-60, -38], [-28, -38], [-28, -34], [-60, -34]], col: '#9aa0aa', dark: '#6c727c' },
+  { poly: [[-84, -22], [-78, -22], [-78, -8], [-84, -8]], col: '#e02a2a', dark: '#901010' },
+  { poly: [[74, -4], [84, -4], [84, 3], [74, 3]], col: '#555c66', dark: '#33383f' },
+];
+function crash(px, py) {
+  if (!alive) return;
+  alive = false; deadT = 0; shakeT = 0.6; slow = 0.35;
+  snd.crash();
+  for (const pc of PIECES) {
+    let cx = 0, cy = 0; pc.poly.forEach(([x, y]) => { cx += x; cy += y; }); cx /= pc.poly.length; cy /= pc.poly.length;
+    const [wx, wy] = toW(cx, cy), [vx, vy] = velAt(wx, wy);
+    const ang = Math.atan2(cy + 10, cx), sp = 120 + Math.random() * 220;
+    let r = 0; pc.poly.forEach(([x, y]) => { r = Math.max(r, Math.hypot(x - cx, y - cy)); });
+    debris.push({ kind: 'body', pc, cx, cy, x: wx, y: wy, vx: vx + Math.cos(ang + T.a) * sp, vy: vy + Math.sin(ang + T.a) * sp - 200, a: T.a, w: T.w + (Math.random() - 0.5) * 14, r: Math.min(r, 18) });
+  }
+  for (const w of T.wh) debris.push({ kind: 'wheel', x: w.x, y: w.y, vx: w.vx + (Math.random() - 0.5) * 200, vy: w.vy - 150 - Math.random() * 150, a: w.ang, w: w.spin, r: WR });
+  for (let i = 0; i < 18; i++) debris.push({ kind: 'glass', x: T.x + (Math.random() - 0.5) * 30, y: T.y - 30, vx: (Math.random() - 0.5) * 500, vy: -Math.random() * 400, a: Math.random() * 6, w: (Math.random() - 0.5) * 30, r: 2, t: 2 + Math.random() });
+  spark(px, py, 30);
+  for (let i = 0; i < 24; i++) parts.push({ x: T.x + (Math.random() - 0.5) * 60, y: T.y + (Math.random() - 0.5) * 30, vx: (Math.random() - 0.5) * 80, vy: -30 - Math.random() * 60, t: 1.6 + Math.random(), max: 2.6, s: 10 + Math.random() * 16, smoke: 1 });
+  liveEl.classList.remove('on');
+}
+function stepDebris(dt) {
+  for (const d of debris) {
+    d.vy += GR * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.a += d.w * dt;
+    if (d.t != null) d.t -= dt;
+    const gy = H(d.x);
+    if (d.y + d.r > gy) {
+      d.y = gy - d.r;
+      if (d.vy > 0) d.vy *= d.kind === 'wheel' ? -0.45 : -0.25;
+      d.vx *= d.kind === 'wheel' ? 0.985 : 0.85; d.w *= 0.8;
+      if (d.kind === 'wheel') d.w = d.vx / d.r;
+      if (Math.abs(d.vy) > 120 && d.kind === 'body' && Math.random() < 0.3) spark(d.x, gy, 3);
+    }
+  }
+}
+
+/* ---------- 파티클 ---------- */
+const parts = [];
+function spark(x, y, n) { for (let i = 0; i < n; i++) parts.push({ x, y, vx: (Math.random() - 0.5) * 420, vy: -Math.random() * 320, t: 0.4 + Math.random() * 0.4, max: 0.8, s: 2 + Math.random() * 2, spark: 1 }); }
+function dirt(w, n) { for (let i = 0; i < n; i++) parts.push({ x: w.x - 16, y: w.y + WR - 4, vx: -60 - Math.random() * 100 + T.vx * 0.15, vy: -50 - Math.random() * 110, t: 0.6, max: 0.6, s: 3 + Math.random() * 4, dirt: 1 }); }
+function landDust(x, y, n) { for (let i = 0; i < n; i++) parts.push({ x: x + (Math.random() - 0.5) * 60, y, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 140, t: 0.7, max: 0.7, s: 4 + Math.random() * 5, dirt: 1 }); }
+
+/* ---------- 스턴트 ---------- */
+const popsEl = document.getElementById('pops'), liveEl = document.getElementById('live');
+function pop(text, cls) {
+  const d = document.createElement('div'); d.className = 'pop ' + (cls || ''); d.textContent = text;
+  popsEl.appendChild(d); setTimeout(() => d.remove(), 1850);
+  while (popsEl.children.length > 5) popsEl.firstChild.remove();
+}
+function award(name, pts, cls) {
+  bonus += pts; pop(`${name} +${pts}`, cls);
+  if (pts > st.bestPts) { st.bestPts = pts; st.bestTrick = name; }
+  snd.ding(pts);
+}
+function stunts(real) {
+  const gr = T.wh.map(w => w.ground), any = gr[0] || gr[1], both = gr[0] && gr[1];
+  const sp = Math.hypot(T.vx, T.vy);
+  if (st.chainT > 0) { st.chainT -= real; if (st.chainT <= 0) st.chain = 0; }
+  if (!any) {
+    if (!st.air) { st.air = true; st.airT = 0; st.a0 = T.a; st.y0 = T.y; st.peak = T.y; endWheelie(); }
+    st.airT += real; st.peak = Math.min(st.peak, T.y);
+    const rot = (T.a - st.a0) / (Math.PI * 2);
+    if (st.airT > 0.5) { liveEl.textContent = `SKY TIME ${st.airT.toFixed(1)}s` + (Math.abs(rot) > 0.5 ? `  ·  ${Math.abs(rot).toFixed(1)}바퀴` : ''); liveEl.classList.add('on'); }
+    return;
+  }
+  if (st.air) { // 착지
+    st.air = false; liveEl.classList.remove('on');
+    const hit = Math.max(T.wh[0].hit, T.wh[1].hit);
+    T.wh.forEach(w => w.hit = 0);
+    if (hit > 450) { shakeT = Math.min(0.35, hit / 2500); landDust(T.x, H(T.x), 14); snd.thud(hit); }
+    if (st.airT > 0.45 && Math.cos(T.a - Math.atan(dH(T.x))) > 0.5) {
+      const tricks = [];
+      tricks.push(['SKY TIME', st.airT < 1.2 ? 100 : st.airT < 2 ? 200 : st.airT < 3 ? 300 : 500, '']);
+      const rot = (T.a - st.a0) / (Math.PI * 2), n = Math.round(Math.abs(rot));
+      if (n >= 1 && Math.abs(Math.abs(rot) - n) < 0.35) {
+        const pre = ['', '', 'DOUBLE ', 'TRIPLE ', 'QUAD '][Math.min(4, n)];
+        const pts = [0, 500, 1500, 3000, 5000][Math.min(4, n)];
+        tricks.push([pre + (rot < 0 ? 'BACKFLIP' : 'FRONTFLIP'), pts, 'big']);
       }
+      if (st.y0 - st.peak > 200) tricks.push(['BIG AIR', 200, 'small']);
+      if (T.y - st.y0 > 380) tricks.push(['HUGE DROP', 150, 'small']);
+      if (both) tricks.push(['PERFECT LANDING', 100, 'small']);
+      st.chain += tricks.length; st.chainT = 3;
+      for (const [nm, p, c] of tricks) award(nm, p, c);
+      if (st.chain >= 4) award(`COMBO x${st.chain}`, st.chain * 50, 'combo');
     }
   }
-  // 지붕이 땅에 닿으면 끝
-  if (alive) {
-    for (const [lx, ly] of ROOF) {
-      const [px, py] = toW(lx, ly);
-      if (py > H(px) - 3) { crash(); break; }
-    }
-  }
+  const nose = Math.sin(T.a);
+  if (gr[0] && !gr[1] && sp > 80 && nose < -0.05) { st.wheelie += real; st.stoppie = 0; }
+  else if (gr[1] && !gr[0] && sp > 80 && nose > 0.05) { st.stoppie += real; st.wheelie = 0; }
+  else endWheelie();
+  if (st.wheelie > 0.4) { liveEl.textContent = `WHEELIE ${st.wheelie.toFixed(1)}s`; liveEl.classList.add('on'); }
+  else if (st.stoppie > 0.4) { liveEl.textContent = `STOPPIE ${st.stoppie.toFixed(1)}s`; liveEl.classList.add('on'); }
+  else liveEl.classList.remove('on');
+}
+function endWheelie() {
+  if (st.wheelie >= 1) award(`WHEELIE ${st.wheelie.toFixed(1)}s`, Math.round(st.wheelie * 8) * 10, 'small');
+  if (st.stoppie >= 0.8) award(`STOPPIE ${st.stoppie.toFixed(1)}s`, Math.round(st.stoppie * 12) * 10, 'small');
+  st.wheelie = 0; st.stoppie = 0;
 }
 
 /* ---------- 진행 ---------- */
 let shakeT = 0;
-function crash() {
-  alive = false; deadT = 0; shakeT = 0.4; snd.crash();
-}
 function update(real) {
-  let n = Math.min(40, Math.round(real / DT));
-  for (let i = 0; i < n; i++) step(DT);
+  const sim = real * slow;
+  if (!alive) slow = Math.min(1, slow + real * 0.6);
+  const n = Math.min(40, Math.round(sim / DT));
+  if (alive) for (let i = 0; i < n; i++) step(DT);
+  else for (let i = 0; i < n; i++) stepDebris(DT);
   if (alive) {
-    if (inp.gas || inp.brake) { if (!started) { started = true; document.getElementById('hint').style.opacity = 0; } }
-    dist = Math.max(dist, Math.floor((T.x - 200) / 20));
-    // 너무 오래 뒤집혀 있으면 끝
-    const up = Math.cos(T.a);
-    const sp = Math.hypot(T.vx, T.vy);
-    // 뒤집혀서 바퀴가 다 떠 있거나, 범퍼로 서서 멈춰 있으면 끝
-    if ((up < -0.2 && T.wh.every(w => !w.ground)) || (up < 0.3 && sp < 60)) flipT += real; else flipT = 0;
-    if (flipT > 1.6) crash();
-    if (dist > best) { best = dist; }
+    if ((inp.gas || inp.brake) && !started) { started = true; document.getElementById('hint').style.opacity = 0; }
+    dist = Math.max(dist, Math.floor((T.x - 220) / 20));
+    stunts(real);
+    const up = Math.cos(T.a), sp = Math.hypot(T.vx, T.vy);
+    if ((up < -0.2 && T.wh.every(w => !w.ground)) || (up < 0.25 && sp < 60)) flipT += real; else flipT = 0;
+    if (flipT > 1.4) { const [px, py] = toW(0, -50); crash(px, py); }
+    if (T.wh[0].ground && Math.abs(T.vx) > 140 && Math.random() < Math.abs(T.vx) / 2500) dirt(T.wh[0], 1);
   } else {
     deadT += real;
-    if (deadT > 1.1 && !document.getElementById('msg').classList.contains('on')) gameOver();
+    if (deadT > 1.8 && !document.getElementById('msg').classList.contains('on')) gameOver();
   }
-  document.getElementById('score').textContent = dist;
-  document.getElementById('best').textContent = best;
-  // 카메라
+  const total = dist + bonus;
+  document.getElementById('score').textContent = total;
+  document.getElementById('best').textContent = Math.max(best, total);
+  document.getElementById('dist').firstChild.nodeValue = dist + ' m';
+  document.getElementById('bonusL').textContent = '스턴트 +' + bonus;
   const sp = Math.hypot(T.vx, T.vy);
-  const tx = T.x - VW * (0.28 - Math.min(0.08, sp / 8000)), ty = T.y - VH * 0.55;
+  const zt = alive ? 1 - Math.min(0.24, Math.max(0, sp - 350) / 1800 + (st.air ? Math.min(0.18, st.airT * 0.12) : 0)) : 0.9;
+  zoom += (zt - zoom) * Math.min(1, real * 2);
+  view();
+  const fx = alive ? T.x : debrisCenter();
+  const tx = fx - VW * 0.3, ty = (alive ? T.y : H(fx) - 80) - VH * 0.55;
   cam.x += (tx - cam.x) * Math.min(1, real * 6);
-  cam.y += (ty - cam.y) * Math.min(1, real * 3);
+  cam.y += (ty - cam.y) * Math.min(1, real * 3.5);
   snd.engine(alive ? Math.abs(T.wh[0].spin) / MAXSPIN : 0, alive && (inp.gas || inp.brake));
-  if (alive && T.wh.every(w => w.ground)) { const k = Math.abs(T.vx); if (k > 120 && Math.random() < k / 3000) dirt(); }
 }
-let prevBest = best;
+function debrisCenter() { let x = 0, n = 0; for (const d of debris) if (d.kind !== 'glass') { x += d.x; n++; } return n ? x / n : T.x; }
+let savedBest = best;
 function gameOver() {
-  const nb = dist > prevBest;
-  if (nb) { prevBest = dist; localStorage.setItem('monsterhill.best', dist); }
-  document.getElementById('mTitle').textContent = nb ? '새 기록!' : '뒤집혔어요!';
-  document.getElementById('mScore').textContent = dist;
-  document.getElementById('mBest').textContent = 'Personal Best ' + Math.max(prevBest, dist);
+  const total = dist + bonus, nb = total > savedBest;
+  if (nb) { savedBest = total; best = total; localStorage.setItem('monsterhill.best', total); }
+  document.getElementById('mTitle').textContent = nb ? '새 기록!' : '부서졌어요!';
+  document.getElementById('mDist').textContent = dist + ' m';
+  document.getElementById('mBonus').textContent = '+' + bonus;
+  document.getElementById('mTrick').textContent = st.bestTrick ? `${st.bestTrick} (+${st.bestPts})` : '-';
+  document.getElementById('mScore').textContent = total;
+  document.getElementById('mBest').textContent = 'Personal Best ' + savedBest;
   document.getElementById('msg').classList.add('on');
   inp.gas = inp.brake = false; setPedal();
-}
-
-/* ---------- 흙먼지 ---------- */
-const parts = [];
-function dirt() {
-  const w = T.wh[0];
-  parts.push({ x: w.x - 20, y: w.y + WR - 4, vx: -60 - Math.random() * 80 + T.vx * 0.2, vy: -60 - Math.random() * 90, t: 0.6, s: 3 + Math.random() * 4 });
 }
 
 /* ---------- 그리기 ---------- */
 function draw() {
   g.setTransform(1, 0, 0, 1, 0, 0);
-  // 하늘
   const sk = g.createLinearGradient(0, 0, 0, cv.height);
   sk.addColorStop(0, '#5fd2f1'); sk.addColorStop(0.55, '#8fe0f6'); sk.addColorStop(1, '#c8f2fb');
   g.fillStyle = sk; g.fillRect(0, 0, cv.width, cv.height);
   let sx = 0, sy = 0;
-  if (shakeT > 0) { shakeT -= 1 / 60; sx = (Math.random() - 0.5) * 14; sy = (Math.random() - 0.5) * 14; }
+  if (shakeT > 0) { shakeT -= 1 / 60; sx = (Math.random() - 0.5) * 48 * shakeT; sy = (Math.random() - 0.5) * 48 * shakeT; }
+  // 먼 산
+  g.setTransform(S, 0, 0, S, 0, 0);
+  g.fillStyle = 'rgba(120,190,215,.4)';
+  g.beginPath(); g.moveTo(0, VH);
+  for (let x = 0; x <= VW + 20; x += 20) { const wx = x + cam.x * 0.2; g.lineTo(x, VH * 0.6 - 60 * Math.sin(wx * 0.004) - 30 * Math.sin(wx * 0.011 + 1)); }
+  g.lineTo(VW + 20, VH); g.fill();
   g.setTransform(S, 0, 0, S, -(cam.x + sx) * S, -(cam.y + sy) * S);
-  // 먼 구름
-  g.fillStyle = 'rgba(255,255,255,.75)';
-  for (let i = -1; i < 6; i++) {
+  // 구름
+  g.fillStyle = 'rgba(255,255,255,.8)';
+  for (let i = -1; i < 7; i++) {
     const base = Math.floor(cam.x * 0.85 / 420) + i;
-    const cx = cam.x * 0.15 + base * 420 + ((base * 137) % 200);
-    const cy = cam.y + 80 + ((base * 71) % 90);
+    const cx = cam.x * 0.15 + base * 420 + ((base * 137) % 200), cy = cam.y + 70 + ((base * 71) % 90);
     for (const [ox, oy, rx, ry] of [[0, 0, 46, 16], [30, -10, 30, 16], [-28, -4, 24, 12], [8, -16, 22, 14]]) { g.beginPath(); g.ellipse(cx + ox, cy + oy, rx, ry, 0, 0, 7); g.fill(); }
   }
   // 땅
-  const x0 = cam.x - 40, x1 = cam.x + VW + 40, bottom = cam.y + VH + 400;
-  const STEP = 8;
-  g.beginPath(); g.moveTo(x0, bottom);
-  for (let x = x0; x <= x1; x += STEP) g.lineTo(x, H(x));
-  g.lineTo(x1, bottom); g.closePath();
-  const dg = g.createLinearGradient(0, cam.y + VH * 0.5, 0, cam.y + VH);
-  dg.addColorStop(0, '#6a4e33'); dg.addColorStop(1, '#4e3826');
-  g.fillStyle = dg; g.fill();
-  // 흙 속 돌멩이
-  g.fillStyle = 'rgba(40,26,14,.35)';
+  const x0 = Math.floor((cam.x - 60) / DX) * DX, x1 = cam.x + VW + 60, bottom = cam.y + VH + 600;
+  const path = new Path2D();
+  path.moveTo(x0, bottom);
+  for (let x = x0; x <= x1; x += DX) path.lineTo(x, H(x));
+  path.lineTo(x1, bottom); path.closePath();
+  const dg = g.createLinearGradient(0, cam.y + VH * 0.4, 0, cam.y + VH);
+  dg.addColorStop(0, '#6a4e33'); dg.addColorStop(1, '#4b3624');
+  g.fillStyle = dg; g.fill(path);
+  g.save(); g.clip(path);
+  g.fillStyle = 'rgba(40,26,14,.3)';
   for (let x = Math.floor(x0 / 70) * 70; x < x1; x += 70) {
     const r = Math.abs(Math.sin(x * 12.9898) * 43758.5453) % 1;
-    g.beginPath(); g.ellipse(x + r * 40, H(x) + 70 + r * 90, 6 + r * 6, 3 + r * 3, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(x + r * 40, H(x) + 80 + r * 110, 6 + r * 7, 3 + r * 3, 0, 0, 7); g.fill();
   }
-  // 풀 띠: 윗부분 밝은 초록, 아래 진한 초록
-  const band = (off, th, col) => {
-    g.beginPath();
-    for (let x = x0; x <= x1; x += STEP) g.lineTo(x, H(x) + off);
-    for (let x = x1; x >= x0; x -= STEP) g.lineTo(x, H(x) + off + th);
-    g.closePath(); g.fillStyle = col; g.fill();
-  };
-  band(-2, 40, '#5fae2c');
-  band(-2, 30, '#7cc93a');
-  band(-2, 16, '#9ade4e');
-  band(-2, 5, '#b8ec6a');
-  // 흙먼지
+  // 절벽 면은 바위 (풀보다 먼저)
+  for (let x = x0; x <= x1; x += DX) {
+    const a = H(x), b = H(x + DX);
+    if (b - a > DX * 2.2) {
+      g.fillStyle = '#857160'; g.fillRect(x - 4, a, DX + 8, b - a + 10);
+      g.fillStyle = '#a08a74'; for (let y = a + 12; y < b; y += 22) g.fillRect(x + 2, y, 8, 10);
+      g.fillStyle = '#6a5848'; for (let y = a + 22; y < b; y += 22) g.fillRect(x + 6, y, 10, 4);
+    }
+  }
+  // 풀 띠 (땅 모양을 따라)
+  const line = new Path2D();
+  for (let x = x0; x <= x1; x += DX) {
+    const a = H(x), b = H(x + DX);
+    if (x === x0) line.moveTo(x, a);
+    if (b - a > DX * 2.2) { line.lineTo(x + DX * 0.5, a); line.moveTo(x + DX, b); } else line.lineTo(x + DX, b);
+  }
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  for (const [w, c] of [[78, '#5fae2c'], [58, '#7cc93a'], [30, '#9ade4e'], [10, '#b8ec6a']]) { g.strokeStyle = c; g.lineWidth = w; g.stroke(line); }
+  g.restore();
+  // 파티클
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i]; p.t -= 1 / 60; if (p.t <= 0) { parts.splice(i, 1); continue; }
-    p.vy += 500 / 60; p.x += p.vx / 60; p.y += p.vy / 60;
-    g.globalAlpha = Math.min(1, p.t * 2); g.fillStyle = '#7a5a3a'; g.fillRect(p.x, p.y, p.s, p.s);
+    if (p.smoke) { p.vy -= 10 / 60; p.s += 8 / 60; } else p.vy += 600 / 60;
+    p.x += p.vx / 60; p.y += p.vy / 60;
+    const a = Math.min(1, p.t / p.max * 1.6);
+    if (p.smoke) { g.fillStyle = `rgba(70,70,70,${a * 0.45})`; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); }
+    else if (p.spark) { g.fillStyle = `rgba(255,${(180 + Math.random() * 60) | 0},60,${a})`; g.fillRect(p.x, p.y, p.s, p.s); }
+    else { g.globalAlpha = a; g.fillStyle = '#7a5a3a'; g.fillRect(p.x, p.y, p.s, p.s); g.globalAlpha = 1; }
   }
-  g.globalAlpha = 1;
-  drawTruck();
+  if (alive) drawTruck(); else drawDebris();
 }
 
+function poly(pts, c) { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); }
+function bodyShape() {
+  // 날씬한 픽업 몬스터 트럭 (트럭 좌표, 아래가 +)
+  poly([[-74, 0], [74, 0], [74, 7], [-74, 7]], '#3c4048');
+  poly([[-74, 5], [74, 5], [74, 7], [-74, 7]], '#24272d');
+  poly([[-80, -24], [-24, -26], [-20, -48], [14, -50], [32, -30], [76, -24], [78, -16], [78, 0], [-80, 0]], '#ffcc00');
+  poly([[-80, -24], [-24, -26], [-20, -48], [14, -50], [32, -30], [76, -24], [77, -20], [-80, -19]], '#ffdd33');
+  poly([[-80, -8], [78, -8], [78, 0], [-80, 0]], '#d9a400');
+  poly([[-78, -15], [76, -15], [76, -12], [-78, -12]], '#2b2b33');
+  poly([[10, -15], [76, -15], [76, -12], [14, -12]], '#e2561a');
+  poly([[-78, -24], [-26, -26], [-26, -23], [-78, -21]], '#a37f00');
+  g.strokeStyle = '#9aa0aa'; g.lineWidth = 3.5; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-58, -24); g.lineTo(-54, -38); g.lineTo(-30, -38); g.lineTo(-27, -26); g.stroke();
+  poly([[-16, -45], [11, -46.5], [25, -31], [-16, -29]], '#1f2335');
+  poly([[-12, -43], [-2, -44], [-10, -31], [-14, -31]], 'rgba(255,255,255,.22)');
+  poly([[3, -45.5], [7, -45.7], [-3, -30.5], [-7, -30.5]], 'rgba(255,255,255,.12)');
+  g.strokeStyle = '#c99a00'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-2, -28); g.lineTo(-2, -6); g.stroke();
+  poly([[2, -22], [10, -22], [10, -20], [2, -20]], '#8a6a00');
+  poly([[42, -27], [62, -25], [62, -23], [42, -24.5]], '#2b2b33');
+  poly([[-26, -46], [-23, -46], [-23, -26], [-26, -26]], '#c8ccd4');
+  poly([[-27, -48], [-22, -48], [-22, -45], [-27, -45]], '#8a8f99');
+  poly([[-82, -22], [-78, -22], [-78, -10], [-82, -10]], '#e02a2a');
+  poly([[74, -22], [79, -21], [79, -17], [74, -17]], '#fff8d0');
+  poly([[74, -4], [84, -4], [84, 3], [74, 3]], '#555c66');
+  poly([[-86, -4], [-78, -4], [-78, 3], [-86, 3]], '#555c66');
+}
+function drawWheel(x, y, ang, r) {
+  g.save(); g.translate(x, y); g.rotate(ang);
+  g.fillStyle = '#080808'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+  g.fillStyle = '#1e1e1e';
+  for (let k = 0; k < 14; k++) { g.save(); g.rotate(k / 14 * Math.PI * 2); g.fillRect(r - 6, -3, 6, 6); g.restore(); }
+  g.fillStyle = '#2a2a2a'; g.beginPath(); g.arc(0, 0, r - 8, 0, 7); g.fill();
+  g.fillStyle = '#c4c4c4'; g.beginPath(); g.arc(0, 0, 12, 0, 7); g.fill();
+  g.fillStyle = '#8e8e8e'; for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; g.beginPath(); g.arc(Math.cos(a) * 7, Math.sin(a) * 7, 1.8, 0, 7); g.fill(); }
+  g.fillStyle = '#666'; g.beginPath(); g.arc(0, 0, 3, 0, 7); g.fill();
+  g.restore();
+}
 function drawTruck() {
-  // 서스펜션 기둥 (빨간 스프링)
   T.wh.forEach((w, i) => {
-    const [ax, ay] = toW(ANCH[i][0], ANCH[i][1] - 6);
-    g.strokeStyle = '#555c66'; g.lineWidth = 7; g.beginPath(); g.moveTo(ax, ay); g.lineTo(w.x, w.y); g.stroke();
-    g.strokeStyle = '#d8402e'; g.lineWidth = 3;
-    const n = 6;
-    g.beginPath();
+    const [ax, ay] = toW(ANCH[i][0], ANCH[i][1]);
+    g.strokeStyle = '#4a5058'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(ax, ay); g.lineTo(w.x, w.y); g.stroke();
+    g.strokeStyle = '#d8402e'; g.lineWidth = 2.5;
+    const n = 7; g.beginPath();
     for (let k = 0; k <= n; k++) {
-      const t = k / n, px = ax + (w.x - ax) * t * 0.7, py = ay + (w.y - ay) * t * 0.7;
-      const nx = -(w.y - ay), ny = w.x - ax, l = Math.hypot(nx, ny) || 1, o = (k % 2 ? 6 : -6);
+      const t = k / n, px = ax + (w.x - ax) * t * 0.75, py = ay + (w.y - ay) * t * 0.75;
+      const nx = -(w.y - ay), ny = w.x - ax, l = Math.hypot(nx, ny) || 1, o = k % 2 ? 5 : -5;
       g.lineTo(px + nx / l * o, py + ny / l * o);
     }
     g.stroke();
   });
-  // 차체
-  g.save(); g.translate(T.x, T.y); g.rotate(T.a);
-  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-  // 아래 섀시
-  R(-78, 8, 160, 12, '#3c4048'); R(-66, 12, 24, 10, '#c43a2a'); R(40, 12, 24, 10, '#c43a2a');
-  R(-72, 14, 10, 6, '#7a7f8a'); R(46, 14, 10, 6, '#7a7f8a');
-  // 아래 몸통(노랑)
-  R(-90, -22, 176, 32, '#e8b200');
-  R(-90, -22, 176, 22, '#ffd21a');
-  R(-90, -22, 176, 5, '#ffe45a');
-  R(-90, 4, 176, 6, '#c99600');
-  // 뒤쪽 짐칸 덮개(회색)
-  R(-86, -62, 70, 42, '#9fa3ae');
-  R(-86, -62, 70, 34, '#c9ccd4');
-  R(-86, -62, 70, 6, '#e4e6ec');
-  R(-76, -50, 50, 16, '#2e3142');
-  R(-74, -48, 22, 4, '#4a4f66');
-  // 운전석(노랑)
-  R(-16, -64, 48, 44, '#f0be00');
-  R(-16, -64, 48, 8, '#ffd83a');
-  R(-10, -54, 36, 24, '#22253a');
-  R(-6, -52, 12, 6, '#454a6a');
-  R(30, -64, 4, 44, '#d6a300');
-  // 보닛
-  R(32, -40, 56, 20, '#ffd21a');
-  R(32, -40, 56, 6, '#fff07a');
-  R(36, -30, 50, 3, '#fff3a0');
-  R(36, -24, 50, 3, '#fff3a0');
-  R(84, -36, 6, 12, '#fff8d0');                // 헤드라이트
-  // 뒷불
-  R(-96, -18, 8, 12, '#d8282a'); R(-96, -4, 8, 8, '#ff5a4a');
-  // 테두리
-  g.strokeStyle = 'rgba(90,60,0,.35)'; g.lineWidth = 2; g.strokeRect(-90, -22, 176, 32);
-  g.restore();
-  // 바퀴
-  for (const w of T.wh) {
-    g.save(); g.translate(w.x, w.y); g.rotate(w.ang);
-    g.fillStyle = '#060606'; g.beginPath(); g.arc(0, 0, WR, 0, 7); g.fill();
-    g.strokeStyle = '#1c1c1c'; g.lineWidth = 4;
-    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; g.beginPath(); g.moveTo(Math.cos(a) * (WR - 7), Math.sin(a) * (WR - 7)); g.lineTo(Math.cos(a) * (WR - 1), Math.sin(a) * (WR - 1)); g.stroke(); }
-    g.fillStyle = '#c4c4c4'; g.beginPath(); g.arc(0, 0, 12, 0, 7); g.fill();
-    g.fillStyle = '#9a9a9a'; g.beginPath(); g.arc(3, 0, 3, 0, 7); g.fill();
+  g.save(); g.translate(T.x, T.y); g.rotate(T.a); bodyShape(); g.restore();
+  for (const w of T.wh) drawWheel(w.x, w.y, w.ang, WR);
+}
+function drawDebris() {
+  for (const d of debris) {
+    if (d.kind === 'wheel') { drawWheel(d.x, d.y, d.a, d.r); continue; }
+    if (d.kind === 'glass') { if (d.t <= 0) continue; g.save(); g.translate(d.x, d.y); g.rotate(d.a); g.fillStyle = 'rgba(200,230,255,.85)'; g.fillRect(-2, -1.5, 4, 3); g.restore(); continue; }
+    g.save(); g.translate(d.x, d.y); g.rotate(d.a); g.translate(-d.cx, -d.cy);
+    const pc = d.pc;
+    poly(pc.poly, pc.col);
+    g.strokeStyle = pc.dark; g.lineWidth = 2; g.beginPath(); pc.poly.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke();
+    if (pc.win) {
+      poly([[-16, -45], [11, -46.5], [25, -31], [-16, -29]], '#1f2335');
+      g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-10, -44); g.lineTo(2, -36); g.lineTo(-4, -32); g.moveTo(5, -42); g.lineTo(12, -35); g.stroke();
+    }
     g.restore();
   }
 }
@@ -404,20 +577,29 @@ const snd = (() => {
   }
   function engine(rpm, on) {
     if (!ctx) return;
-    const f = 42 + rpm * 110;
+    const f = 42 + rpm * 120;
     osc.frequency.setTargetAtTime(f, ctx.currentTime, 0.05);
     osc2.frequency.setTargetAtTime(f * 0.5, ctx.currentTime, 0.05);
     filt.frequency.setTargetAtTime(300 + rpm * 900, ctx.currentTime, 0.05);
     gain.gain.setTargetAtTime(alive ? (on ? 0.07 : 0.035) : 0, ctx.currentTime, 0.08);
   }
-  function crash() {
-    if (!ctx) return;
-    const b = ctx.createBuffer(1, ctx.sampleRate * 0.6, ctx.sampleRate), d = b.getChannelData(0);
+  function noise(len, f, v) {
+    const b = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
-    const s = ctx.createBufferSource(); s.buffer = b; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
-    const gg = ctx.createGain(); gg.gain.value = 0.5; s.connect(f); f.connect(gg); gg.connect(ctx.destination); s.start();
+    const s = ctx.createBufferSource(); s.buffer = b; const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = f;
+    const gg = ctx.createGain(); gg.gain.value = v; s.connect(fl); fl.connect(gg); gg.connect(ctx.destination); s.start();
   }
-  return { init, engine, crash };
+  function tone(f, len, v, d) {
+    const t = ctx.currentTime + (d || 0), o = ctx.createOscillator(), gg = ctx.createGain();
+    o.type = 'square'; o.frequency.value = f; gg.gain.setValueAtTime(v, t); gg.gain.exponentialRampToValueAtTime(0.001, t + len);
+    o.connect(gg); gg.connect(ctx.destination); o.start(t); o.stop(t + len + 0.02);
+  }
+  return {
+    init, engine,
+    crash() { if (!ctx) return; noise(0.9, 1200, 0.6); noise(0.4, 4000, 0.25); for (let i = 0; i < 6; i++) tone(1800 + Math.random() * 2000, 0.08, 0.03, 0.05 + i * 0.07); },
+    thud(v) { if (!ctx) return; noise(0.25, 300, Math.min(0.5, v / 1500)); },
+    ding(p) { if (!ctx) return; (p >= 500 ? [523, 659, 784, 1047] : [659, 880]).forEach((f, i) => tone(f, 0.15, 0.05, i * 0.07)); },
+  };
 })();
 
 /* ---------- 조작 ---------- */
@@ -435,7 +617,7 @@ addEventListener('keydown', e => {
   snd.init();
   if (KG.includes(e.code)) { inp.gas = true; e.preventDefault(); }
   if (KB.includes(e.code)) { inp.brake = true; e.preventDefault(); }
-  if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyR') && document.getElementById('msg').classList.contains('on')) reset();
+  if ((e.code === 'Space' || e.code === 'Enter') && document.getElementById('msg').classList.contains('on')) reset();
   else if (e.code === 'KeyR') reset();
   setPedal();
 });
@@ -444,15 +626,15 @@ addEventListener('blur', () => { inp.gas = inp.brake = false; setPedal(); });
 document.getElementById('again').onclick = () => { snd.init(); reset(); };
 
 /* ---------- 루프 ---------- */
-let last = performance.now();
+let lastT = performance.now();
 function frame(now) {
-  const real = Math.min(0.05, (now - last) / 1000); last = now;
+  const real = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   update(real); draw();
   requestAnimationFrame(frame);
 }
 reset();
 requestAnimationFrame(frame);
-window.MH = { inp, update, draw, get T() { return T; }, get dist() { return dist; }, get alive() { return alive; }, reset };
+window.MH = { inp, update, draw, get T() { return T; }, get dist() { return dist; }, get bonus() { return bonus; }, get alive() { return alive; }, reset, st };
 })();
 </script>
 <script src="../common/blip.js" data-game="monsterhill"></script>
