@@ -35,6 +35,7 @@
     catswing: { name: 'Cat Swing', icon: '🐱', path: 'catswing/' },
     ember: { name: '엠버 피크', icon: '🦊', path: 'ember/' },
     monsterhill: { name: '몬스터 힐', icon: '🚙', path: 'monsterhill/' },
+    squadrush: { name: '스쿼드 러시', icon: '⚔️', path: 'squadrush/' },
     carcrash: { name: '차를 부수세요', icon: '💥', path: 'carcrash/' },
     phonetycoon: { name: '폰 공장 타이쿤', icon: '📱', path: 'phonetycoon/' },
     billiards: { name: '당구 마스터 3D', icon: '🎱', path: 'billiards/' },

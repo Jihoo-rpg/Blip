@@ -15,6 +15,7 @@ This is blip company.
 | 🧸 흐물 파크 | /Blip/sandbox/ | `sandbox/` (ES 모듈: `src/core` · `physics` · `player` · `world` · `objects` · `camera` · `audio` · `ui` · `save`) — 물리 샌드박스 |
 | 🥊 케이지 킹스 | /Blip/cagekings/ | `cagekings/index.html` + `cagekings/js/` (1인칭 복싱 · 킥복싱 · `human.js` 사람 몸 · `arena.js` 옥타곤/관중/조명 · `moves.js` 타격 기술 자세 · `fighter.js` 맞히기/데미지/팔다리 부상/다운 · `gore.js` 피 · 땀 · 상처 · 멍 · `ai.js` 스타일별 AI · `career.js` 커리어/랭킹 · `ui.js` 메뉴 · `touch.js` 터치 조작) |
 | 🐱 Cat Swing | /Blip/catswing/ | `catswing/index.html` + `catswing/js/` (원터치 줄타기 · `game.js` 진자 물리/맵 생성/그리기 · `cat.js` 고양이 8스킨 · `bg.js` 배경 테마 6개 · `audio.js` 효과음/배경음악 · `store.js` 저장/업적/오늘의 도전 · `ui.js` 화면) |
+| ⚔️ 스쿼드 러시 | /Blip/squadrush/ | `squadrush/index.html` + `squadrush/js/` (3대3 팀 대전 액션 · `data.js` 영웅/모드/맵/보상 수치 · `engine.js` 전투 시뮬레이션(그리기 없이 node 에서도 돌아감) · `ai.js` 봇 · `render.js` 2.5D 그리기와 동물 캐릭터 · `input.js` 마우스/듀얼 스틱 · `meta.js` 트로피·레벨·상자·퀘스트·패스·상점 저장 · `game.js` 한 판 진행 · `ui.js` 로비/메뉴 · `audio.js` 효과음/음악) |
 | 🚙 몬스터 힐 | /Blip/monsterhill/ | `monsterhill/index.html` (언덕 드라이빙 · 차체+바퀴 2개 스프링 서스펜션 물리 · 끝없는 언덕 · GAS/BRAKE 페달 · 최고 기록) |
 | 🦊 엠버 피크 | /Blip/ember/ | `ember/index.html` + `ember/js/` (2D 정밀 플랫포머 · `physics.js` 달리기/점프/대시/벽 잡기와 장치 물리(그리기 없이 node에서도 돌아감) · `levels.js` 챕터 5개 25개 방(글자 지도) · `art.js` 타일/배경/장치/여우 그림 · `game.js` 진행/카메라/파티클/방 이동 · `audio.js` 효과음/챕터별 배경음악 · `input.js` 키보드/게임패드/터치 · `ui.js` 메뉴/저장/어시스트) |
 | 💥 차를 부수세요 | /Blip/carcrash/ | `carcrash/index.html` (3D 자동차 파괴 · cannon-es 물리 · 파괴 기계 10개) |
