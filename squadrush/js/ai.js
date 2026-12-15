@@ -178,7 +178,7 @@
     const aimErr = [0.26, 0.15, 0.07][diff] || 0.15;
     if (tgt && B.react <= 0) {
       const A = h.hero.atk;
-      const inRange = A.type === 'lob' ? tdist < ar + tgt.r * 0.5 : A.type === 'melee' ? tdist < ar + tgt.r : tdist < ar * 0.97 + tgt.r * 0.5;
+      const inRange = A.type === 'tongue' ? tdist < ar : A.type === 'lob' ? tdist < ar + tgt.r * 0.5 : A.type === 'melee' ? tdist < ar + tgt.r : tdist < ar * 0.97 + tgt.r * 0.5;
       const canSee = A.type === 'lob' || E.los(w, h.x, h.y, tgt.x, tgt.y);
       if (inRange && canSee && h.ammo >= 1 && B.fireDelay <= 0) {
         const sp = (A.speed || 12) * T;
@@ -195,6 +195,8 @@
         const S = h.hero.sup, sr = supRange(h);
         let use = false, ang = Math.atan2(tgt.y - h.y, tgt.x - h.x), d2 = tdist;
         if (S.type === 'charge') use = tdist < sr * 0.9;
+        else if (S.type === 'roll') use = tdist < 5 * T;
+        else if (S.type === 'swamp') use = tdist < sr;
         else if (S.type === 'beam') use = tdist < sr * 0.9;
         else if (S.type === 'bigLob' || S.type === 'tornado') use = tdist < sr;
         else if (S.type === 'leap') use = tdist < sr && (tgt.hp < tgt.maxHp * 0.7 || tgt.kind !== 'hero');
@@ -231,6 +233,8 @@
       else if (G.type === 'shield') use = tgt && tdist < 4 * T && hpR < 0.7;
       else if (G.type === 'knock') use = tgt && tdist < 2.5 * T;
       else if (G.type === 'nova') use = tgt && tdist < 4 * T;
+      else if (G.type === 'thorns') use = tgt && tdist < 3 * T && hpR < 0.8;
+      else if (G.type === 'hop') use = retreat && enemiesNear > 0;
       if (use && Math.random() < 0.08) I.gad = true;
     }
   }

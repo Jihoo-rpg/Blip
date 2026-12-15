@@ -49,6 +49,8 @@
     toto: () => { noise({ f: 4000, f2: 1500, len: 0.09, v: 0.12, q: 2 }); noise({ f: 4500, f2: 1800, len: 0.09, v: 0.1, q: 2, d: 0.14 }); },
     garu: () => { noise({ f: 800, f2: 400, len: 0.35, v: 0.2, q: 0.5, a: 0.03 }); },
     bueong: () => { for (let i = 0; i < 3; i++) tone({ f: 1100, f2: 500, len: 0.06, v: 0.05, type: 'square', lp: 2500, d: i * 0.09 }); },
+    ttakkeum: () => { noise({ f: 1200, f2: 2400, len: 0.25, v: 0.08, q: 3 }); },
+    gaegul: () => { tone({ f: 200, f2: 600, len: 0.12, v: 0.1, type: 'sine' }); noise({ f: 900, len: 0.06, v: 0.06 }); },
     mangchi: () => { tone({ f: 500, f2: 900, len: 0.08, v: 0.07, type: 'square', lp: 2000 }); noise({ f: 2000, len: 0.05, v: 0.06 }); },
   };
   const SFX = {

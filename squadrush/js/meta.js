@@ -158,6 +158,9 @@
     const sc = h => h.dmgDealt + h.healDone * 1.2 + h.kills * 1500 + h.gemsPicked * 300;
     res.mvp = mode !== 'solo' && mates.length > 1 && mates.every(h => sc(me) >= sc(h));
     if (res.mvp) { res.coin += 5; S.stats.mvp++; }
+    // 오늘 첫 승리 보너스
+    const td = today();
+    if (win && mode !== 'train' && S.firstWin !== td) { S.firstWin = td; res.coin += 30; res.keys += 20; res.firstWin = true; }
     S.coins += res.coin; S.keys += res.keys; S.pass.xp += res.xp;
     S.stats.games++; if (win) S.stats.wins++; if (mode === 'solo' && res.rank === 1) S.stats.solo1++;
     S.stats.kills += me.kills; S.stats.deaths += me.deaths; S.stats.dmg += me.dmgDealt; S.stats.heal += me.healDone;

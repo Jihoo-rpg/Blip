@@ -41,7 +41,9 @@
   function loop(now) { showT = now / 1000; drawShow(showT); requestAnimationFrame(loop); }
   function refreshLobby() {
     const s = S(), H = D.HERO[s.sel], M = D.MODES[s.mode];
-    $('#lName').textContent = s.name; $('#lTro').textContent = '🏆 ' + fmtN(META.total());
+    $('#lName').textContent = s.name;
+    const nextR = D.ROAD.find(r => r.t > Math.max(s.best, META.total()));
+    $('#lTro').textContent = '🏆 ' + fmtN(META.total()) + (nextR ? `  → ${nextR.t}` : '');
     $('#lCoin').textContent = fmtN(s.coins); $('#lGem').textContent = fmtN(s.gems);
     $('#lHero').textContent = H.name; $('#lLv').textContent = 'Lv ' + s.lv[H.id]; $('#lRole').textContent = H.role; $('#lHTro').textContent = s.tro[H.id];
     $('#lMi').textContent = M.icon; $('#lMi').style.background = M.col; $('#lMt').textContent = M.name + (s.mode === 'boss' ? ` Lv.${s.bossLv}` : '');
@@ -85,7 +87,7 @@
   $('#showcase').addEventListener('click', () => open('sHero', () => fillHero(S().sel)));
 
   /* ---------- 영웅 상세 ---------- */
-  const ICON = { spread: '👊', shot: '🎯', burst: '🪶', lob: '💣', drop: '💧', melee: '🗡️', flame: '🔥', bounce: '🌰', charge: '💨', beam: '🏹', bigLob: '🧊', healZone: '☁️', leap: '🌙', ring: '🌋', turret: '🗼', tornado: '🌀' };
+  const ICON = { spread: '👊', shot: '🎯', burst: '🪶', lob: '💣', drop: '💧', melee: '🗡️', flame: '🔥', bounce: '🌰', charge: '💨', beam: '🏹', bigLob: '🧊', healZone: '☁️', leap: '🌙', ring: '🌋', turret: '🗼', tornado: '🌀', boomer: '🪃', tongue: '👅', roll: '🦔', swamp: '🐸' };
   function fillHero(id) {
     const s = S(), H = D.HERO[id], own = META.owns(id), lv = s.lv[id], m = D.lvMul(lv);
     $('#hdTitle').textContent = H.name;
@@ -138,7 +140,7 @@
   }
   function atkDesc(H) {
     const A = H.atk;
-    return { spread: `주먹 ${A.n}개를 부채꼴로 날려요. 가까울수록 많이 맞아요.`, shot: '아주 멀리 날아가는 한 발. 멀리서 견제하기 좋아요.', burst: `깃털 ${A.n}발을 빠르게 연달아 쏴요.`, lob: '벽 너머로 포물선을 그리며 떨어져 터져요.', drop: `적은 뚫고 지나가며 피해를 주고, 지나가는 아군은 ${A.heal} 회복시켜요.`, melee: `가까운 앞쪽을 ${A.hits}번 베어요.`, flame: '짧은 거리에 불꽃을 뿜어 여러 적을 한 번에 태워요.', bounce: `벽에 ${A.bounces}번까지 튕기는 도토리 ${A.n}개를 던져요.` }[A.type];
+    return { spread: `주먹 ${A.n}개를 부채꼴로 날려요. 가까울수록 많이 맞아요.`, shot: '아주 멀리 날아가는 한 발. 멀리서 견제하기 좋아요.', burst: `깃털 ${A.n}발을 빠르게 연달아 쏴요.`, lob: '벽 너머로 포물선을 그리며 떨어져 터져요.', drop: `적은 뚫고 지나가며 피해를 주고, 지나가는 아군은 ${A.heal} 회복시켜요.`, melee: `가까운 앞쪽을 ${A.hits}번 베어요.`, flame: '짧은 거리에 불꽃을 뿜어 여러 적을 한 번에 태워요.', bounce: `벽에 ${A.bounces}번까지 튕기는 도토리 ${A.n}개를 던져요.`, boomer: '갔다가 돌아오는 부메랑. 갈 때와 올 때 두 번 맞힐 수 있어요.', tongue: '혀를 쭉 뻗어 처음 닿은 적에게 피해를 주고 내 쪽으로 끌어당겨요.' }[A.type];
   }
 
   /* ---------- 모드 ---------- */
@@ -179,7 +181,7 @@
     const troTxt = w.mode === 'boss' ? '' : `<div style="font-size:22px;margin:4px 0">🏆 ${res.before} → <b style="color:${res.tro >= 0 ? '#7aff8a' : '#ff8a9a'}">${res.after}</b> (${res.tro >= 0 ? '+' : ''}${res.tro})</div>`;
     $('#resBody').innerHTML = `
       <div class="rbig out ${r}">${title}</div>${troTxt}${teams}
-      <div class="rew"><div>🪙 +${res.coin}</div><div>🗝️ 열쇠 +${res.keys}</div><div>🎫 패스 +${res.xp} XP</div>${res.mvp ? '<div>⭐ MVP</div>' : ''}</div>
+      <div class="rew">${res.firstWin ? '<div style="background:#ffd23a;color:#3a1a00">🎉 오늘 첫 승리 보너스!</div>' : ''}<div>🪙 +${res.coin}</div><div>🗝️ 열쇠 +${res.keys}</div><div>🎫 패스 +${res.xp} XP</div>${res.mvp ? '<div>⭐ MVP</div>' : ''}</div>
       ${res.quests.map(q => `<div style="color:#ffd23a;font-size:16px">📜 퀘스트 완료: ${META.questText(q)} (+${q.xp} XP, 🪙${q.coin})</div>`).join('')}
       <div class="row" style="justify-content:center;margin-top:12px"><button class="btn y" id="rAgain" style="font-size:20px;padding:12px 30px">다시 하기</button><button class="btn b" id="rLobby">로비로</button></div>`;
     $('#resBody').querySelectorAll('canvas').forEach(c => GM.portrait(c, c.dataset.p, c.dataset.s));
@@ -268,12 +270,16 @@
         <div class="stat"><div>경기<b>${st.games}</b></div><div>승리<b>${st.wins}</b></div><div>승률<b>${st.games ? Math.round(st.wins / st.games * 100) : 0}%</b></div><div>처치<b>${st.kills}</b></div><div>생존전 1등<b>${st.solo1}</b></div><div>보스 격파<b>${st.bossWins}</b></div><div>MVP<b>${st.mvp}</b></div><div>총 피해<b>${fmtN(st.dmg)}</b></div><div>최고 트로피<b>${Math.max(s.best, META.total())}</b></div></div></div>
       <div class="panel" style="margin-top:10px"><div style="font-size:18px;margin-bottom:6px">소리</div>
         <div class="row">음악 <input type="range" id="vM" min="0" max="1" step="0.05" value="${s.set.music}"> 효과음 <input type="range" id="vS" min="0" max="1" step="0.05" value="${s.set.sfx}"></div></div>
+      <div class="panel" style="margin-top:10px"><div style="font-size:18px;margin-bottom:6px">화면</div>
+        <div class="row"><label><input type="checkbox" id="optShake" ${s.set.noShake ? '' : 'checked'}> 화면 흔들림</label><label style="margin-left:14px"><input type="checkbox" id="optLite" ${s.set.lite ? 'checked' : ''}> 효과 줄이기 (느린 폰)</label></div></div>
       <div class="panel" style="margin-top:10px"><div style="font-size:18px;margin-bottom:6px">조작법</div>
         <div style="font-size:14px;line-height:1.7">💻 PC: WASD 이동 · 마우스로 조준 · 왼쪽 클릭 공격(누르고 있으면 연사) · 오른쪽 클릭 또는 E 필살기 · Q 가젯 · Space 가장 가까운 적 자동 조준 · Esc 메뉴<br>📱 폰: 왼쪽 화면을 끌어서 이동 · 빨간 버튼 톡 = 자동 조준, 끌었다 떼면 그 방향으로 · 노란 버튼 = 필살기(꽉 차면) · 초록 버튼 = 가젯</div></div>
       <div class="panel" style="margin-top:10px"><div style="font-size:18px;margin-bottom:6px">저장 백업</div>
         <div style="font-size:13px;opacity:.8;margin-bottom:6px">진행은 이 기기에 자동 저장돼요. 다른 기기로 옮기려면 백업 코드를 복사해서 붙여 넣으세요.</div>
         <div class="row"><button class="btn b" id="bkOut">백업 코드 만들기</button><button class="btn" id="bkIn">코드로 불러오기</button><button class="btn gray" id="bkReset">처음부터</button></div>
         <textarea id="bkTxt" rows="3" style="margin-top:8px" placeholder="SQR1-..."></textarea></div>`;
+    $('#optShake').addEventListener('change', e => { s.set.noShake = !e.target.checked; META.save(); });
+    $('#optLite').addEventListener('change', e => { s.set.lite = e.target.checked; META.save(); });
     $('#nmOk').addEventListener('click', () => { const v = $('#nmIn').value.trim().slice(0, 10); if (v) { s.name = v; META.save(); toast('이름을 바꿨어요'); refreshLobby(); } });
     $('#vM').addEventListener('input', e => { s.set.music = +e.target.value; SND.setVol(s.set.music, s.set.sfx); META.save(); });
     $('#vS').addEventListener('input', e => { s.set.sfx = +e.target.value; SND.setVol(s.set.music, s.set.sfx); META.save(); SND.play('coin'); });

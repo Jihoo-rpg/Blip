@@ -182,6 +182,7 @@
     if (tgt.shieldT > 0) amt *= 1 - (tgt.shieldV || 0.5);
     amt = Math.round(amt);
     tgt.hp -= amt; tgt.hurtT = 0; tgt.hitAt = w.t;
+    if (tgt.thornsT > 0 && src && src.alive && src !== tgt && src.team !== tgt.team && !o.noCharge && src.kind !== 'boss_x') { const back = amt * tgt.thornsV; src.hp -= back; w.ev.push({ e: 'dmg', x: src.x, y: src.y - src.r, v: Math.round(back), uid: src.uid }); if (src.hp <= 0) kill(w, src, tgt); }
     if (tgt.kind === 'hero') { tgt.revealT = Math.max(tgt.revealT, 0.6); }
     if (src && src.kind === 'hero' && !o.noCharge && tgt.kind !== 'dummy_noc') {
       const ch = o.charge != null ? o.charge : src.hero.atk.charge;
@@ -277,6 +278,7 @@
             w.ev.push({ e: 'bounce', x: p.x, y: p.y });
             continue;
           }
+          if (p.boomer) { if (!p.back) { p.back = true; p.hit.clear(); } continue; }
           if (p.kind !== 'tornado') { p.dead = true; w.ev.push({ e: 'pHit', x: p.x, y: p.y, kind: p.kind, col: p.col }); return; }
         }
       }
@@ -303,6 +305,15 @@
       }
     }
     p.life += sp * DT;
+    if (p.boomer) {
+      if (!p.back && p.life >= p.maxD) { p.back = true; p.hit.clear(); }
+      if (p.back) {
+        const o = p.owner, a = Math.atan2(o.y - p.y, o.x - p.x), s = Math.hypot(p.vx, p.vy);
+        p.vx = Math.cos(a) * s; p.vy = Math.sin(a) * s;
+        if (!o.alive || Math.hypot(o.x - p.x, o.y - p.y) < o.r + 6 || p.life > p.maxD * 3) p.dead = true;
+      }
+      return;
+    }
     if (p.life >= p.maxD) { p.dead = true; if (p.kind === 'drop' || p.kind === 'beam') w.ev.push({ e: 'fade', x: p.x, y: p.y, kind: p.kind }); }
   }
   function explode(w, p) {
@@ -350,9 +361,26 @@
         for (let i = 0; i < A.n; i++) { const a = ang + (i / (A.n - 1) - 0.5) * A.spread; shoot(w, h, { ang: a, speed: A.speed * rnd(0.9, 1.1), range: A.range * rnd(0.9, 1), dmg: A.dmg * m / A.n * 1.25, r: 0.34 * T, pierce: true, kind: 'flame', burn }); }
         break;
       }
+      case 'boomer': shoot(w, h, { ang, speed: A.speed, range: A.range, dmg: A.dmg * m, r: (A.r || 0.3) * T, pierce: true, kind: 'boomer', boomer: true, col }); break;
+      case 'tongue': tongue(w, h, ang, A.range * T, A.dmg * m, A.pull); break;
       case 'bounce':
         for (let i = 0; i < A.n; i++) { const a = ang + (i - (A.n - 1) / 2) * A.spread; shoot(w, h, { ang: a, speed: A.speed, range: A.range, dmg: A.dmg * m, r: (A.r || 0.24) * T, bounces: A.bounces, kind: 'nut', col }); }
         break;
+    }
+  }
+  function tongue(w, h, ang, range, dmg, pull) {
+    // 혀: 벽 전까지 직선으로, 처음 닿는 적 하나를 맞히고 끌어당겨요
+    const step = 8; let hitU = null, end = range;
+    for (let d = 0; d <= range; d += step) {
+      const x = h.x + Math.cos(ang) * d, y = h.y + Math.sin(ang) * d;
+      if (blocksP(w, x, y)) { end = d; const tt = tileAtP(w, x, y); if (tt === 5) hitCrate(w, Math.floor(x / T), Math.floor(y / T), dmg); break; }
+      for (const u of w.units) { if (!u.alive || !enemy(u, h) || (u.act && u.act.k === 'leap')) continue; if (Math.hypot(u.x - x, u.y - y) < u.r + 10) { hitU = u; end = d; break; } }
+      if (hitU) break;
+    }
+    w.ev.push({ e: 'tongue', x: h.x, y: h.y, ang, len: end, uid: h.uid });
+    if (hitU) {
+      damage(w, hitU, dmg, h);
+      if (hitU.alive && hitU.kind !== 'boss' && hitU.kind !== 'turret' && hitU.kind !== 'dummy') { hitU.kb = { vx: -Math.cos(ang) * pull * T * 4, vy: -Math.sin(ang) * pull * T * 4, t: 0.25 }; }
     }
   }
   function meleeHit(w, h, ang, range, arc, dmg, k) {
@@ -414,6 +442,13 @@
         w.ev.push({ e: 'turret', x: pt.x, y: pt.y });
         break;
       }
+      case 'roll': h.act = { k: 'roll', ang, left: S.range * T, hit: new Map(), dmg: S.dmg * m, bounces: S.bounces }; break;
+      case 'swamp': {
+        const pt = aimPoint(h, ang, dd, S.range * T);
+        w.areas.push({ k: 'swamp', x: pt.x, y: pt.y, r: S.rad * T, t: S.t, tick: 0, heal: 0, dmg: S.dmg * m, team: h.team, owner: h, slow: true });
+        w.ev.push({ e: 'boom', x: pt.x, y: pt.y, r: S.rad * T, kind: 'swamp' });
+        break;
+      }
       case 'tornado': shoot(w, h, { ang, speed: S.speed, range: S.range, dmg: S.dmg * m, r: S.rad * T, rad: S.rad * T, pull: S.pull, pierce: true, kind: 'tornado', isSuper: true }); break;
     }
   }
@@ -437,6 +472,8 @@
           const a = Math.atan2(u.y - h.y, u.x - h.x); u.kb = { vx: Math.cos(a) * G.knock * T * 4, vy: Math.sin(a) * G.knock * T * 4, t: 0.25 }; damage(w, u, 300 * h.dmgMul, h, { noCharge: true });
         }
         break;
+      case 'thorns': h.thornsT = G.t; h.thornsV = G.v; break;
+      case 'hop': { const ang = Math.hypot(h.mv.x, h.mv.y) > 0.1 ? Math.atan2(h.mv.y, h.mv.x) : h.aim; let tx = h.x + Math.cos(ang) * G.d * T, ty = h.y + Math.sin(ang) * G.d * T; for (let i = 0; i < 10 && solidAt(w, tx, ty); i++) { tx -= Math.cos(ang) * T * 0.4; ty -= Math.sin(ang) * T * 0.4; } h.act = { k: 'leap', sx: h.x, sy: h.y, tx, ty, t: 0, dur: 0.4, dmg: 0, rad: 0 }; break; }
       case 'nova': for (let i = 0; i < G.n; i++) shoot(w, h, { ang: i / G.n * Math.PI * 2, speed: 12, range: 5, dmg: G.dmg * h.dmgMul, r: 0.22 * T, bounces: 1, kind: 'nut', col: h.hero.skins[0].c[0] }); break;
     }
   }
@@ -462,6 +499,7 @@
     if (h.stunT > 0) h.stunT -= DT;
     if (h.invisT > 0) h.invisT -= DT;
     if (h.shieldT > 0) h.shieldT -= DT;
+    if (h.thornsT > 0) h.thornsT -= DT;
     if (h.gadCd > 0) h.gadCd -= DT;
     if (h.atkAnim > 0) h.atkAnim -= DT;
     // 장전
@@ -496,6 +534,29 @@
           }
         }
         if (a.left <= 0 || (blocked && Math.hypot(h.x - ox, h.y - oy) < sp * 0.3)) h.act = null;
+        h.walkT += DT * 3;
+        return;
+      }
+      if (a.k === 'roll') {
+        const sp = 12 * T * DT;
+        const ox = h.x, oy = h.y;
+        const blocked = moveCircle(w, h, Math.cos(a.ang) * sp, Math.sin(a.ang) * sp);
+        a.left -= sp; h.rollA = (h.rollA || 0) + 0.5;
+        if (blocked && Math.hypot(h.x - ox, h.y - oy) < sp * 0.6) {
+          if (a.bounces-- <= 0) { h.act = null; return; }
+          // 어느 쪽 벽인지 보고 튕기기
+          const tx = Math.cos(a.ang), ty = Math.sin(a.ang);
+          const hitX = solidAt(w, h.x + Math.sign(tx) * (h.r + 3), h.y), hitY = solidAt(w, h.x, h.y + Math.sign(ty) * (h.r + 3));
+          let vx = tx, vy = ty; if (hitX) vx = -vx; if (hitY) vy = -vy; if (!hitX && !hitY) { vx = -vx; vy = -vy; }
+          a.ang = Math.atan2(vy, vx); w.ev.push({ e: 'bump', x: h.x, y: h.y });
+        }
+        for (const u of w.units) {
+          if (!u.alive || !enemy(u, h)) continue;
+          const last = a.hit.get(u.uid) || -9;
+          if (w.t - last < 0.5) continue;
+          if (Math.hypot(u.x - h.x, u.y - h.y) < u.r + h.r + 2) { a.hit.set(u.uid, w.t); damage(w, u, a.dmg, h, { isSuper: true }); if (u.alive && u.kind !== 'boss') u.kb = { vx: Math.cos(a.ang) * 5 * T, vy: Math.sin(a.ang) * 5 * T, t: 0.2 }; w.ev.push({ e: 'bump', x: u.x, y: u.y }); }
+        }
+        if (a.left <= 0) h.act = null;
         h.walkT += DT * 3;
         return;
       }
@@ -587,7 +648,7 @@
         for (const u of w.units) {
           if (!u.alive || Math.hypot(u.x - a.x, u.y - a.y) > a.r + u.r * 0.5) continue;
           if (u.team === a.team) { if (u.kind === 'hero') heal(w, u, a.heal * 0.5, a.owner); }
-          else damage(w, u, a.dmg * 0.5, a.owner, { isSuper: true });
+          else { damage(w, u, a.dmg * 0.5, a.owner, { isSuper: true }); if (a.slow && u.alive) u.slowT = Math.max(u.slowT, 0.6); }
         }
       }
     }
@@ -706,7 +767,7 @@
       g.spawnT -= DT;
       const inPlay = w.picks.filter(p => p.k === 'gem').length + w.heroes.reduce((s, h) => s + h.crystals, 0);
       if (g.spawnT <= 0 && inPlay < 29) {
-        g.spawnT = 6.5; g.total++;
+        g.spawnT = 5; g.total++;
         const a = rnd(0, Math.PI * 2);
         w.picks.push({ k: 'gem', x: g.mine.x + Math.cos(a) * rnd(0.6, 1.4) * T, y: g.mine.y + Math.sin(a) * rnd(0.6, 1.4) * T, t: 0, fromMine: true });
         w.ev.push({ e: 'gemSpawn', x: g.mine.x, y: g.mine.y });
