@@ -89,6 +89,8 @@
     CTRL.touch = touch;
     $('#hBoss').classList.toggle('hide', GM.mode !== 'boss');
     $('#feed').innerHTML = '';
+    $('#tut').classList.add('hide'); $('#emoPick').classList.add('hide');
+    $('#emoBtn').classList.toggle('hide', GM.mode === 'train');
     CTRL.enabled = true;
     GM.running = true; GM.paused = false; GM.countdown = GM.mode === 'train' ? 0 : 3;
     SND.music(GM.mode === 'boss' ? 'boss' : 'battle');
@@ -112,6 +114,38 @@
     while ($('#feed').children.length > 4) $('#feed').firstChild.remove();
   }
 
+  /* ---------- 이모트 ---------- */
+  const EMO = ['😂', '👍', '😡', '😭'];
+  function emote(h, e) { if (!h || (h.emote && h.emote.t > 1.6)) return; h.emote = { e, t: 2.2 }; if (h.me) SND.play('click'); }
+  GM.emote = i => { if (GM.me && GM.running) emote(GM.me, EMO[i]); };
+  $('#emoBtn').addEventListener('click', e => { e.stopPropagation(); $('#emoPick').classList.toggle('hide'); });
+  $('#emoPick').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (b) { GM.emote(+b.dataset.e); $('#emoPick').classList.add('hide'); } });
+  addEventListener('keydown', e => { if (!GM.running || !CTRL.enabled) return; const n = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code); if (n >= 0) GM.emote(n); });
+
+  /* ---------- 튜토리얼 (훈련장에서 처음 한 번) ---------- */
+  const TUT = [
+    { pc: 'WASD 키로 움직여 보세요', tc: '왼쪽 화면을 손가락으로 끌어서 움직여 보세요', ok: () => Math.hypot(GM.me.x - GM.tutX, GM.me.y - GM.tutY) > 2.5 * T },
+    { pc: '허수아비를 마우스로 겨누고 클릭해서 공격! (Space = 자동 조준)', tc: '빨간 버튼을 톡 누르면 가까운 적을 자동으로 공격해요. 끌었다 떼면 원하는 방향으로!', ok: () => GM.me.dmgDealt > 2500 },
+    { pc: '필살기가 꽉 찼어요! E 키 또는 오른쪽 클릭', tc: '노란 필살기 버튼이 반짝여요! 눌러 보세요', ok: () => GM.me.supers > 0, on: () => { GM.me.superC = 1; } },
+    { pc: '풀숲에 들어가 보세요. 숲 속에선 적에게 안 보여요', tc: '풀숲에 들어가 보세요. 숲 속에선 적에게 안 보여요', ok: () => GM.me.inBush },
+    { pc: '준비 끝! 탄창(주황 칸)은 저절로 차요. 이제 진짜 대전으로!', tc: '준비 끝! 탄창(주황 칸)은 저절로 차요. 이제 진짜 대전으로!', ok: () => false, last: true },
+  ];
+  function tutStep() {
+    const st = TUT[GM.tut.i]; if (!st) return;
+    if (!GM.tut.shown) {
+      GM.tut.shown = true; if (st.on) st.on();
+      const el = $('#tut'); el.classList.remove('hide');
+      el.innerHTML = `<b>${GM.tut.i + 1}/${TUT.length}</b> ${CTRL.touch ? st.tc : st.pc}` + (st.last ? ' <button class="btn y" id="tutDone" style="margin-left:8px;padding:6px 14px;font-size:16px;pointer-events:auto">로비로 (+🪙50)</button>' : '');
+      if (st.last) $('#tutDone').addEventListener('click', () => { META.S.tut = true; META.S.coins += 50; META.save(); $('#tut').classList.add('hide'); GM.tut = null; GM.quit(); GM.onEnd && GM.onEnd(null); });
+      SND.play('select');
+    }
+    if (st.ok()) { GM.tut.i++; GM.tut.shown = false; GM.tutX = GM.me.x; GM.tutY = GM.me.y; banner('좋아요!', '#7aff8a', 600); }
+  }
+  GM.startTutorial = function () {
+    GM.start('train', { map: 'train', skipIntro: true });
+    GM.tut = { i: 0, shown: false }; GM.tutX = GM.me.x; GM.tutY = GM.me.y;
+  };
+
   /* ---------- 루프 ---------- */
   let last = 0, acc = 0;
   function tick() {
@@ -125,7 +159,16 @@
       sound(e, w, me);
     }
     w.ev.length = 0;
-    while (w.kills.length) { const k = w.kills.shift(); feed(k); if (me && k.by === me.name) { SND.play('kill'); banner('처치!', '#ffd23a', 700); } }
+    while (w.kills.length) {
+      const k = w.kills.shift(); feed(k);
+      if (me && k.by === me.name) { SND.play('kill'); banner('처치!', '#ffd23a', 700); }
+      // 봇 반응 이모트
+      const killer = w.heroes.find(h => h.name === k.by && h.bot), victim = w.heroes.find(h => h.name === k.who && h.bot);
+      if (killer && Math.random() < 0.3) emote(killer, ['😎', '👍', '😂'][Math.floor(Math.random() * 3)]);
+      if (victim && Math.random() < 0.2) emote(victim, ['😭', '😡'][Math.floor(Math.random() * 2)]);
+    }
+    for (const h of w.heroes) if (h.emote && h.emote.t > 0) h.emote.t -= ENG.DT;
+    if (GM.tut) tutStep();
     if (me && me.superC >= 1 && !GM.lastSuper) { GM.lastSuper = 1; SND.play('superReady'); }
     if (me && me.superC < 1) GM.lastSuper = 0;
   }
@@ -224,6 +267,7 @@
     CTRL.enabled = false;
     if (w.mode === 'solo' && !w.over) { /* 내가 떨어졌으면 그 등수로 */ }
     const res = w.mode === 'train' ? null : META.matchEnd(w, me);
+    if (res && window.NET) NET.push();
     if (res) {
       const r = res.result;
       banner(r === 'win' ? (w.mode === 'solo' ? '1등!' : '승리!') : r === 'lose' ? '패배' : w.mode === 'solo' ? `${res.rank}등` : '무승부', r === 'win' ? '#ffd23a' : r === 'lose' ? '#ff8a9a' : '#cfd8ff', 1500);
@@ -232,7 +276,7 @@
     setTimeout(() => { if (GM.onEnd) GM.onEnd(res, w, me); }, 900);
   }
   GM.quit = function () {
-    GM.running = false; CTRL.enabled = false;
+    GM.running = false; CTRL.enabled = false; $('#tut').classList.add('hide');
     cv.classList.add('hide'); $('#hud').classList.add('hide'); $('#touch').classList.add('hide');
   };
   GM.forfeit = function () {

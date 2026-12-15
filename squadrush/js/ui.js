@@ -10,7 +10,7 @@
   function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 1800); }
 
   /* ---------- 화면 전환 ---------- */
-  const SCR = ['sHeroes', 'sHero', 'sModes', 'sQuest', 'sPass', 'sRoad', 'sShop', 'sSet', 'result'];
+  const SCR = ['sHeroes', 'sHero', 'sModes', 'sQuest', 'sPass', 'sRoad', 'sShop', 'sSet', 'sRank', 'result'];
   let stack = [];
   function open(id, fill) { SND.play('click'); if (fill) fill(); $('#' + id).classList.remove('hide'); $('#' + id).classList.add('fade'); stack.push(id); }
   function close() { const id = stack.pop(); if (id) $('#' + id).classList.add('hide'); refreshLobby(); }
@@ -156,6 +156,7 @@
   $('#bPlay').addEventListener('click', () => {
     SND.init(); SND.play('select');
     const s = S();
+    if (!s.tut) { $('#lobby').classList.add('hide'); GM.startTutorial(); return; }
     if (!META.owns(s.sel)) s.sel = s.owned[0];
     $('#lobby').classList.add('hide');
     if (s.mode === 'train') GM.start('train', { map: 'train', skipIntro: true });
@@ -241,6 +242,22 @@
     $$('#shopBody button[data-sk]').forEach(b => b.addEventListener('click', () => { const [h, k] = b.dataset.sk.split(':'); if (META.buySkin(h, k)) { SND.play('legend'); toast('스킨을 샀어요!'); fillShop(); refreshLobby(); } else toast('젬이 부족해요'); }));
   }
   $('#bShop').addEventListener('click', () => open('sShop', fillShop));
+
+  /* ---------- 랭킹 ---------- */
+  function fillRank() {
+    const b = $('#rankBody');
+    b.innerHTML = '<div style="opacity:.8">불러오는 중...</div>';
+    NET.push();
+    NET.board().then(list => {
+      const meI = list.findIndex(x => x.me);
+      const row = (x, i) => `<div class="rd" style="${x.me ? 'outline:3px solid #ffd23a' : ''}"><div class="rt">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><canvas width="90" height="70" data-p="${D.HERO[x.h] ? x.h : 'mungchi'}" data-s="base" style="width:45px;height:35px"></canvas><div class="rr">${(x.n || '?').replace(/</g, '')}${x.me ? ' (나)' : ''}<div style="font-size:12px;opacity:.75">${D.HERO[x.h] ? D.HERO[x.h].name : ''} · 승리 ${x.w || 0}</div></div><div style="font-size:18px">🏆 ${x.t}</div></div>`;
+      b.innerHTML = `<div style="opacity:.8;font-size:14px;margin-bottom:8px">진짜 플레이어들의 트로피 순위예요 (경기가 끝날 때마다 내 기록이 올라가요).</div>
+        ${meI >= 0 ? `<div style="font-size:18px;margin-bottom:8px">내 순위: ${meI + 1}위 / ${list.length}명</div>` : '<div style="margin-bottom:8px;opacity:.85">트로피를 얻으면 랭킹에 올라가요</div>'}
+        <div class="road">${list.slice(0, 50).map(row).join('') || '<div style="opacity:.7">아직 아무도 없어요. 첫 번째가 되어 보세요!</div>'}</div>`;
+      b.querySelectorAll('canvas').forEach(c => GM.portrait(c, c.dataset.p, c.dataset.s));
+    }).catch(() => { b.innerHTML = '<div style="font-size:16px">랭킹 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.</div>'; });
+  }
+  $('#bRank').addEventListener('click', () => open('sRank', fillRank));
 
   /* ---------- 설정 ---------- */
   function fillSet() {

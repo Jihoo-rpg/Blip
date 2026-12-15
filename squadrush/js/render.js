@@ -68,6 +68,7 @@
   /* ---------- 메인 그리기 ---------- */
   function draw(g, cv, w, me, opt) {
     const c = R.cam, th = R.theme, t = w.t;
+    R.wt = w.t;
     const now = performance.now(); R.dt = R.lastNow ? Math.min(0.05, (now - R.lastNow) / 1000) : 1 / 60; R.lastNow = now;
     if (opt && opt.dt) R.dt = opt.dt;
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -116,6 +117,30 @@
     for (const u of w.units) if (u.alive && shown(w, me, u)) drawBars(g, w, u, me);
     drawNums(g);
     g.setTransform(1, 0, 0, 1, 0, 0);
+    if (me) drawArrows(g, cv, w, me);
+  }
+  /** 화면 밖에 있는 우리 편/보이는 적/크리스탈 든 적 → 가장자리 화살표 */
+  function drawArrows(g, cv, w, me) {
+    const c = R.cam, W = cv.width, H = cv.height, pad = 34 * (cv.width > 1400 ? 1.4 : 1);
+    for (const u of w.heroes) {
+      if (!u.alive || u === me) continue;
+      const ally = u.team === me.team;
+      if (!ally && !ENG.visibleTo(w, me, u)) continue;
+      if (w.mode === 'solo' && !ally && Math.hypot(u.x - me.x, u.y - me.y) > 14 * T) continue;
+      const sx = (u.x - c.x) * c.k, sy = (u.y - 20 - c.y) * c.k;
+      if (sx > 0 && sy > 0 && sx < W && sy < H) continue;
+      const top = 80 * (W > 1400 ? 1.6 : 1), cx = W / 2, cy = (H + top) / 2, a = Math.atan2(sy - cy, sx - cx);
+      const k = Math.min((W / 2 - pad) / Math.abs(Math.cos(a) || 1e-6), ((H - top) / 2 - pad) / Math.abs(Math.sin(a) || 1e-6));
+      const x = cx + Math.cos(a) * k, y = cy + Math.sin(a) * k;
+      const col = ally ? '#3aa0ff' : u.crystals > 0 ? '#c86aff' : '#ff4a5a';
+      g.save(); g.translate(x, y);
+      g.fillStyle = 'rgba(10,5,30,.6)'; g.beginPath(); g.arc(0, 0, 17, 0, 7); g.fill();
+      g.strokeStyle = col; g.lineWidth = 3; g.stroke();
+      g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(24, 0); g.lineTo(16, -7); g.lineTo(16, 7); g.fill(); g.rotate(-a);
+      g.font = '700 12px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+      g.fillText(u.crystals > 0 ? '💎' + u.crystals : u.hero.name.slice(0, 2), 0, 1);
+      g.restore();
+    }
   }
   function shown(w, me, u) {
     if (!me || u.kind !== 'hero') return true;
@@ -291,8 +316,19 @@
     if (h.shieldT > 0) { g.strokeStyle = `rgba(255,200,80,${0.6 + 0.3 * Math.sin(t * 12)})`; g.lineWidth = 3; g.beginPath(); for (let k = 0; k <= 6; k++) { const an = k / 6 * Math.PI * 2; g.lineTo(h.x + Math.cos(an) * 30, h.y - 14 + Math.sin(an) * 30); } g.stroke(); }
     if (h.burn) for (let k = 0; k < 3; k++) { const ph = (t * 2 + k / 3) % 1; g.fillStyle = `rgba(255,${120 + k * 40},40,${1 - ph})`; g.beginPath(); g.arc(h.x - 10 + k * 10, h.y - 10 - ph * 30, 5 * (1 - ph) + 2, 0, 7); g.fill(); }
     if (h.slowT > 0) { g.fillStyle = 'rgba(120,200,255,.35)'; g.beginPath(); g.arc(h.x, h.y - 14, 24, 0, 7); g.fill(); }
+    if (w.t - (h.hitAt || -9) < 0.1) { g.globalAlpha = a * 0.5; g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(h.x, h.y - 26 - z, 22, 30, 0, 0, 7); g.fill(); g.globalAlpha = a; }
+    if (h.emote && h.emote.t > 0) drawEmote(g, h, z);
     if (h.stunT > 0) for (let k = 0; k < 3; k++) { const an = t * 6 + k * 2.1; star(g, h.x + Math.cos(an) * 16, h.y - 50 + Math.sin(an) * 5, 4, '#ffe04a'); }
     g.globalAlpha = 1;
+  }
+  function drawEmote(g, h, z) {
+    const e = h.emote, k = Math.min(1, (2.2 - e.t) * 6), y = h.y - 108 - z - (1 - k) * 10;
+    g.save(); g.globalAlpha = Math.min(1, e.t * 3); g.translate(h.x + 30, y); g.scale(k, k);
+    g.fillStyle = '#ffffff'; g.strokeStyle = '#1a1030'; g.lineWidth = 3;
+    g.beginPath(); g.arc(0, 0, 22, 0, 7); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-14, 14); g.lineTo(-24, 26); g.lineTo(-4, 20); g.fill();
+    g.font = '28px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e.e, 0, 2);
+    g.restore();
   }
   function star(g, x, y, r, c) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); }
 
@@ -393,13 +429,14 @@
 
   function drawBoss(g, b, t) {
     const x = b.x, y = b.y, warn = b.windT > 0, enr = b.hp < b.maxHp * 0.35;
+    const fl = b.hitAt != null && R.wt - b.hitAt < 0.08;
     g.save(); g.translate(x, y);
     // 바퀴
     g.fillStyle = '#2a2a30'; g.fillRect(-48, 4, 22, 26); g.fillRect(26, 4, 22, 26);
     g.fillStyle = '#4a4a54'; for (let k = 0; k < 4; k++) { const o = ((t * 30 + k * 7) % 26); g.fillRect(-48, 4 + o, 22, 3); g.fillRect(26, 4 + o, 22, 3); }
     // 몸
     g.fillStyle = '#3a3e48'; g.fillRect(-40, -56, 80, 64);
-    g.fillStyle = enr ? '#c84a3a' : '#7a8496'; g.fillRect(-36, -52, 72, 56);
+    g.fillStyle = fl ? '#ffffff' : enr ? '#c84a3a' : '#7a8496'; g.fillRect(-36, -52, 72, 56);
     g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(-36, -52, 72, 8);
     // 볼트
     g.fillStyle = '#3a3e48'; for (const [a, c] of [[-30, -46], [30, -46], [-30, -2], [30, -2]]) { g.beginPath(); g.arc(a, c, 3, 0, 7); g.fill(); }
@@ -422,7 +459,7 @@
   }
   function drawMinion(g, m, t) {
     g.save(); g.translate(m.x, m.y - Math.abs(Math.sin(m.walkT * 10)) * 2);
-    g.fillStyle = '#3a3e48'; g.fillRect(-14, -26, 28, 26); g.fillStyle = '#9aa4b4'; g.fillRect(-12, -24, 24, 22);
+    g.fillStyle = '#3a3e48'; g.fillRect(-14, -26, 28, 26); g.fillStyle = m.hitAt != null && R.wt - m.hitAt < 0.08 ? '#ffffff' : '#9aa4b4'; g.fillRect(-12, -24, 24, 22);
     g.fillStyle = '#1a1a22'; g.fillRect(-9, -20, 18, 7); g.fillStyle = '#ff5a3a'; g.fillRect(-5 + Math.cos(m.aim) * 3, -18, 10, 3);
     g.fillStyle = '#3a3e48'; g.fillRect(-12, 0, 8, 6); g.fillRect(4, 0, 8, 6);
     g.restore();

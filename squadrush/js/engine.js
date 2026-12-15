@@ -181,7 +181,7 @@
     o = o || {};
     if (tgt.shieldT > 0) amt *= 1 - (tgt.shieldV || 0.5);
     amt = Math.round(amt);
-    tgt.hp -= amt; tgt.hurtT = 0;
+    tgt.hp -= amt; tgt.hurtT = 0; tgt.hitAt = w.t;
     if (tgt.kind === 'hero') { tgt.revealT = Math.max(tgt.revealT, 0.6); }
     if (src && src.kind === 'hero' && !o.noCharge && tgt.kind !== 'dummy_noc') {
       const ch = o.charge != null ? o.charge : src.hero.atk.charge;
