@@ -179,6 +179,27 @@
     return res;
   }
 
+  /* ---------- 업적 ---------- */
+  const ACH = [
+    { id: 'g1', name: '첫 경기', d: '경기 1판 하기', ok: s => s.stats.games >= 1, r: { gem: 5 } },
+    { id: 'w10', name: '승리의 맛', d: '10번 이기기', ok: s => s.stats.wins >= 10, r: { gem: 15 } },
+    { id: 'w50', name: '연승 기계', d: '50번 이기기', ok: s => s.stats.wins >= 50, r: { gem: 40 } },
+    { id: 'k50', name: '사냥꾼', d: '적 50명 쓰러뜨리기', ok: s => s.stats.kills >= 50, r: { gem: 15 } },
+    { id: 'k300', name: '전설의 사냥꾼', d: '적 300명 쓰러뜨리기', ok: s => s.stats.kills >= 300, r: { gem: 50 } },
+    { id: 's1', name: '최후의 생존자', d: '생존전 1등 하기', ok: s => s.stats.solo1 >= 1, r: { gem: 15 } },
+    { id: 's5', name: '살아남는 법', d: '생존전 1등 5번', ok: s => s.stats.solo1 >= 5, r: { gem: 40 } },
+    { id: 'b1', name: '고철 해체', d: '보스 레이드 깨기', ok: s => s.stats.bossWins >= 1, r: { gem: 15 } },
+    { id: 'b5', name: '로봇 사냥꾼', d: '보스 레이드 Lv5 이상 깨기', ok: s => s.bossMax >= 6, r: { gem: 50 } },
+    { id: 'mvp5', name: '에이스', d: 'MVP 5번', ok: s => s.stats.mvp >= 5, r: { gem: 20 } },
+    { id: 't300', name: '트로피 수집가', d: '트로피 300', ok: s => Math.max(s.best, total()) >= 300, r: { gem: 20 } },
+    { id: 't1000', name: '트로피 왕', d: '트로피 1000', ok: s => Math.max(s.best, total()) >= 1000, r: { gem: 60 } },
+    { id: 'all', name: '도감 완성', d: '영웅 10명 모두 얻기', ok: s => s.owned.length >= D.HEROES.length, r: { gem: 80 } },
+    { id: 'lv10', name: '만렙 달성', d: '영웅 하나를 레벨 10으로', ok: s => Object.values(s.lv).some(v => v >= 10), r: { gem: 40 } },
+    { id: 'heal', name: '천사의 손길', d: '누적 회복 50,000', ok: s => s.stats.heal >= 50000, r: { gem: 20 } },
+  ];
+  function achList() { S.ach = S.ach || []; return ACH.map(a => ({ id: a.id, name: a.name, d: a.d, r: a.r, ok: a.ok(S), got: S.ach.includes(a.id) })); }
+  function claimAch(id) { const a = ACH.find(x => x.id === id); S.ach = S.ach || []; if (!a || S.ach.includes(id) || !a.ok(S)) return null; S.ach.push(id); return grant(a.r); }
+
   /* ---------- 백업 코드 ---------- */
   function exportCode() { return 'SQR1-' + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
   function importCode(c) {
@@ -186,6 +207,6 @@
   }
   function reset() { S = fresh(); save(); META.S = S; }
 
-  const META = { get S() { return S; }, set S(v) { S = v; }, save, total, owns, upCost, canUp, levelUp, grant, openBox, roadReady, claimRoad, quests, questText, passTier, claimPass, buyPass, shop, buy, buySkin, matchEnd, exportCode, importCode, reset };
+  const META = { get S() { return S; }, set S(v) { S = v; }, save, total, owns, upCost, canUp, levelUp, grant, openBox, roadReady, claimRoad, quests, questText, passTier, claimPass, buyPass, shop, buy, buySkin, matchEnd, achList, claimAch, exportCode, importCode, reset };
   window.META = META;
 })();

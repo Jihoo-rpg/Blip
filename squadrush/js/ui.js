@@ -58,6 +58,7 @@
     const pt = META.passTier(); const passN = D.PASS.filter(p => p.tier <= pt && (!s.pass.f.includes(p.tier) || (s.pass.prem && !s.pass.p.includes(p.tier)))).length;
     $('#dPass').classList.toggle('hide', !passN); $('#dPass').textContent = passN;
     const sh = META.shop(); $('#dShop').classList.toggle('hide', sh.bought.includes('free'));
+    const achN = META.achList().filter(a => a.ok && !a.got).length; $('#dSet').classList.toggle('hide', !achN); $('#dSet').textContent = achN;
   }
   function toLobby() {
     closeAll(); GM.quit();
@@ -268,6 +269,7 @@
       <div class="panel"><div style="font-size:18px;margin-bottom:6px">이름</div><div class="row"><input type="text" id="nmIn" maxlength="10" value="${s.name.replace(/"/g, '')}" style="max-width:240px"><button class="btn b" id="nmOk">바꾸기</button></div></div>
       <div class="panel" style="margin-top:10px"><div style="font-size:18px;margin-bottom:6px">기록</div>
         <div class="stat"><div>경기<b>${st.games}</b></div><div>승리<b>${st.wins}</b></div><div>승률<b>${st.games ? Math.round(st.wins / st.games * 100) : 0}%</b></div><div>처치<b>${st.kills}</b></div><div>생존전 1등<b>${st.solo1}</b></div><div>보스 격파<b>${st.bossWins}</b></div><div>MVP<b>${st.mvp}</b></div><div>총 피해<b>${fmtN(st.dmg)}</b></div><div>최고 트로피<b>${Math.max(s.best, META.total())}</b></div></div></div>
+      <div class="panel" style="margin-top:10px"><div style="font-size:18px;margin-bottom:6px">업적</div><div class="road" id="achList"></div></div>
       <div class="panel" style="margin-top:10px"><div style="font-size:18px;margin-bottom:6px">소리</div>
         <div class="row">음악 <input type="range" id="vM" min="0" max="1" step="0.05" value="${s.set.music}"> 효과음 <input type="range" id="vS" min="0" max="1" step="0.05" value="${s.set.sfx}"></div></div>
       <div class="panel" style="margin-top:10px"><div style="font-size:18px;margin-bottom:6px">화면</div>
@@ -278,6 +280,8 @@
         <div style="font-size:13px;opacity:.8;margin-bottom:6px">진행은 이 기기에 자동 저장돼요. 다른 기기로 옮기려면 백업 코드를 복사해서 붙여 넣으세요.</div>
         <div class="row"><button class="btn b" id="bkOut">백업 코드 만들기</button><button class="btn" id="bkIn">코드로 불러오기</button><button class="btn gray" id="bkReset">처음부터</button></div>
         <textarea id="bkTxt" rows="3" style="margin-top:8px" placeholder="SQR1-..."></textarea></div>`;
+    $('#achList').innerHTML = META.achList().map(a => `<div class="rd" style="${a.ok ? '' : 'opacity:.55'}"><div style="font-size:24px">${a.got ? '🏅' : a.ok ? '✨' : '🔒'}</div><div class="rr">${a.name}<div style="font-size:12px;opacity:.8">${a.d}</div></div><div>💎 ${a.r.gem}</div>${a.got ? '✔' : a.ok ? `<button class="btn y" data-a="${a.id}">받기</button>` : ''}</div>`).join('');
+    $$('#achList button[data-a]').forEach(b => b.addEventListener('click', () => { const out = META.claimAch(b.dataset.a); if (out) { reward(out); fillSet(); refreshLobby(); } }));
     $('#optShake').addEventListener('change', e => { s.set.noShake = !e.target.checked; META.save(); });
     $('#optLite').addEventListener('change', e => { s.set.lite = e.target.checked; META.save(); });
     $('#nmOk').addEventListener('click', () => { const v = $('#nmIn').value.trim().slice(0, 10); if (v) { s.name = v; META.save(); toast('이름을 바꿨어요'); refreshLobby(); } });
